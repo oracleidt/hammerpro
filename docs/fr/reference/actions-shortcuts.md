@@ -377,6 +377,7 @@ Les touches qui ne sont pas des actions (voler dans la vue 3D avec `Z Q S D`, le
 | Outil tuyau | `tool_pipe` |  |  |  |
 | Outil spline | `tool_spline` |  |  |  |
 | Outil cordon | `tool_cordon` |  |  |  |
+| Outil mesure | `tool_measure` |  |  |  |
 | Outil chemin | `tool_path` |  |  |  |
 | Outil sprinkle | `tool_sprinkle` |  |  |  |
 | Scinder la face | `vertex_split_face` | `Ctrl+F` |  |  |

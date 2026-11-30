@@ -449,17 +449,54 @@ impl SmartEdit {
                     (_, Some(i)) => choice_label(&p.choices[i]).to_owned(),
                     (_, None) => display.to_owned(),
                 };
-                ComboBox::from_id_salt(id.with("choices")).width(w).selected_text(selected_text).truncate().show_ui(
-                    ui,
-                    |ui| {
+                let sound_choices = sounds::is_button_sound_key(&row.key, &p.choices);
+                let combo_w = if sound_choices { (w - BUTTON_W - spacing).max(24.0) } else { w };
+                let volume = cx.settings.browser.volume();
+                let assets = cx.assets;
+                let game = if sound_choices { sounds::game_sounds(ui.ctx(), assets) } else { None };
+                let game: &[GameSound] = game.as_deref().map_or(&[], Vec::as_slice);
+                ComboBox::from_id_salt(id.with("choices"))
+                    .width(combo_w)
+                    .selected_text(selected_text)
+                    .truncate()
+                    .show_ui(ui, |ui| {
                         for (i, c) in p.choices.iter().enumerate() {
-                            let resp = ui.selectable_label(current == Some(i), choice_label(c)).on_hover_text(&c.value);
-                            if resp.clicked() {
+                            let script = sound_choices.then(|| sounds::button_sound_name(&c.value)).flatten();
+                            let label = ui.horizontal(|ui| {
+                                if let Some(script) = &script {
+                                    let play = side_button(ui, icon("▶"), false)
+                                        .on_hover_text(tf!("entities.play_choice_sound", script));
+                                    if play.clicked() {
+                                        sounds::play(assets, script, game, volume);
+                                    }
+                                }
+                                ui.selectable_label(current == Some(i), choice_label(c)).on_hover_text(&c.value)
+                            });
+                            if label.inner.clicked() {
                                 push_set(ops, c.value.clone(), false);
                             }
                         }
-                    },
-                );
+                    });
+                if sound_choices {
+                    let script = effective.and_then(sounds::button_sound_name);
+                    let playing = script.as_deref().is_some_and(sounds::is_playing);
+                    let glyph = if playing { "■" } else { "▶" };
+                    let play = ui.add_enabled_ui(script.is_some(), |ui| side_button(ui, icon(glyph), false)).inner;
+                    let tip = if playing { t!("entities.stop_sound") } else { t!("entities.play_sound") };
+                    let play = play.on_hover_text(tip).on_disabled_hover_text(t!("entities.play_unavailable"));
+                    if play.clicked() {
+                        if playing {
+                            sounds::stop();
+                        } else if let Some(script) = &script
+                            && !sounds::play(assets, script, game, volume)
+                        {
+                            cx.notify(Severity::Warning, tf!("entities.play_failed", script));
+                        }
+                    }
+                    if playing {
+                        ui.ctx().request_repaint_after(std::time::Duration::from_millis(250));
+                    }
+                }
             }
             PropertyType::Integer | PropertyType::Float => {
                 let integer = kind == PropertyType::Integer;

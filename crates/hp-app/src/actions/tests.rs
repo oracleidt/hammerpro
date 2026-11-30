@@ -326,6 +326,7 @@ fn tool_switches_follow_the_tools() {
         let group = match tool {
             crate::tool::ToolId::Spline => MenuGroup::ToolsCurves,
             crate::tool::ToolId::Foliage => MenuGroup::ToolsScatter,
+            crate::tool::ToolId::Measure => MenuGroup::ToolsOrigin,
             _ => MenuGroup::ToolsSwitch,
         };
         assert_eq!(tool.action().group(), group, "{tool:?}");
@@ -358,6 +359,7 @@ fn tools_follow_the_hammer_order_and_keys() {
             T::Sprinkle,
             T::Displacement,
             T::Cordon,
+            T::Measure,
             T::Road,
             T::Pipe,
             T::Physics,

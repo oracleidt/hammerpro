@@ -4,6 +4,7 @@ use crate::state::AppState;
 
 action_list! { visibility_actions {
     ToolCordon => "tool_cordon", Tools, ToolsSwitch, None, Ready;
+    ToolMeasure => "tool_measure", Tools, ToolsOrigin, None, Ready;
     ToggleCordon => "toggle_cordon", View, ViewHide, None, Ready;
     MoveToVisgroup => "move_to_visgroup", View, ViewHide, None, Ready;
     RemoveFromAllVisgroups => "remove_from_all_visgroups", View, ViewHide, None, Ready;
@@ -52,6 +53,8 @@ pub(super) fn icon(action: Action) -> Option<&'static str> {
 
 pub(super) const TR: TrTable = &[
     ("action.tool_cordon", "Cordon tool", "Outil cordon"),
+    ("action.tool_measure", "Measure tool", "Outil mesure"),
+    ("tool.measure", "Measure", "Mesure"),
     ("action.toggle_cordon", "Use cordons", "Utiliser les cordons"),
     ("action.move_to_visgroup", "Move to visgroup...", "Déplacer vers un visgroup..."),
     ("action.remove_from_all_visgroups", "Remove from all visgroups", "Retirer de tous les visgroups"),

@@ -45,6 +45,7 @@ New to Hammer Pro? Read [Installation](getting-started/installation.md), [Game s
 | [Brush operations](features/brush-operations.md) | Carve, hollow, merge, tie to entity, func_detail, nodraw, hint brushes, texture lock. |
 | [func_detail](features/func-detail.md) | Make func_detail in one key (`Ctrl+Alt+D`) with a sealing check, select the func_detail candidates, create brushes as detail, tint detail in the views. |
 | [Transform and align](features/transform-align.md) | Transform dialog, align, flip, snap, move to floor, physics placement. |
+| [Measure tool](features/measure-tool.md) | Measure a distance in the 2D and 3D views without selecting anything. |
 | [Placement on real shapes](features/real-shape-placement.md) | Place on top, against a wall, next to, settle floating props and fit legs to the ground, measured on the real meshes; real dimensions display, shape preview, floating, sunk and overlapping checks. |
 | [Physics simulator](features/physics-tool.md) | Play, pause, grab, shoot and explode brushes, props and ragdolls; keep their poses with one undo step. |
 | [Clipboard](features/clipboard.md) | Cut, copy, paste, paste special, duplicate, between Hammer Pro windows. |

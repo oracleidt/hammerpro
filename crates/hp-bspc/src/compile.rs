@@ -530,7 +530,11 @@ fn compile_once(
         let key_origin = if world_particles { None } else { key(ent, "origin").and_then(parse_vec) };
         origins_of[ei] = key_origin;
         if areaportal && ent.solids.len() != 1 {
-            return Err(CompileError::Failed(format!("Entity {ei}: func_areaportal can only be a single brush")));
+            return Err(CompileError::Failed(format!(
+                "Entity {}: func_areaportal can only be a single brush, it has {}",
+                ent.id,
+                ent.solids.len()
+            )));
         }
         if ent.solids.is_empty() {
             if hp_vmf::is_world_particle_volume(&class) {
@@ -568,9 +572,9 @@ fn compile_once(
             origin = o;
         } else if !world_coords && let Some(o) = train_origin(ent, list.iter().filter(|(_, o)| !o).map(|(s, _)| *s)) {
             log(&format!(
-                "Warning: entity {ei} ({class}) has no origin key nor origin brush: its origin is the center of its \
+                "Warning: entity {} ({class}) has no origin key nor origin brush: its origin is the center of its \
                  brushes ({} {} {}), where the train meets its path",
-                o.x, o.y, o.z
+                ent.id, o.x, o.y, o.z
             ));
             origin = o;
             origin_brush_of[ei] = Some(o);
@@ -605,12 +609,14 @@ fn compile_once(
             if ei != 0 && solid.sides.iter().any(|s| s.disp.is_some()) {
                 if !into_world {
                     return Err(CompileError::Failed(format!(
-                        "Error: displacement found on a(n) {class} entity - not supported (entity {ei}, brush {brush_num})"
+                        "Error: displacement found on a(n) {class} entity - not supported (entity {}, brush {brush_num})",
+                        ent.id
                     )));
                 }
                 log(&format!(
-                    "Warning: displacement found on a(n) {class} entity (entity {ei}, brush {brush_num}): compiled as a \
-                     world displacement (VBSP refuses it)"
+                    "Warning: displacement found on a(n) {class} entity (entity {}, brush {brush_num}): compiled as a \
+                     world displacement (VBSP refuses it)",
+                    ent.id
                 ));
             }
             if is_origin {

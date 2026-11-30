@@ -662,3 +662,18 @@ fn slow_hover_picks_are_spaced_out_and_cheap_ones_are_not() {
     let huge = Some((now, Duration::from_millis(500)));
     assert_eq!(hover_pick_wait(huge, now), Some(Duration::from_millis(120)), "never more than 120 ms behind");
 }
+
+#[test]
+fn a_paste_asks_for_a_fresh_pick() {
+    assert!(paste_requested(&[egui::Event::Paste("x".into())]));
+    let key = |command: bool| egui::Event::Key {
+        key: egui::Key::V,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers { command, ctrl: command, ..Default::default() },
+    };
+    assert!(paste_requested(&[key(true)]));
+    assert!(!paste_requested(&[key(false)]), "a plain V is not a paste");
+    assert!(!paste_requested(&[]));
+}

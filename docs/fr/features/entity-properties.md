@@ -93,7 +93,7 @@ Ce qui ne change jamais, exprès :
 | Type de clé | Widget |
 |---|---|
 | Booléen | Case à cocher (état mixte si les entités diffèrent). |
-| Choix | Liste déroulante des choix du FGD. |
+| Choix | Liste déroulante des choix du FGD. Les choix de sons numérotés des boutons et des portes (**Sounds**, **Locked Sound**, **Unlocked Sound**) ont un bouton d'écoute à côté de chaque choix et un bouton écouter/arrêter à côté de la liste, qui jouent le son utilisé par le jeu (`Buttons.sndN`). |
 | Entier, flottant | Champ texte, rouge avec une infobulle si le nombre est invalide (la valeur n'est alors pas appliquée). |
 | Couleur (`color255`) | Bouton de couleur, champ **Luminosité** pour les valeurs de lumière (`r g b luminosité`), et le texte. Une valeur de lumière à `-1` (HDR non défini) indique que la valeur normale est utilisée. |
 | Couleur (`color1`) | Bouton de couleur et texte. |

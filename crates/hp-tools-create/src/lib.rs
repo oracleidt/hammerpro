@@ -15,6 +15,7 @@ mod entity;
 mod extrude;
 pub mod foliage;
 mod inset_modal;
+mod measure;
 mod overlay_tool;
 pub mod path;
 mod picker;
@@ -61,6 +62,7 @@ pub use inset_modal::{
     INSET_MODAL_TR, InsetModal, InsetTarget, ModalKind, WithInset, error_text as inset_error_text, hovered_face,
     issue_key as inset_issue_key,
 };
+pub use measure::{MEASURE_TR, MeasureTool, Measurement};
 pub use overlay_tool::{OverlayTool, overlay_basis, overlay_keyvalues};
 pub use path::{PATH_TR, PathTool};
 pub use pipe::{PIPE_TR, PipeTool};
@@ -88,6 +90,7 @@ pub fn register_translations() {
     hp_app::i18n::register(SLICE_TR);
     hp_app::i18n::register(INSET_MODAL_TR);
     hp_app::i18n::register(SPLINE_TR);
+    hp_app::i18n::register(MEASURE_TR);
 }
 
 pub fn tools() -> Vec<Box<dyn hp_app::Tool>> {
@@ -106,5 +109,6 @@ pub fn tools() -> Vec<Box<dyn hp_app::Tool>> {
         Box::new(RoadTool::new()),
         Box::new(PipeTool::new()),
         Box::new(SplineTool::new()),
+        Box::new(MeasureTool::new()),
     ]
 }

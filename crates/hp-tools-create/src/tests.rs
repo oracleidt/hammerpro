@@ -102,7 +102,8 @@ fn tool_list() {
             ToolId::Path,
             ToolId::Road,
             ToolId::Pipe,
-            ToolId::Spline
+            ToolId::Spline,
+            ToolId::Measure
         ]
     );
 }

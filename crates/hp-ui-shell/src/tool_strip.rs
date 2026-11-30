@@ -60,7 +60,7 @@ pub fn tool_group(tool: ToolId) -> PaletteGroup {
         | ToolId::Bevel
         | ToolId::Vertex
         | ToolId::Displacement => PaletteGroup::Edit,
-        ToolId::Path | ToolId::Cordon | ToolId::Physics => PaletteGroup::Special,
+        ToolId::Path | ToolId::Cordon | ToolId::Measure | ToolId::Physics => PaletteGroup::Special,
     }
 }
 
@@ -453,6 +453,7 @@ mod tests {
                 S,
                 T(ToolId::Path),
                 T(ToolId::Cordon),
+                T(ToolId::Measure),
                 T(ToolId::Physics),
                 A(Action::BrushesToProp),
                 A(Action::PropToBrushes),

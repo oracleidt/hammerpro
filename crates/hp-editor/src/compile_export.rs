@@ -165,6 +165,10 @@ impl Document {
                     }
                     if !e.hidden {
                         hidden += e.solids.iter_mut().map(hide_solid).sum::<usize>();
+                        if !e.solids.is_empty() && e.solids.iter().all(|s| s.hidden) {
+                            e.hidden = true;
+                            hidden += 1;
+                        }
                     }
                 }
             }
@@ -353,6 +357,24 @@ entity { "id" "12" "classname" "info_player_start" "origin" "1032 1032 100" }
         assert!(!saved.map.entities.iter().any(|e| e.hidden), "a visgroup hide is not a Hide");
         assert!(saved.map.world.solids.iter().any(|s| s.hidden));
         assert!(!snap.is_cordoned());
+    }
+
+    #[test]
+    fn a_brush_entity_with_every_brush_hidden_is_left_out() {
+        let text = r#"
+world { "id" "1" "classname" "worldspawn" }
+entity { "id" "20" "classname" "func_areaportal" "portalnumber" "0"
+  solid { "id" "21" side { "id" "1" "plane" "(0 64 64) (64 64 64) (64 0 64)" "material" "TOOLS/TOOLSAREAPORTAL" } side { "id" "2" "plane" "(0 0 0) (64 0 0) (64 64 0)" "material" "TOOLS/TOOLSAREAPORTAL" } side { "id" "3" "plane" "(0 64 64) (0 0 64) (0 0 0)" "material" "TOOLS/TOOLSAREAPORTAL" } side { "id" "4" "plane" "(64 64 0) (64 0 0) (64 0 64)" "material" "TOOLS/TOOLSAREAPORTAL" } side { "id" "5" "plane" "(64 64 64) (0 64 64) (0 64 0)" "material" "TOOLS/TOOLSAREAPORTAL" } side { "id" "6" "plane" "(64 0 0) (0 0 0) (0 0 64)" "material" "TOOLS/TOOLSAREAPORTAL" } }
+}
+"#;
+        let mut d = Document::from_map(hp_vmf::parse(text).expect("parse"));
+        d.set_hidden(&[ObjRef::Solid(21)], true);
+        let snap = d.compile_snapshot(&CompileExport::default());
+        let portal = snap.map.entities.iter().find(|e| e.id == 20).expect("kept in the file");
+        assert!(portal.hidden, "an areaportal with no visible brush is not compiled");
+        let everything =
+            d.compile_snapshot(&CompileExport { visibility: VisibilityExport::Everything, ..CompileExport::default() });
+        assert!(everything.map.entities.iter().all(|e| !e.hidden));
     }
 
     #[test]

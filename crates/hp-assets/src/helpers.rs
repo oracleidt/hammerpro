@@ -1,3 +1,4 @@
+mod env_beams;
 mod fires;
 mod fish;
 pub(crate) mod lightglows;
@@ -15,6 +16,7 @@ pub(crate) fn producers() -> Vec<Box<dyn DerivedProducer>> {
         Box::new(ropes::RopeProducer::default()),
         Box::new(suns::SunProducer::default()),
         Box::new(spotlights::SpotlightProducer::default()),
+        Box::new(env_beams::EnvBeamProducer::default()),
         Box::new(lightglows::LightGlowProducer::default()),
         Box::new(fires::FireGlowProducer::default()),
     ]

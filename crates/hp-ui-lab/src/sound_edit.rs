@@ -24,6 +24,7 @@ struct Loaded {
     sound: Sound,
     label: String,
     bytes: usize,
+    peak: f32,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -91,7 +92,8 @@ impl SoundEditorWindow {
                 hp_audio::stop();
                 self.edit = Edit::from_sound(&sound);
                 self.out_name = default_output(&label);
-                self.loaded = Some(Loaded { sound, label, bytes });
+                let peak = sound.peak();
+                self.loaded = Some(Loaded { sound, label, bytes, peak });
                 self.processed = None;
                 self.peaks = None;
                 self.status = None;
@@ -229,7 +231,7 @@ impl SoundEditorWindow {
             loaded.sound.rate,
             loaded.sound.channels,
             loaded.sound.duration(),
-            loaded.sound.peak(),
+            loaded.peak,
             loaded.bytes,
             loaded.label.clone(),
         );
@@ -387,7 +389,7 @@ impl SoundEditorWindow {
 
     fn controls_ui(&mut self, ui: &mut Ui, duration: f64) {
         let Some(loaded) = &self.loaded else { return };
-        let sound_peak = loaded.sound.peak();
+        let sound_peak = loaded.peak;
         egui::Grid::new("sound_editor_controls").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
             ui.label(t!("snd.gain"));
             ui.horizontal(|ui| {

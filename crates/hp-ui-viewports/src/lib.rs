@@ -160,6 +160,14 @@ struct PickKey {
 
 pub const CHEAP_HOVER_PICK: std::time::Duration = std::time::Duration::from_millis(3);
 
+pub fn paste_requested(events: &[egui::Event]) -> bool {
+    events.iter().any(|e| match e {
+        egui::Event::Paste(_) => true,
+        egui::Event::Key { key: egui::Key::V, pressed: true, modifiers, .. } => modifiers.command,
+        _ => false,
+    })
+}
+
 pub fn hover_pick_wait(
     last: Option<(std::time::Instant, std::time::Duration)>,
     now: std::time::Instant,
@@ -1601,10 +1609,12 @@ impl Viewports {
             self.hover_key.is_some_and(|k| k.view == key.view && k.pos == key.pos && k.revision == key.revision);
         let only_pointer =
             self.hover_key.is_some_and(|k| k.view == key.view && k.cam == key.cam && k.revision == key.revision);
-        let wait = if only_pointer { hover_pick_wait(self.hover_cost, std::time::Instant::now()) } else { None };
+        let pasting = ctx.input(|i| paste_requested(&i.events));
+        let wait =
+            if only_pointer && !pasting { hover_pick_wait(self.hover_cost, std::time::Instant::now()) } else { None };
         if let Some(wait) = wait {
             ctx.request_repaint_after(wait);
-        } else if self.hover_key != Some(key) && !(only_camera && gliding) {
+        } else if self.hover_key != Some(key) && (pasting || !(only_camera && gliding)) {
             self.hover_key = Some(key);
             let started = std::time::Instant::now();
             self.hover_hit = placement::pick_surface(state, view, pos).map(|h| h.point);

@@ -109,7 +109,7 @@ fn a_displacement_on_a_brush_entity_is_fatal() {
     m.brush_entity("func_brush", &[("solidity", "0")], vec![patch]);
     assert_eq!(
         failure(&m, &CompileOptions::default()),
-        "Error: displacement found on a(n) func_brush entity - not supported (entity 2, brush 0)"
+        "Error: displacement found on a(n) func_brush entity - not supported (entity 45, brush 0)"
     );
 }
 

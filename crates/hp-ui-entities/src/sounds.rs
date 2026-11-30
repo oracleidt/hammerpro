@@ -140,6 +140,18 @@ pub(crate) fn game_sounds(ctx: &egui::Context, assets: &dyn AssetsApi) -> Option
     sounds
 }
 
+pub(crate) fn is_button_sound_key(key: &str, choices: &[hp_fgd::Choice]) -> bool {
+    const KEYS: [&str; 3] = ["sounds", "locked_sound", "unlocked_sound"];
+    KEYS.iter().any(|k| key.eq_ignore_ascii_case(k))
+        && !choices.is_empty()
+        && choices.iter().all(|c| c.value.trim().parse::<u32>().is_ok())
+}
+
+pub(crate) fn button_sound_name(value: &str) -> Option<String> {
+    let n = value.trim().parse::<u32>().ok()?;
+    (n > 0).then(|| format!("Buttons.snd{n}"))
+}
+
 pub(crate) fn is_sound_file(value: &str) -> bool {
     let v = value.trim().to_ascii_lowercase();
     [".wav", ".mp3", ".ogg"].iter().any(|e| v.ends_with(e))
@@ -373,6 +385,22 @@ mod player {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn button_sound_choices_map_to_their_soundscript() {
+        let choice = |v: &str| hp_fgd::Choice { value: v.to_owned(), display: String::new() };
+        let numbers = [choice("0"), choice("1"), choice("14")];
+        assert!(is_button_sound_key("sounds", &numbers));
+        assert!(is_button_sound_key("Locked_Sound", &numbers));
+        assert!(is_button_sound_key("unlocked_sound", &numbers));
+        assert!(!is_button_sound_key("spawnflags", &numbers));
+        assert!(!is_button_sound_key("sounds", &[choice("1"), choice("doors.move1")]));
+        assert!(!is_button_sound_key("sounds", &[]));
+        assert_eq!(button_sound_name("14").as_deref(), Some("Buttons.snd14"));
+        assert_eq!(button_sound_name(" 2 ").as_deref(), Some("Buttons.snd2"));
+        assert_eq!(button_sound_name("0"), None);
+        assert_eq!(button_sound_name("loud"), None);
+    }
 
     #[cfg(windows)]
     #[test]

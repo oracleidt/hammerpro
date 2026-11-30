@@ -53,6 +53,7 @@ pub struct SoundscapeEditor {
     picker: Option<(usize, usize)>,
     wave_search: String,
     sounds: SoundCache,
+    pending_play: Option<String>,
 }
 
 fn interval_field(
@@ -277,6 +278,19 @@ impl SoundscapeEditor {
         self.combined = None;
     }
 
+    fn play_when_decoded(&mut self, ctx: &egui::Context, state: &AppState) {
+        let Some(path) = self.pending_play.clone() else { return };
+        self.sounds.poll(state);
+        if self.sounds.is_missing(&path) {
+            self.pending_play = None;
+        } else if let Some(sound) = self.sounds.get(state, &path) {
+            self.pending_play = None;
+            hp_audio::play(&sound, 0.0, None, false, state.settings.lab.soundscape.output_volume());
+        } else {
+            ctx.request_repaint_after(std::time::Duration::from_millis(50));
+        }
+    }
+
     pub fn show(&mut self, ctx: &egui::Context, state: &mut AppState) {
         if let Some(Some(dir)) = media::poll(&mut self.pick_dir) {
             self.root = Some(dir);
@@ -285,6 +299,7 @@ impl SoundscapeEditor {
             return;
         }
         self.sync(state);
+        self.play_when_decoded(ctx, state);
         if let Some(name) = state.runtime.lab.soundscape.select.take() {
             self.select_name(&name);
         }
@@ -938,7 +953,7 @@ impl SoundscapeEditor {
                     };
                     let wave = block.props[slot].1.clone();
                     if ui.small_button("▶").on_hover_text(t!("soundscape.ed.play_wave")).clicked() {
-                        play_wave(state, &mut self.sounds, &wave);
+                        self.pending_play = play_wave(state, &mut self.sounds, &wave);
                     }
                     if (!single || slots.len() > 1)
                         && ui.small_button("×").on_hover_text(t!("soundscape.ed.remove_wave")).clicked()
@@ -1010,16 +1025,13 @@ impl SoundscapeEditor {
     }
 }
 
-fn play_wave(state: &AppState, cache: &mut SoundCache, wave: &str) {
-    let Some(path) = script::wave_path(wave) else { return };
-    let sound = match cache.loaded(&path) {
-        Some(s) => Some(s),
-        None => media::read_game(state, &path).and_then(|b| hp_audio::decode(&b, &path).ok()).map(Arc::new),
-    };
-    if let Some(s) = sound {
-        let volume = state.settings.lab.soundscape.output_volume();
-        hp_audio::play(&s, 0.0, None, false, volume);
+fn play_wave(state: &AppState, cache: &mut SoundCache, wave: &str) -> Option<String> {
+    let path = script::wave_path(wave)?;
+    if let Some(s) = cache.loaded(&path).or_else(|| cache.get(state, &path)) {
+        hp_audio::play(&s, 0.0, None, false, state.settings.lab.soundscape.output_volume());
+        return None;
     }
+    (!cache.is_missing(&path)).then_some(path)
 }
 
 pub fn new_rule(kind: &str) -> Block {

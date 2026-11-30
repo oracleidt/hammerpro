@@ -377,6 +377,7 @@ Keys that are not actions (flying the 3D camera with `W A S D`, mouse gestures, 
 | Pipe tool | `tool_pipe` |  |  |  |
 | Spline tool | `tool_spline` |  |  |  |
 | Cordon tool | `tool_cordon` |  |  |  |
+| Measure tool | `tool_measure` |  |  |  |
 | Path tool | `tool_path` |  |  |  |
 | Sprinkle tool | `tool_sprinkle` |  |  |  |
 | Split face | `vertex_split_face` | `Ctrl+F` |  |  |

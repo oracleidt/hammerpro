@@ -45,6 +45,7 @@ Vous découvrez Hammer Pro ? Lisez [Installation](getting-started/installation.m
 | [Opérations sur les brushes](features/brush-operations.md) | Carve, creuser, fusionner, lier à une entité, func_detail, nodraw, brushes hint, verrouillage des textures. |
 | [func_detail](features/func-detail.md) | Transformer en func_detail d'une touche (`Ctrl+Alt+D`) avec vérification d'étanchéité, sélectionner les candidats func_detail, créer des brushes en détail, teinter le détail dans les vues. |
 | [Transformer et aligner](features/transform-align.md) | Fenêtre Transformer, aligner, retourner, magnétisme, poser au sol, placement physique. |
+| [Outil mesure](features/measure-tool.md) | Mesurer une distance dans les vues 2D et 3D sans rien sélectionner. |
 | [Placement sur les formes réelles](features/real-shape-placement.md) | Poser dessus, plaquer contre un mur, placer à côté, reposer les props flottants et ajuster les pieds au sol, mesurés sur les vrais maillages ; affichage des dimensions réelles, aperçu de la forme, vérification des objets flottants, enfoncés et qui se chevauchent. |
 | [Simulateur physique](features/physics-tool.md) | Lecture, pause, saisie, tirs et explosions sur les brushes, props et ragdolls ; conservation des poses en une opération annulable. |
 | [Presse-papiers](features/clipboard.md) | Couper, copier, coller, collage spécial, dupliquer, entre fenêtres Hammer Pro. |

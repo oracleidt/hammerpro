@@ -39,7 +39,7 @@ impl Default for SoundCache {
 }
 
 impl SoundCache {
-    fn poll(&mut self, state: &AppState) {
+    pub(crate) fn poll(&mut self, state: &AppState) {
         let generation = state.assets.generation();
         if self.generation != Some(generation) {
             self.slots.retain(|_, s| matches!(s, Slot::Pending));

@@ -385,6 +385,7 @@
 | Трубы | `tool_pipe` |  |  |  |
 | Сплайны | `tool_spline` |  |  |  |
 | Инструмент Кордон | `tool_cordon` |  |  |  |
+| Инструмент Измерение | `tool_measure` |  |  |  |
 | Инструмент «Путь» | `tool_path` |  |  |  |
 | Инструмент для посыпки | `tool_sprinkle` |  |  |  |
 | Разделенное грань | `vertex_split_face` | `Ctrl+F` |  |  |

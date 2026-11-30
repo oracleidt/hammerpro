@@ -186,9 +186,14 @@ fn hammer_order(group: MenuGroup) -> &'static [Action] {
         MenuGroup::ToolsBrush => &[A::TransformDialog, A::SnapToGrid],
         MenuGroup::ToolsFlip => &[A::FlipHorizontal, A::FlipVertical, A::FlipX, A::FlipY, A::FlipZ],
         MenuGroup::ToolsArrange => &[A::MoveToFloor, A::MoveToCeiling, A::MoveToFloorAligned, A::MoveToCeilingAligned],
-        MenuGroup::ToolsOrigin => {
-            &[A::SnapToGridIndividually, A::CenterOrigins, A::TogglePivot, A::RandomRotate, A::RandomRotateDialog]
-        }
+        MenuGroup::ToolsOrigin => &[
+            A::SnapToGridIndividually,
+            A::CenterOrigins,
+            A::TogglePivot,
+            A::ToolMeasure,
+            A::RandomRotate,
+            A::RandomRotateDialog,
+        ],
         MenuGroup::ToolsGroup => &[A::Group, A::Ungroup, A::TieToEntity, A::MoveToWorld],
         MenuGroup::ToolsCsg => &[A::Carve, A::MakeHollow],
         MenuGroup::ToolsBrushOps => &[A::MergeBrushes, A::IntersectBrushes, A::UnionBrushes, A::MergeConvex],
@@ -1221,10 +1226,11 @@ mod tests {
             hp_app::ToolId::ALL.iter().filter(|t| **t != hp_app::ToolId::Spline).map(|t| t.action()).collect();
         assert_eq!(menu_path(A::ToolSpline), Some(&["menu.tools", "menu.curves_roads"][..]));
         palette.insert(5, A::ApplyCurrentTexture);
-        palette.retain(|a| *a != A::ToolFoliage);
+        palette.retain(|a| *a != A::ToolFoliage && *a != A::ToolMeasure);
         assert_eq!(palette[4], A::ToolTexture);
         assert_eq!(tools, palette);
         assert_eq!(menu_path(A::ToolFoliage), Some(&["menu.tools", "menu.placement"][..]));
+        assert_eq!(menu_path(A::ToolMeasure), Some(&["menu.tools", "menu.arrange"][..]));
         assert_eq!(menu_path(A::Carve), Some(&["menu.tools"][..]));
         assert_eq!(menu_path(A::ImportModel), Some(&["menu.file", "menu.import"][..]));
         assert_eq!(menu_path(A::FlipX), Some(&["menu.tools", "menu.arrange"][..]));

@@ -93,7 +93,7 @@ What never changes, on purpose:
 | Key type | Widget |
 |---|---|
 | Boolean | Check box (mixed state when the entities differ). |
-| Choices | Drop-down list of the FGD choices. |
+| Choices | Drop-down list of the FGD choices. The numbered sound choices of buttons and doors (**Sounds**, **Locked Sound**, **Unlocked Sound**) have a play button next to each choice and a play/stop button next to the list, playing the sound the game uses (`Buttons.sndN`). |
 | Integer, float | Text field, red with a tooltip when the number is not valid (the value is then not applied). |
 | Color (`color255`) | Color button, a **Brightness** field for light values (`r g b brightness`), and the text. A light value of `-1` (HDR not set) says that the regular value is used. |
 | Color (`color1`) | Color button and text. |

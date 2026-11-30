@@ -150,6 +150,7 @@ pub const TR: TrTable = &[
         "Parcourir les sons : sons du jeu (soundscripts), puis fichiers sonores",
     ),
     ("entities.play_sound", "Play", "Écouter"),
+    ("entities.play_choice_sound", "Play {0}", "Écouter {0}"),
     ("entities.stop_sound", "Stop", "Arrêter"),
     (
         "entities.play_unavailable",
