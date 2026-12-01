@@ -581,3 +581,7 @@ Scripts/MCP: `mode geometry`, `effect relax`, `relax_strength 0.5`.
 
 ---
 [Back to the documentation index](../README.md)
+
+## Contour lines
+
+**View > Environment > Contour lines on displacements** (`toggle_contour_lines`) draws height lines on every visible displacement in the 3D view and the top view, like a topographic map. Below the toggle, **Contour every (units)** sets the height between two lines (39.37 units, one meter, by default) and **Thick line every** makes every Nth line brighter (10 by default: one per 10 meters). Settings `render.contour_lines`, `render.contour_interval` and `render.contour_major_every` for `set_setting`.

@@ -84,7 +84,7 @@ Survolez ou sélectionnez un `info_particle_system` dans une vue 3D pour voir le
 
 ## Effets de volume dans les vues
 
-`func_smokevolume`, `env_embers`, `func_dustcloud` et `func_dustmotes` sont des entités brush dessinées par le moteur du jeu. **Aperçu des effets de volume** les reproduit approximativement dans les vues 3D avec les bornes de leurs brushes visibles et les matériaux montés. Une entité ponctuelle sans brushes ne possède pas de volume valide et ne produit pas cet aperçu. La sélection est surlignée normalement.
+`func_smokevolume`, `env_embers`, `func_dustcloud` et `func_dustmotes` sont des entités brush dessinées par le moteur du jeu. **Aperçu des effets de volume** les reproduit approximativement dans les vues 3D avec les bornes de leurs brushes visibles et les matériaux montés. Une entité ponctuelle sans brushes ne possède pas de volume valide et ne produit pas cet aperçu. La sélection est surlignée normalement. Un `func_dustmotes` ou `func_dustcloud` sélectionné montre son effet même quand la caméra est au-delà de sa distance visible, comme si vous étiez dedans, pour le régler sans compiler.
 
 Ces quatre effets nécessitent des bornes en coordonnées du monde. La sauvegarde et l’export réparent une ancienne `origin` placée au centre du brush sans déplacer le volume ; les trains et les positions des entités ponctuelles conservent leur origine. Après la mise à jour d’une map affectée, sauvegardez-la et effectuez une **compilation complète de la géométrie**, même avec un compilateur externe. Une mise à jour des entités seules ne répare pas les bornes déjà inscrites dans un ancien BSP. Les matériaux des effets sont inclus dans les ressources préparées et à empaqueter.
 

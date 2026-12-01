@@ -581,3 +581,7 @@ Scripts/MCP : `mode geometry`, `effect relax`, `relax_strength 0.5`.
 
 ---
 [Retour à l'index de la documentation](../README.md)
+
+## Courbes de niveau
+
+**Affichage > Environnement > Courbes de niveau sur les displacements** (`toggle_contour_lines`) dessine des lignes de hauteur sur chaque displacement visible dans la vue 3D et la vue de dessus, comme une carte topographique. Sous l'option, **Courbe tous les (unités)** règle la hauteur entre deux lignes (39,37 unités, un mètre, par défaut) et **Ligne épaisse toutes les** rend une ligne sur N plus visible (10 par défaut : une tous les 10 mètres). Réglages `render.contour_lines`, `render.contour_interval` et `render.contour_major_every` pour `set_setting`.

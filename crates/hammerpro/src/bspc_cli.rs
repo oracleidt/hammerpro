@@ -553,6 +553,12 @@ pub(crate) fn parse_bspc_args(args: &[String]) -> Result<BspcArgs, String> {
             "-autohints" => a.optimize.hints = true,
             "-autofade" => a.optimize.fade = true,
             "-autooccluders" => a.optimize.occluders = true,
+            "-terrainoccluders" => a.optimize.terrain_occluders = true,
+            "-occludermax" => {
+                a.optimize.occluder_max =
+                    Some((number(i, arg)? as usize).clamp(1, crate::bspc_optimize::OCCLUDER_LIMIT));
+                i += 1;
+            }
             "-modelcompiler" => {
                 a.optimize.model_compiler = Some(PathBuf::from(value(i, arg)?));
                 i += 1;
@@ -1128,10 +1134,18 @@ fn optimize_map(
         }
     }
     if o.occluders {
-        let list = crate::bspc_optimize::plan_occluders(map, &bounds, &facts);
+        let max = o.occluder_max.unwrap_or(crate::bspc_optimize::OCCLUDER_MAX);
+        let mut list = crate::bspc_optimize::plan_occluders(map, &bounds, &facts, max);
         let hidden: usize = list.iter().map(|o| o.props).sum();
+        let walls = list.len();
+        if o.terrain_occluders && list.len() < max {
+            list.extend(crate::bspc_optimize::plan_terrain_occluders(map, max - list.len()));
+        }
         let n = crate::bspc_optimize::add_occluders(map, &list);
-        say(&format!("-autooccluders: {n} func_occluder added (walls hiding {hidden} props)"));
+        say(&format!(
+            "-autooccluders: {n} func_occluder added ({walls} on walls hiding {hidden} props, {} inside displacement terrain, {max} at most)",
+            n.saturating_sub(walls)
+        ));
     }
     if o.fade {
         let world = map.world.clone();
@@ -1166,9 +1180,10 @@ fn optimize_map(
         say(&format!("-mergestaticprops: a group was left as is: {e}"));
     }
     say(&format!(
-        "-mergestaticprops: {} static props merged into {} models, draw calls {} -> {} ({:.1} s)",
+        "-mergestaticprops: {} static props merged into {} models ({} unchanged since the last compile, not rebuilt), draw calls {} -> {} ({:.1} s)",
         r.props,
         r.models,
+        r.reused,
         r.draw_before,
         r.draw_after,
         t.elapsed().as_secs_f64()

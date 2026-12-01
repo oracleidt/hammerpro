@@ -1457,8 +1457,18 @@ pub const TR: TrTable = &[
     ),
     (
         "compile.flag.autooccluders",
-        "Hammer Pro option: big solid walls that hide many props get a func_occluder in the compile (conservative: straight box walls only, at most 16; the VMF is not changed).",
-        "Option de Hammer Pro : les grands murs pleins qui cachent beaucoup de props reçoivent un func_occluder dans la compilation (prudent : seulement des murs en boîte droits, 16 au plus ; le VMF n'est pas modifié).",
+        "Hammer Pro option: big solid walls that hide many props get a func_occluder in the compile (conservative: straight box walls only, at most 16 unless -occludermax; the VMF is not changed).",
+        "Option de Hammer Pro : les grands murs pleins qui cachent beaucoup de props reçoivent un func_occluder dans la compilation (prudent : seulement des murs en boîte droits, 16 au plus sauf avec -occludermax ; le VMF n'est pas modifié).",
+    ),
+    (
+        "compile.flag.occludermax",
+        "Hammer Pro option: most func_occluder the automatic occluders may add (16 by default, 1 to 128). Each occluder costs the game a little time every frame, so more is not always faster.",
+        "Option de Hammer Pro : nombre maximal de func_occluder que les occluders automatiques peuvent ajouter (16 par défaut, de 1 à 128). Chaque occluder coûte un peu de temps au jeu à chaque image, plus n'est donc pas toujours plus rapide.",
+    ),
+    (
+        "compile.flag.terrainoccluders",
+        "Hammer Pro option: with -autooccluders, also put func_occluder walls inside displacement mountains and hills, under their ridge, so props and buildings behind them are not drawn. Slower compile.",
+        "Option de Hammer Pro : avec -autooccluders, place aussi des func_occluder à l'intérieur des montagnes et collines en displacements, sous leur crête, pour que les props et bâtiments derrière ne soient pas dessinés. Compilation plus lente.",
     ),
     ("compile.flag_group.raytracing", "Ray tracing", "Ray tracing"),
     ("compile.managed.raytracing", "set by the Ray tracing options", "réglée par les options Ray tracing"),

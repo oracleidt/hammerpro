@@ -222,7 +222,19 @@ pub const FLAGS: &[FlagInfo] = &[
         StepKind::Bsp,
         "-autooccluders",
         false,
-        "Hammer Pro option: big solid walls that hide many props get a func_occluder in the compile (conservative: straight box walls only, at most 16; the VMF is not changed).",
+        "Hammer Pro option: big solid walls that hide many props get a func_occluder in the compile (conservative: straight box walls only, at most 16 unless -occludermax; the VMF is not changed).",
+    ),
+    info(
+        StepKind::Bsp,
+        "-occludermax",
+        true,
+        "Hammer Pro option: most func_occluder the automatic occluders may add (16 by default, 1 to 128). Each occluder costs the game a little time every frame, so more is not always faster.",
+    ),
+    info(
+        StepKind::Bsp,
+        "-terrainoccluders",
+        false,
+        "Hammer Pro option: with -autooccluders, also put func_occluder walls inside displacement mountains and hills, under their ridge, so props and buildings behind them are not drawn. Slower compile.",
     ),
     info(StepKind::Rad, "-ldr", false, "Standard dynamic range lighting only (fastest, what most players see)."),
     info(StepKind::Rad, "-hdr", false, "High dynamic range lighting only."),
@@ -596,6 +608,7 @@ pub const OPTIMIZATION_FLAGS: &[(StepKind, &str)] = &[
     (StepKind::Bsp, "-autohints"),
     (StepKind::Bsp, "-autofade"),
     (StepKind::Bsp, "-autooccluders"),
+    (StepKind::Bsp, "-terrainoccluders"),
 ];
 
 impl FlagGroup {
@@ -718,7 +731,9 @@ pub fn flag_group(step: StepKind, flag: &str) -> FlagGroup {
             "-nodetail" | "-nowater" | "-micro" | "-nodrawtriggers" | "-novirtualmesh" | "-replacematerials",
         )
         | (StepKind::Bsp, "-allowdynamicpropsasstatic" | "-dxlevel" | "-blocksize") => FlagGroup::Geometry,
-        (StepKind::Bsp, "-fulldetail" | "-forceskyvis" | "-radius_override" | "-nosort") => FlagGroup::Visibility,
+        (StepKind::Bsp, "-fulldetail" | "-forceskyvis" | "-radius_override" | "-nosort" | "-occludermax") => {
+            FlagGroup::Visibility
+        }
         (StepKind::Bsp, "-luxelscale" | "-minluxelscale" | "-defaultluxelsize" | "-maxlightmapdim" | "-bumpall")
         | (StepKind::Bsp, "-lightifmissing") => FlagGroup::Lightmaps,
         (StepKind::Bsp, "-keepstalezip" | "-embed" | "-noaddons" | "-wsaddons" | "-nowsaddons" | "-serveraddons") => {

@@ -59,6 +59,7 @@ const MAX_SLEEP: Duration = Duration::from_millis(100);
 const HANDLED: &[Action] = &[
     Action::ToggleTimeOfDay,
     Action::CreateDayNightCycle,
+    Action::ToggleContourLines,
     Action::RenderTextured,
     Action::RenderFlat,
     Action::RenderWireframe,
@@ -146,6 +147,7 @@ impl Package for Render {
                 state.runtime.render.time_of_day_clock = 0.0;
             }
             Action::CreateDayNightCycle => create_day_night_cycle(state),
+            Action::ToggleContourLines => r.contour_lines = !r.contour_lines,
             Action::ToggleFogVolumes => r.fog_volume_preview = !r.fog_volume_preview,
             Action::ToggleFogVolumeTexture => r.fog_volume_texture = !r.fog_volume_texture,
             Action::ToggleFishPreview => r.fish_preview = !r.fish_preview,
@@ -208,6 +210,9 @@ impl Package for Render {
             .add_menu_extension(MenuExtension::new(Category::View, 20, 10, sky_menu).in_submenu("menu.environment"));
         app.shell.add_menu_extension(
             MenuExtension::new(Category::View, 20, 14, time_of_day_menu).in_submenu("menu.environment"),
+        );
+        app.shell.add_menu_extension(
+            MenuExtension::new(Category::View, 20, 13, contour_menu).in_submenu("menu.environment"),
         );
         app.shell.add_menu_extension(MenuExtension::new(Category::View, 20, 0, tools_menu).in_submenu("menu.display"));
     }
@@ -463,6 +468,27 @@ fn create_day_night_cycle(state: &mut AppState) {
     }
 }
 
+fn contour_menu(ui: &mut egui::Ui, state: &mut AppState) {
+    if !state.settings.render.contour_lines {
+        return;
+    }
+    let r = &mut state.settings.render;
+    let mut interval = r.contour_interval() as f32;
+    let mut major = r.contour_major_every.clamp(0, 100);
+    let changed = ui
+        .add(egui::Slider::new(&mut interval, 1.0..=1024.0).logarithmic(true).text(t!("render.contour_interval")))
+        .on_hover_text(t!("render.contour_interval_tip"))
+        .changed()
+        | ui.add(egui::Slider::new(&mut major, 0..=50).text(t!("render.contour_major")))
+            .on_hover_text(t!("render.contour_major_tip"))
+            .changed();
+    if changed {
+        r.contour_interval = interval;
+        r.contour_major_every = major;
+        state.settings_dirty = true;
+    }
+}
+
 fn time_of_day_menu(ui: &mut egui::Ui, state: &mut AppState) {
     use hp_ui_shell::menu::menu_entry;
     ui.separator();
@@ -616,6 +642,18 @@ const TR: TrTable = &[
     ("render.fog_menu", "Previewed fog controller", "Contrôleur de brouillard prévisualisé"),
     ("render.sky_menu", "3D skybox camera", "Caméra de la skybox 3D"),
     ("render.time_of_day_hour", "Hour", "Heure"),
+    ("render.contour_interval", "Contour every (units)", "Courbe tous les (unités)"),
+    (
+        "render.contour_interval_tip",
+        "Height between two contour lines in units. 39.37 units is one meter.",
+        "Hauteur entre deux courbes de niveau en unités. 39,37 unités font un mètre.",
+    ),
+    ("render.contour_major", "Thick line every", "Ligne épaisse toutes les"),
+    (
+        "render.contour_major_tip",
+        "Every this many lines, a brighter line (10: one per 10 meters with 1 meter lines). 0: none.",
+        "Toutes les N lignes, une ligne plus visible (10 : une tous les 10 mètres avec des lignes d'un mètre). 0 : aucune.",
+    ),
     (
         "render.time_of_day_tip",
         "Time of day shown by the Lit preview: the sun of the light_environment turns, rises and sets, its color warms at dawn and dusk and the ambient light dims at night.",

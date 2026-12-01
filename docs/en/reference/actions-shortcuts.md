@@ -212,6 +212,7 @@ Keys that are not actions (flying the 3D camera with `W A S D`, mouse gestures, 
 | Display options > Swimming fish | `toggle_fish_swim` |  |  |  |
 | Display options > Cubemap reflections | `toggle_cubemaps` |  |  |  |
 | Display options > Time of day preview | `toggle_time_of_day` |  |  |  |
+| Display options > Contour lines on displacements | `toggle_contour_lines` |  |  |  |
 | Create a day and night cycle | `create_day_night_cycle` |  |  |  |
 | Display options > Object colors in 2D | `toggle_object_colors_2d` |  |  |  |
 | Display options > Object colors in 3D wireframe and flat | `toggle_object_colors_3d` |  |  |  |

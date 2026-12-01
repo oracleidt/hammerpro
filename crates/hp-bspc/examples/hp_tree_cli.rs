@@ -20,11 +20,15 @@ mod bspc_optimize {
         pub(crate) hints: bool,
         pub(crate) fade: bool,
         pub(crate) occluders: bool,
+        pub(crate) occluder_max: Option<usize>,
+        pub(crate) terrain_occluders: bool,
         pub(crate) model_compiler: Option<PathBuf>,
         pub(crate) model_compiler_args: String,
     }
 
     pub(crate) const HINT_CANDIDATES: usize = 8;
+    pub(crate) const OCCLUDER_MAX: usize = 16;
+    pub(crate) const OCCLUDER_LIMIT: usize = 128;
     pub(crate) const HINT_BUDGET_SECS: u64 = 180;
 
     impl OptimizeArgs {
@@ -92,7 +96,12 @@ mod bspc_optimize {
         _map: &Map,
         _bounds: &dyn Fn(&str) -> Option<(DVec3, DVec3)>,
         _facts: &dyn Fn(&str) -> MaterialFacts,
+        _max: usize,
     ) -> Vec<Occluder> {
+        Vec::new()
+    }
+
+    pub(crate) fn plan_terrain_occluders(_map: &Map, _max: usize) -> Vec<Occluder> {
         Vec::new()
     }
 
@@ -104,6 +113,7 @@ mod bspc_optimize {
     pub(crate) struct MergeReport {
         pub(crate) props: usize,
         pub(crate) models: usize,
+        pub(crate) reused: usize,
         pub(crate) draw_before: usize,
         pub(crate) draw_after: usize,
         pub(crate) failed: Vec<String>,

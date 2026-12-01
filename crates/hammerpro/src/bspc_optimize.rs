@@ -17,6 +17,13 @@ pub(crate) const MERGE_LINK: f64 = 384.0;
 pub(crate) const MERGE_MAX_PROPS: usize = 24;
 pub(crate) const MERGE_MAX_MODELS: usize = 96;
 pub(crate) const OCCLUDER_MAX: usize = 16;
+pub(crate) const OCCLUDER_LIMIT: usize = 128;
+const TERRAIN_CELL: f64 = 128.0;
+const TERRAIN_PROMINENCE: f64 = 384.0;
+const TERRAIN_MIN_RUN: usize = 4;
+const TERRAIN_MIN_HEIGHT: f64 = 192.0;
+const TERRAIN_MARGIN: f64 = 48.0;
+const TERRAIN_MAX_CELLS: usize = 1 << 20;
 pub(crate) const OCCLUDER_MIN_PROPS: usize = 3;
 pub(crate) const OCCLUDER_RANGE: f64 = 2048.0;
 pub(crate) const HINT_CANDIDATES: usize = 8;
@@ -33,6 +40,8 @@ pub(crate) struct OptimizeArgs {
     pub(crate) hints: bool,
     pub(crate) fade: bool,
     pub(crate) occluders: bool,
+    pub(crate) occluder_max: Option<usize>,
+    pub(crate) terrain_occluders: bool,
     pub(crate) model_compiler: Option<PathBuf>,
     pub(crate) model_compiler_args: String,
 }
@@ -308,6 +317,7 @@ pub(crate) fn plan_occluders(
     map: &Map,
     bounds: &dyn Fn(&str) -> Option<(DVec3, DVec3)>,
     facts: &dyn Fn(&str) -> MaterialFacts,
+    max: usize,
 ) -> Vec<Occluder> {
     let solids = blockers(map, facts);
     let props: Vec<PropBox> = map
@@ -399,7 +409,151 @@ pub(crate) fn plan_occluders(
         out.push((long * short * hidden as f64, Occluder { slab, axis, props: hidden }));
     }
     out.sort_by(|a, b| b.0.total_cmp(&a.0));
-    out.truncate(OCCLUDER_MAX);
+    out.truncate(max.clamp(1, OCCLUDER_LIMIT));
+    out.into_iter().map(|(_, o)| o).collect()
+}
+
+pub(crate) fn terrain_points(map: &Map) -> Vec<DVec3> {
+    let mut pts = Vec::new();
+    for solid in map.world.solids.iter().filter(|s| !s.hidden) {
+        if !solid.sides.iter().any(|s| s.disp.is_some()) {
+            continue;
+        }
+        let g = hp_geom::build_solid(&solid.sides);
+        for face in &g.faces {
+            let Some(disp) = solid.sides.get(face.side_index).and_then(|s| s.disp.as_deref()) else { continue };
+            if let Some(mesh) = hp_geom::build_disp(&face.vertices, disp) {
+                pts.extend(mesh.positions.iter().filter(|p| p.is_finite()).copied());
+            }
+        }
+    }
+    pts
+}
+
+pub(crate) fn plan_terrain_occluders(map: &Map, max: usize) -> Vec<Occluder> {
+    terrain_occluders_from(&terrain_points(map), max)
+}
+
+struct TerrainGrid {
+    min: DVec3,
+    nx: usize,
+    ny: usize,
+    top: Vec<f64>,
+    low: Vec<f64>,
+}
+
+impl TerrainGrid {
+    fn of(points: &[DVec3]) -> Option<TerrainGrid> {
+        let area = Aabb::from_points(points.iter().copied());
+        let nx = ((area.size().x / TERRAIN_CELL).ceil() as usize).max(1);
+        let ny = ((area.size().y / TERRAIN_CELL).ceil() as usize).max(1);
+        if nx.saturating_mul(ny) > TERRAIN_MAX_CELLS {
+            return None;
+        }
+        let mut top = vec![f64::NEG_INFINITY; nx * ny];
+        let mut low = vec![f64::INFINITY; nx * ny];
+        for p in points {
+            let ix = (((p.x - area.min.x) / TERRAIN_CELL) as usize).min(nx - 1);
+            let iy = (((p.y - area.min.y) / TERRAIN_CELL) as usize).min(ny - 1);
+            let k = iy * nx + ix;
+            top[k] = top[k].max(p.z);
+            low[k] = low[k].min(p.z);
+        }
+        Some(TerrainGrid { min: area.min, nx, ny, top, low })
+    }
+
+    fn height(&self, x: isize, y: isize) -> f64 {
+        if x < 0 || y < 0 || x >= self.nx as isize || y >= self.ny as isize {
+            return f64::NEG_INFINITY;
+        }
+        self.top[y as usize * self.nx + x as usize]
+    }
+
+    fn base_near(&self, x: usize, y: usize, reach: usize) -> f64 {
+        let mut b = f64::INFINITY;
+        for yy in y.saturating_sub(reach)..(y + reach + 1).min(self.ny) {
+            for xx in x.saturating_sub(reach)..(x + reach + 1).min(self.nx) {
+                let l = self.low[yy * self.nx + xx];
+                if l.is_finite() {
+                    b = b.min(l);
+                }
+            }
+        }
+        b
+    }
+}
+
+pub(crate) fn terrain_occluders_from(points: &[DVec3], max: usize) -> Vec<Occluder> {
+    if points.is_empty() || max == 0 {
+        return Vec::new();
+    }
+    let Some(grid) = TerrainGrid::of(points) else { return Vec::new() };
+    let (nx, ny) = (grid.nx, grid.ny);
+    let mut hill = vec![false; nx * ny];
+    for y in 0..ny {
+        for x in 0..nx {
+            let h = grid.height(x as isize, y as isize);
+            hill[y * nx + x] = h.is_finite() && h - grid.base_near(x, y, 8) >= TERRAIN_PROMINENCE;
+        }
+    }
+    let mut out: Vec<(f64, Occluder)> = Vec::new();
+    for along_x in [true, false] {
+        let (lines, len) = if along_x { (ny, nx) } else { (nx, ny) };
+        for line in 0..lines {
+            let at = |i: usize| if along_x { (i, line) } else { (line, i) };
+            let crest = |i: usize| {
+                let (x, y) = at(i);
+                if !hill[y * nx + x] {
+                    return false;
+                }
+                let (x, y) = (x as isize, y as isize);
+                let h = grid.height(x, y);
+                let (a, b) = if along_x {
+                    (grid.height(x, y - 1), grid.height(x, y + 1))
+                } else {
+                    (grid.height(x - 1, y), grid.height(x + 1, y))
+                };
+                h >= a && h >= b
+            };
+            let mut i = 0;
+            while i < len {
+                if !crest(i) {
+                    i += 1;
+                    continue;
+                }
+                let start = i;
+                while i < len && crest(i) {
+                    i += 1;
+                }
+                if i - start < TERRAIN_MIN_RUN {
+                    continue;
+                }
+                let lowest_top = (start..i)
+                    .map(|k| {
+                        let (x, y) = at(k);
+                        grid.height(x as isize, y as isize)
+                    })
+                    .fold(f64::INFINITY, f64::min);
+                let bottom = grid.min.z + 16.0;
+                let roof = lowest_top - TERRAIN_MARGIN;
+                if roof - bottom < TERRAIN_MIN_HEIGHT {
+                    continue;
+                }
+                let a = start as f64 * TERRAIN_CELL + TERRAIN_CELL * 0.5;
+                let b = i as f64 * TERRAIN_CELL - TERRAIN_CELL * 0.5;
+                let c = line as f64 * TERRAIN_CELL + TERRAIN_CELL * 0.5;
+                let o = grid.min;
+                let (lo, hi, axis) = if along_x {
+                    (DVec3::new(o.x + a, o.y + c - 1.0, bottom), DVec3::new(o.x + b, o.y + c + 1.0, roof), 1)
+                } else {
+                    (DVec3::new(o.x + c - 1.0, o.y + a, bottom), DVec3::new(o.x + c + 1.0, o.y + b, roof), 0)
+                };
+                out.push(((b - a) * (roof - bottom), Occluder { slab: Aabb::new(lo, hi), axis, props: 0 }));
+            }
+        }
+    }
+    out.sort_by(|a, b| b.0.total_cmp(&a.0));
+    out.truncate(max.min(OCCLUDER_LIMIT));
     out.into_iter().map(|(_, o)| o).collect()
 }
 
@@ -522,6 +676,7 @@ pub(crate) fn merge_clusters(
 pub(crate) struct MergeReport {
     pub(crate) props: usize,
     pub(crate) models: usize,
+    pub(crate) reused: usize,
     pub(crate) draw_before: usize,
     pub(crate) draw_after: usize,
     pub(crate) failed: Vec<String>,
@@ -615,7 +770,56 @@ pub(crate) fn merge_workers(groups: usize) -> usize {
     (cores / 2).clamp(1, MERGE_MAX_WORKERS).min(groups.max(1))
 }
 
-type Built = (hp_ui_mapping::propper::PreparedProp, Vec<(String, String)>, (usize, usize));
+type Built = (String, DVec3, Vec<(String, String)>, (usize, usize), bool);
+
+pub(crate) const MERGE_FORMAT: u32 = 2;
+pub(crate) const MERGE_MAX_PIECES: usize = 1024;
+
+pub(crate) fn cluster_hash(entities: &[Entity]) -> u64 {
+    let mut lines: Vec<String> = entities
+        .iter()
+        .map(|e| {
+            let mut kv: Vec<String> = e
+                .props
+                .iter()
+                .filter(|(k, _)| !k.eq_ignore_ascii_case("id") && !k.eq_ignore_ascii_case("hammerid"))
+                .map(|(k, v)| format!("{}={}", k.to_ascii_lowercase(), v.trim()))
+                .collect();
+            kv.sort();
+            format!("{}|{}", e.classname.to_ascii_lowercase(), kv.join("|"))
+        })
+        .collect();
+    lines.sort();
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325 ^ u64::from(MERGE_FORMAT);
+    for b in lines
+        .join(
+            "
+",
+        )
+        .bytes()
+    {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    h
+}
+
+fn merged_files_present(out_dir: &Path, model: &str) -> bool {
+    let base = out_dir.join(format!("models/{model}"));
+    ["mdl", "vvd", "dx90.vtx", "phy"].iter().all(|ext| base.with_extension(ext).is_file())
+}
+
+fn remove_stale_merged(out_dir: &Path, keep: &std::collections::HashSet<String>) {
+    let dir = out_dir.join("models/hammerpro/merged");
+    let Ok(entries) = std::fs::read_dir(&dir) else { return };
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+        let stem = name.split('.').next().unwrap_or("").to_owned();
+        if !keep.contains(&stem) {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
+}
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn merge_static_props(
@@ -658,7 +862,6 @@ pub(crate) fn merge_static_props(
     if clusters.is_empty() {
         return report;
     }
-    let _ = std::fs::remove_dir_all(out_dir);
     let source_dir = out_dir.with_file_name(format!(
         "{}_src",
         out_dir.file_name().map_or_else(|| "merged".into(), |n| n.to_string_lossy().into_owned())
@@ -672,6 +875,21 @@ pub(crate) fn merge_static_props(
     ));
     let entities: Vec<Vec<Entity>> =
         clusters.iter().map(|c| c.iter().map(|&i| map.entities[i].clone()).collect()).collect();
+    let names: Vec<String> = entities
+        .iter()
+        .map(|list| {
+            let mut models: Vec<String> = list.iter().filter_map(model_of).collect();
+            models.sort();
+            models.dedup();
+            let sizes: Vec<String> =
+                models.iter().map(|m| format!("{m}:{}", fs.read(m).map_or(0, |b| b.len()))).collect();
+            let mut keyed = list.clone();
+            if let Some(first) = keyed.first_mut() {
+                first.props.push(("hp_merge_sources".to_owned(), sizes.join(",")));
+            }
+            format!("{stem}_{:016x}", cluster_hash(&keyed))
+        })
+        .collect();
     let results: Vec<std::sync::Mutex<Option<Result<Built, String>>>> =
         (0..total).map(|_| std::sync::Mutex::new(None)).collect();
     let next = std::sync::atomic::AtomicUsize::new(0);
@@ -684,8 +902,8 @@ pub(crate) fn merge_static_props(
             origin: hp_app::settings::CombineOrigin::Center,
             keep_originals: false,
             collision: true,
-            max_pieces: 16,
-            model: format!("hammerpro/merged/{stem}_{n:03}"),
+            max_pieces: MERGE_MAX_PIECES,
+            model: format!("hammerpro/merged/{}", names[n]),
             destination: out_dir.to_path_buf(),
             source_dir: source_dir.clone(),
             lod: hp_app::settings::ModelLodSettings::default(),
@@ -693,6 +911,10 @@ pub(crate) fn merge_static_props(
         let planned = combine::plan_entities(fs, &entities[n], &settings, 0)?;
         let draw = planned.draw_calls;
         let keys = planned.keys.clone();
+        let origin = planned.creation.geometry.origin;
+        if merged_files_present(out_dir, &settings.model) {
+            return Ok((settings.model.clone(), origin, keys, draw, true));
+        }
         let mut errors: Vec<String> = Vec::new();
         let limits = combine::BuildLimits {
             timeout: Some(std::time::Duration::from_secs(MERGE_MODEL_TIMEOUT_SECS)),
@@ -705,7 +927,7 @@ pub(crate) fn merge_static_props(
             }
         });
         match built {
-            Ok(p) => Ok((p, keys, draw)),
+            Ok(p) => Ok((p.model, p.origin, keys, draw, false)),
             Err(e) => {
                 for l in &errors {
                     log(l);
@@ -724,7 +946,11 @@ pub(crate) fn merge_static_props(
                             break;
                         }
                         let r = build_one(n);
-                        let what = if r.is_ok() { "built" } else { "left as is" };
+                        let what = match &r {
+                            Ok((.., true)) => "unchanged, kept from the last compile",
+                            Ok(_) => "built",
+                            Err(_) => "left as is",
+                        };
                         *results[n].lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(r);
                         let done = finished.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
                         stage.report(done, format!("{done} of {total} groups done (the last one {what})"));
@@ -738,7 +964,7 @@ pub(crate) fn merge_static_props(
     let mut added = Vec::new();
     for (cluster, slot) in clusters.iter().zip(results) {
         let result = slot.into_inner().unwrap_or_else(std::sync::PoisonError::into_inner);
-        let (prepared, keys, draw) = match result {
+        let (model, o, keys, draw, reused) = match result {
             Some(Ok(b)) => b,
             Some(Err(e)) => {
                 report.failed.push(e);
@@ -746,9 +972,9 @@ pub(crate) fn merge_static_props(
             }
             None => continue,
         };
-        let o = prepared.origin;
+        report.reused += usize::from(reused);
         let mut props = vec![
-            ("model".to_owned(), format!("models/{}.mdl", prepared.model)),
+            ("model".to_owned(), format!("models/{model}.mdl")),
             ("origin".to_owned(), format!("{} {} {}", o.x, o.y, o.z)),
             ("angles".to_owned(), "0 0 0".to_owned()),
         ];
@@ -766,6 +992,7 @@ pub(crate) fn merge_static_props(
         report.draw_after += draw.1;
     }
     let _ = std::fs::remove_dir_all(&source_dir);
+    remove_stale_merged(out_dir, &names.iter().cloned().collect());
     let mut k = 0;
     map.entities.retain(|_| {
         let keep = !removed[k];
@@ -924,6 +1151,51 @@ mod tests {
     }
 
     #[test]
+    fn merged_models_are_named_by_their_content() {
+        let a = prop(10, [0.0, 0.0, 0.0], "models/a.mdl", &[]);
+        let b = prop(11, [64.0, 0.0, 0.0], "models/a.mdl", &[]);
+        let same = cluster_hash(&[a.clone(), b.clone()]);
+        let mut a2 = a.clone();
+        a2.id = 99;
+        assert_eq!(cluster_hash(&[b.clone(), a2]), same, "order and ids do not matter");
+        let moved = prop(11, [65.0, 0.0, 0.0], "models/a.mdl", &[]);
+        assert_ne!(cluster_hash(&[a, moved]), same, "a moved prop is a new model");
+        let dir = std::env::temp_dir().join(format!("hp_merge_cache_{}", std::process::id()));
+        let model = "hammerpro/merged/m_1";
+        assert!(!merged_files_present(&dir, model));
+        let base = dir.join("models/hammerpro/merged");
+        std::fs::create_dir_all(&base).unwrap();
+        for ext in ["mdl", "vvd", "dx90.vtx", "phy"] {
+            std::fs::write(base.join(format!("m_1.{ext}")), b"x").unwrap();
+        }
+        std::fs::write(base.join("old_2.mdl"), b"x").unwrap();
+        assert!(merged_files_present(&dir, model));
+        remove_stale_merged(&dir, &["m_1".to_owned()].into_iter().collect());
+        assert!(base.join("m_1.mdl").is_file() && !base.join("old_2.mdl").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_displacement_ridge_gets_an_occluder_inside_it() {
+        let mut pts = Vec::new();
+        for ix in 0..32 {
+            for iy in 0..32 {
+                let (x, y) = (f64::from(ix) * 64.0, f64::from(iy) * 64.0);
+                let ridge = (1.0 - ((y - 1024.0).abs() / 512.0)).max(0.0);
+                pts.push(DVec3::new(x, y, ridge * 800.0));
+            }
+        }
+        let list = terrain_occluders_from(&pts, 8);
+        assert!(!list.is_empty(), "the ridge is found");
+        let best = &list[0];
+        assert_eq!(best.axis, 1, "a wall along X, across the view over the ridge");
+        assert!(best.slab.max.z < 800.0 - 40.0 && best.slab.min.z >= 16.0, "{:?}", best.slab);
+        assert!((best.slab.center().y - 1024.0).abs() <= 128.0, "{:?}", best.slab);
+        assert!(terrain_occluders_from(&[DVec3::ZERO, DVec3::new(512.0, 512.0, 0.0)], 8).is_empty(), "flat ground");
+        assert!(terrain_occluders_from(&pts, 0).is_empty());
+    }
+
+    #[test]
     fn merge_clusters_stay_in_one_room() {
         let mut map = Map::default();
         map.world.solids.push(block(1, [96.0, -512.0, -64.0], [112.0, 512.0, 256.0], "brick/brickwall001a"));
@@ -960,7 +1232,7 @@ mod tests {
             props: vec![("origin".to_owned(), "-300 0 0".to_owned())],
             ..Entity::default()
         });
-        let list = plan_occluders(&map, &sized, &by_name);
+        let list = plan_occluders(&map, &sized, &by_name, OCCLUDER_MAX);
         assert_eq!(list.len(), 1, "{list:?}");
         let o = &list[0];
         assert_eq!((o.axis, o.props), (0, 4));

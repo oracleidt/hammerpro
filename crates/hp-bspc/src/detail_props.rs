@@ -14,6 +14,7 @@ pub const SPRITE_SIZE: usize = 32;
 pub const NAME_LENGTH: usize = 128;
 pub const STYLE_SIZE: usize = 5;
 pub const MAX_OBJECTS: usize = 65535;
+pub const MAX_CANDIDATES: usize = 4_000_000;
 pub const OVERRIDE_KEY: &str = "hp_detailtype";
 pub const OVERRIDE_NONE: &str = "none";
 
@@ -816,6 +817,24 @@ fn matrix_angles(forward: Vec3, left: Vec3, up_z: f32) -> Vec3 {
     }
 }
 
+pub fn thin_evenly<T>(objects: &mut Vec<T>, cap: usize) -> usize {
+    let total = objects.len();
+    if total <= cap {
+        return 0;
+    }
+    let mut next = 0usize;
+    let mut kept = 0usize;
+    objects.retain(|_| {
+        let keep = kept < cap && next * cap / total == kept;
+        next += 1;
+        if keep {
+            kept += 1;
+        }
+        keep
+    });
+    total - objects.len()
+}
+
 struct Builder {
     lump: DetailLump,
     overflow: usize,
@@ -1116,6 +1135,7 @@ pub struct PlaceReport {
     pub faces: usize,
     pub displacements: usize,
     pub overflow: usize,
+    pub thinned: usize,
     pub unknown: Vec<(String, String)>,
     pub types: Vec<(String, usize, usize)>,
 }
@@ -1132,7 +1152,7 @@ pub fn place(
         rand: CrtRand::new(0),
         uniform: Uniform::new(0),
         gauss: Gaussian::default(),
-        out: Builder::default(),
+        out: Builder { cap: MAX_CANDIDATES, ..Builder::default() },
         model_ok,
         blockers,
     };
@@ -1198,6 +1218,7 @@ pub fn place(
     }
     let mut lump = p.out.lump;
     report.overflow = p.out.overflow;
+    report.thinned = thin_evenly(&mut lump.objects, MAX_OBJECTS);
     for o in &mut lump.objects {
         o.leaf = lumps.leaf_at(o.origin);
     }
@@ -1460,6 +1481,14 @@ fn lump_for(
     }
     for m in warned.into_inner().unwrap_or_default() {
         log(&format!("Warning: detail model {m} is missing or not compiled with $staticprop: not placed"));
+    }
+    if report.thinned > 0 {
+        let kept = lump.objects.len();
+        log(&format!(
+            "Warning: {} detail props asked for, the game takes {MAX_OBJECTS} at most: every detail material was thinned evenly to {:.0}% of its density so no area is left bare",
+            kept + report.thinned,
+            100.0 * kept as f64 / (kept + report.thinned) as f64
+        ));
     }
     if report.overflow > 0 {
         log(&format!("Error! Too many detail props on this map: {} were not emitted (65535 at most)", report.overflow));
@@ -1751,5 +1780,18 @@ detail
         assert!(dirt.sprites.iter().all(|s| s[4] < 0.12), "alpha 0 picks the first group");
         let bad = ScatterSurface::Disp { power: 2, base: base.clone(), verts: Vec::new(), alphas: Vec::new() };
         assert!(scatter(&bad, t, 3, 100, &|_| true).objects.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod thin_tests {
+    #[test]
+    fn thinning_keeps_an_even_share_of_every_part() {
+        let mut v: Vec<usize> = (0..1000).collect();
+        assert_eq!(super::thin_evenly(&mut v, 250), 750);
+        assert_eq!(v.len(), 250);
+        assert!(v.iter().filter(|x| **x < 500).count() == 125, "both halves keep the same share");
+        let mut small: Vec<usize> = (0..10).collect();
+        assert_eq!(super::thin_evenly(&mut small, 20), 0);
     }
 }

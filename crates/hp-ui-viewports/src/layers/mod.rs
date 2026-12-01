@@ -1,4 +1,5 @@
 pub mod brush_centers;
+pub mod contours;
 pub mod cordon;
 pub mod cubemaps;
 pub mod fog;
@@ -43,6 +44,7 @@ pub(crate) const TABLES: &[TrTable] =
 pub fn default_layers() -> Vec<Box<dyn OverlayLayer>> {
     let mut list = pointfile::layers();
     list.extend(cordon::layers());
+    list.extend(contours::layers());
     list.extend(portals::layers());
     list.extend(optimize::layers());
     list.extend(cubemaps::layers());

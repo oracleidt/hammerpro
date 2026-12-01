@@ -358,6 +358,14 @@ pub fn particles(fx: &Fx, time: f64, scale: f32, eye: DVec3, out: &mut Vec<Pt>) 
     particles_in_view(fx, time, scale, eye, (fx.min + fx.max) * 0.5 - eye, out);
 }
 
+fn preview_eye(fx: &Fx, eye: DVec3, selected: bool) -> DVec3 {
+    if !selected || !matches!(fx.kind, FxKind::Cloud | FxKind::Motes) {
+        return eye;
+    }
+    let inside = eye.clamp(fx.min, fx.max);
+    if inside.distance(eye) <= fx.reach * 0.5 { eye } else { inside }
+}
+
 fn particles_in_view(fx: &Fx, time: f64, scale: f32, eye: DVec3, forward: DVec3, out: &mut Vec<Pt>) {
     let forward = forward.try_normalize().unwrap_or(DVec3::X);
     let n = ((fx.count as f32 * scale.clamp(0.0, 1.0)).ceil() as usize).min(fx.count);
@@ -758,6 +766,7 @@ impl EntityFxLayer {
                 }
             };
             pts.clear();
+            let eye = preview_eye(fx, eye, state.doc.is_selected(hp_editor::ObjRef::Entity(fx.id)));
             if !fx.frozen && matches!(fx.kind, FxKind::Cloud | FxKind::Motes) {
                 self.dust.entry(fx.id).or_insert_with(|| Dust::new(fx)).draw(
                     dt,
@@ -835,6 +844,10 @@ impl OverlayLayer for EntityFxLayer {
                 } else {
                     d <= s.reach
                 };
+                let selected = state.doc.is_selected(hp_editor::ObjRef::Entity(s.id));
+                if selected {
+                    return Some((-1.0, i));
+                }
                 in_range.then_some((d, i))
             })
             .collect();
@@ -1066,6 +1079,15 @@ mod tests {
             }
         }
         assert!(!build(1, &entity("env_steam", &[("spawnflags", "1")]), None).unwrap().enabled);
+    }
+
+    #[test]
+    fn a_selected_dust_volume_previews_even_with_the_camera_far_away() {
+        let fx = build(9, &entity("func_dustmotes", &[("DistMax", "512")]), bounds()).unwrap();
+        let far = fx.max + DVec3::splat(10_000.0);
+        let seen = preview_eye(&fx, far, true);
+        assert!(seen.cmpge(fx.min).all() && seen.cmple(fx.max).all(), "{seen:?}");
+        assert_eq!(preview_eye(&fx, far, false), far, "not selected: like the game");
     }
 
     #[test]

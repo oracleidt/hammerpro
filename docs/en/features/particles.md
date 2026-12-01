@@ -84,7 +84,7 @@ Hover or select an `info_particle_system` in a 3D view to see its effect name ab
 
 ## Volume effects in the views
 
-`func_smokevolume`, `env_embers`, `func_dustcloud` and `func_dustmotes` are brush entities rendered by the game engine. **Preview volume effects** approximates them in the 3D views using their visible brush bounds and mounted materials. A point entity without brushes has no valid volume and is not previewed. The selected entity is highlighted normally.
+`func_smokevolume`, `env_embers`, `func_dustcloud` and `func_dustmotes` are brush entities rendered by the game engine. **Preview volume effects** approximates them in the 3D views using their visible brush bounds and mounted materials. A point entity without brushes has no valid volume and is not previewed. The selected entity is highlighted normally. A selected `func_dustmotes` or `func_dustcloud` shows its effect even when the camera is beyond its visible distance, as if you stood inside it, so you can tune it without compiling.
 
 These four effects need brush bounds in world coordinates. Saving/exporting repairs an old brush-center `origin` without moving its volume; trains and point-entity positions are unaffected. After upgrading an affected map, save it and run a **full geometry compile** once, including when using an external compiler. An entities-only update cannot repair bounds already baked into an old BSP. Effect materials are included in compile staging and packing inputs.
 
