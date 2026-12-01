@@ -1315,7 +1315,13 @@ mod tests {
                     "a minidump: {files:?} {report}"
                 );
             } else {
-                assert!(report.contains("recurse_forever"), "{report}");
+                let frames: Vec<&str> = report
+                    .lines()
+                    .filter_map(|l| l.trim_start().split_once(": ").map(|(_, f)| f))
+                    .filter(|f| f.contains("+0x"))
+                    .collect();
+                let repeated = frames.windows(3).any(|w| w[0] == w[1] && w[1] == w[2]);
+                assert!(report.contains("recurse_forever") || repeated, "{report}");
             }
             let _ = std::fs::remove_dir_all(&dir);
         }

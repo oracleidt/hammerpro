@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use glam::DVec3;
 use hp_app::runtime::{BakeKind, BakePhase, BakeProgress, BakeSummary, PreviewStats, RelightStats};
-use hp_app::{AppState, Severity, tf};
+use hp_app::{AppState, Severity, t, tf};
 use hp_render::lightmap::{LightmapBatch, LightmapFace, LightmapRect};
 
 use super::{Scope, bake, bsp, cache, child, style_maps};
@@ -1052,7 +1052,7 @@ impl Preview {
                 if r.lit {
                     self.indirect_failed = Some(r.serial);
                 } else {
-                    state.notify(Severity::Error, tf!("app.lighting.failed", e));
+                    state.notify(Severity::Error, failure_text(&e));
                 }
             }
         }
@@ -1458,5 +1458,29 @@ mod budget_tests {
             bsp::Block { batches: vec![(0, vec![hp_render::lightmap::LightmapVertex::default(); 10], vec![0; 30])] };
         assert_eq!(block_bytes(&block), 10 * size_of::<hp_render::lightmap::LightmapVertex>() + 120);
         assert_eq!(block_bytes(&bsp::Block::default()), 0);
+    }
+}
+
+pub(crate) fn failure_text(error: &str) -> String {
+    let base = tf!("app.lighting.failed", error);
+    let Some(k) = hp_compile::knowledge::explain(error) else { return base };
+    let key = format!("compile.kb.{}", k.code);
+    let hint = if hp_app::i18n::has_key(&key) { hp_app::i18n::tr(&key).to_owned() } else { k.english.to_owned() };
+    if error.to_ascii_lowercase().contains("max_map_") && error.contains("exceeded") {
+        format!("{base}\n{}\n{hint}", t!("app.lighting.engine_limit"))
+    } else {
+        format!("{base}\n{hint}")
+    }
+}
+
+#[cfg(test)]
+mod failure_tests {
+    #[test]
+    fn an_engine_limit_says_the_game_refuses_the_map_too_and_how_to_fix_it() {
+        crate::app::register_all_translations();
+        let text = super::failure_text("Error! MAX_MAP_PLANES exceeded: 77444 of 65536");
+        assert!(text.contains("77444"), "{text}");
+        assert_eq!(text.lines().count(), 3, "{text}");
+        assert_eq!(super::failure_text("cancelled by hand").lines().count(), 1, "an unknown error stays as it is");
     }
 }

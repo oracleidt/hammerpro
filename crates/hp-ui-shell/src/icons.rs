@@ -436,6 +436,15 @@ fn paint_tool(pen: &Pen, tool: ToolId) {
             pen.painter.add(Shape::closed_line(pen.pts(&pen.arc((-7.0, -1.5), 1.3, 2.5, 0.0, 360.0)), pen.line));
             pen.painter.add(Shape::closed_line(pen.pts(&pen.arc((5.5, 6.5), 2.5, 1.2, 0.0, 360.0)), pen.line));
         }
+        ToolId::Catwalk => {
+            pen.seg((-8.0, 4.0), (8.0, -2.0), pen.heavy);
+            pen.seg((-8.0, -4.0), (8.0, -10.0), pen.line);
+            for x in [-8.0, -2.5, 3.0, 8.0] {
+                let y = 4.0 - (x + 8.0) * 6.0 / 16.0;
+                pen.seg((x, y), (x, y - 8.0), pen.thin);
+            }
+            pen.seg((-8.0, 8.0), (8.0, 2.0), pen.line);
+        }
         ToolId::Measure => {
             pen.seg((-8.0, 4.0), (8.0, 4.0), pen.line);
             pen.seg((-8.0, 0.0), (-8.0, 8.0), pen.line);

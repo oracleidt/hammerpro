@@ -102,7 +102,7 @@ pub(crate) struct SceneSync {
     pub see_through_loaded: u64,
     pub light_targets: AHashSet<String>,
     pub lighting_origin_names: AHashSet<String>,
-    pub light_mode: Option<(bool, bool)>,
+    pub light_mode: Option<(bool, bool, Option<u16>)>,
     pub light_report: LightPreviewReport,
     pub placements: crate::residency::ScenePlacements,
 }
@@ -1860,7 +1860,7 @@ impl AssetManager {
         }
         renderer.set_lit_hdr(d.light_hdr);
         renderer.set_lit_ldr_shading(!d.light_hdr);
-        let mode = (d.light_hdr, d.sky_occlusion);
+        let mode = (d.light_hdr, d.sky_occlusion, d.time_of_day_minutes);
         if self.scene.light_mode != Some(mode) {
             self.scene.light_mode = Some(mode);
             self.scene.lights_dirty = true;
@@ -1951,8 +1951,12 @@ impl AssetManager {
             }
         }
         let sun = sun.map(|(_, s)| s);
-        let ambient = sun.and_then(|s| s.ambient(hdr));
-        let sun_light = sun.and_then(|s| s.pick(hdr)).filter(|l| l.intensity > 0.0 && l.color.iter().any(|c| *c > 0.0));
+        let mut ambient = sun.and_then(|s| s.ambient(hdr));
+        let mut sun_light = sun.and_then(|s| s.pick(hdr));
+        if let Some(minutes) = d.time_of_day_minutes {
+            (sun_light, ambient) = crate::time_of_day::apply(minutes, sun_light, ambient);
+        }
+        let sun_light = sun_light.filter(|l| l.intensity > 0.0 && l.color.iter().any(|c| *c > 0.0));
         if let Some(l) = sun_light {
             lights.insert(0, l);
             patterns.insert(0, String::new());

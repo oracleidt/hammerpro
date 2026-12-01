@@ -40,6 +40,7 @@ pub struct RenderDisplay {
     pub sun_glow: bool,
     pub prop_shadows: StaticPropShadows,
     pub texture_streaming: bool,
+    pub time_of_day_minutes: Option<u16>,
 }
 
 pub const HIDE_NODRAW: u8 = 1;
@@ -84,6 +85,7 @@ impl Default for RenderDisplay {
             sun_glow: true,
             prop_shadows: StaticPropShadows::Collision,
             texture_streaming: true,
+            time_of_day_minutes: None,
         }
     }
 }
@@ -135,8 +137,14 @@ impl RenderDisplay {
             sun_glow: r.sun_glow && plan.sun_glow,
             prop_shadows: prop_shadows(s),
             texture_streaming: r.texture_streaming,
+            time_of_day_minutes: r.time_of_day.then(|| time_of_day_minutes(r.time_of_day_hour(), rt.time_of_day_clock)),
         }
     }
+}
+
+pub fn time_of_day_minutes(hour: f32, clock_hours: f64) -> u16 {
+    let h = (f64::from(hour) + clock_hours).rem_euclid(24.0);
+    ((h * 60.0).round() as u16).min(1439)
 }
 
 pub fn walk_limit(angle: f32) -> u16 {
@@ -228,6 +236,7 @@ pub struct DetailPreviewReport {
 
 #[derive(Debug, Default)]
 pub struct RenderRuntime {
+    pub time_of_day_clock: f64,
     pub detail_preview: DetailPreviewReport,
     pub detail_split: Option<std::sync::Arc<DetailSplit>>,
     pub fog_controller: Option<Id>,

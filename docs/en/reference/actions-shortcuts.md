@@ -211,6 +211,8 @@ Keys that are not actions (flying the 3D camera with `W A S D`, mouse gestures, 
 | Display options > Fish preview | `toggle_fish_preview` |  |  |  |
 | Display options > Swimming fish | `toggle_fish_swim` |  |  |  |
 | Display options > Cubemap reflections | `toggle_cubemaps` |  |  |  |
+| Display options > Time of day preview | `toggle_time_of_day` |  |  |  |
+| Create a day and night cycle | `create_day_night_cycle` |  |  |  |
 | Display options > Object colors in 2D | `toggle_object_colors_2d` |  |  |  |
 | Display options > Object colors in 3D wireframe and flat | `toggle_object_colors_3d` |  |  |  |
 | Display options > Tint func_detail brushes | `toggle_detail_tint` |  |  |  |
@@ -375,6 +377,7 @@ Keys that are not actions (flying the 3D camera with `W A S D`, mouse gestures, 
 | Curve tool | `tool_curve` | `Shift+U` |  |  |
 | Road tool | `tool_road` |  |  |  |
 | Pipe tool | `tool_pipe` |  |  |  |
+| Catwalk tool | `tool_catwalk` |  |  |  |
 | Spline tool | `tool_spline` |  |  |  |
 | Cordon tool | `tool_cordon` |  |  |  |
 | Measure tool | `tool_measure` |  |  |  |

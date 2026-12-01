@@ -251,3 +251,11 @@ Conserver le bake global pendant l'édition des lumières locales est activé pa
 Cette conservation s'applique aussi aux rebonds du mode éclairé : modifier une lumière locale actualise immédiatement sa contribution directe et conserve le dernier volume d'éclairage indirect. Ces rebonds restent signalés comme anciens jusqu'au prochain calcul global.
 
 Les modifications locales peuvent aussi laisser le premier calcul se terminer lorsque la géométrie et les réglages de calcul restent inchangés. Le résultat conserve les valeurs lumineuses utilisées au départ et l'étape finale de qualité reste exécutée.
+
+## Heure de la journée et cycle jour et nuit
+
+**Affichage > Environnement > Aperçu de l'heure de la journée** (`toggle_time_of_day`) fait montrer à l'aperçu **Lit** la map à une heure de la journée : le soleil du `light_environment` se lève à 6 h, tourne avec les heures, se couche à 18 h, se réchauffe à l'aube et au crépuscule, et la lumière ambiante baisse la nuit, avec des ombres en direct. **Heure** choisit le moment ; **Heures par minute** fait défiler la journée (0 garde l'heure fixe). Réglages `render.time_of_day`, `render.time_of_day_hour` (0 à 24) et `render.time_of_day_speed` pour `set_setting`. C'est un aperçu : rien ne change dans la map.
+
+**Affichage > Environnement > Créer un cycle jour et nuit** (`create_day_night_cycle`) ajoute ce dont le jeu a besoin pour jouer un cycle : un `logic_timer` (`dn_timer`, un cycle toutes les `render.day_night_cycle_seconds` secondes, 1200 par défaut), quatre `logic_relay` (`dn_dawn`, `dn_day`, `dn_dusk`, `dn_night`) qui changent les couleurs du ciel de `env_skypaint`, la couleur du brouillard, les angles de `shadow_control`, et allument les lumières nommées `dn_lamp` au crépuscule puis les éteignent à l'aube, plus un `logic_auto` qui le lance au chargement de la map. Un `env_skypaint`, un contrôleur de brouillard ou un `shadow_control` existant est réutilisé. Le ciel ne suit qu'avec le ciel peint (nom du ciel `painted`). C'est une seule étape d'annulation.
+
+La lumière que le compilateur précalcule depuis le soleil reste en place en jeu : le moteur Source ne peut pas déplacer la lumière solaire précalculée, le sol éclairé par le soleil reste donc aussi clair la nuit. Assombrir toute la map demande du Lua (`engine.LightStyle`), qui ne s'exécute que depuis un addon du workshop.

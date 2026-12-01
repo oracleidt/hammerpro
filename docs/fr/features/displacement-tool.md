@@ -22,6 +22,8 @@ Les scripts et réglages de l'outil displacement exposent `full_displacement`, `
 
 Dans la section **Sélection**, **Opacité de la sélection** règle le voile des faces sélectionnées de 0 à 100 %. Cliquez sur la valeur numérique pour saisir un pourcentage précis (par exemple 23,7 %). À 0 %, le voile disparaît et les arêtes de la topologie ainsi que les sommets restent visibles. Le surlignage suit la surface du displacement. Ce réglage de l’éditeur est conservé entre les sessions et ne modifie ni les matériaux, ni l’alpha de mélange du displacement, ni la map compilée.
 
+**Opacité de la grille**, juste en dessous, règle de la même façon la grille de triangles dessinée sur la sélection (50 % par défaut, 0 % la masque), pour un affichage plus léger pendant la peinture. Ce sont les réglages `mesh.disp_selection_opacity` et `mesh.disp_grid_opacity` (de 0 à 1) pour `set_setting`.
+
 
 ## Modes
 

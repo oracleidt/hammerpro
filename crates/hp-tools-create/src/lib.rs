@@ -5,6 +5,7 @@ mod block;
 mod block_limits;
 mod block_preview;
 mod block_structures;
+mod catwalk;
 mod clip;
 mod clip3d;
 mod common;
@@ -50,6 +51,7 @@ pub use block::{
     BlockOptions, BlockTool, CreateAs, DEFAULT_DEPTH, FLIP_KEY, Limit, Primitive, ShapeCount, WHEEL_FAST_STEP,
     axis_label, new_depth_range, sync_block_options,
 };
+pub use catwalk::{CATWALK_TR, CatwalkSpec, CatwalkTool, RailSides};
 pub use clip::{ClipTool, clip_plane_2d, next_keep};
 pub use clip3d::{CutAxis, SnapKind, auto_axis, axis_plane, face_cut_plane};
 pub use cordon::{CORDON_TR, CordonTool, target_cordon};
@@ -91,6 +93,7 @@ pub fn register_translations() {
     hp_app::i18n::register(INSET_MODAL_TR);
     hp_app::i18n::register(SPLINE_TR);
     hp_app::i18n::register(MEASURE_TR);
+    hp_app::i18n::register(CATWALK_TR);
 }
 
 pub fn tools() -> Vec<Box<dyn hp_app::Tool>> {
@@ -110,5 +113,6 @@ pub fn tools() -> Vec<Box<dyn hp_app::Tool>> {
         Box::new(PipeTool::new()),
         Box::new(SplineTool::new()),
         Box::new(MeasureTool::new()),
+        Box::new(CatwalkTool::new()),
     ]
 }

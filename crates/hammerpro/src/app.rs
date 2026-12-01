@@ -148,7 +148,7 @@ pub struct HammerProApp {
     perf_bench: crate::perf::BenchDriver,
 }
 
-fn register_all_translations() {
+pub(crate) fn register_all_translations() {
     hp_app::register_translations();
     hp_assets::register_translations();
     hp_ui_shell::register_translations();

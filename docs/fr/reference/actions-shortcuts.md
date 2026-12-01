@@ -211,6 +211,8 @@ Les touches qui ne sont pas des actions (voler dans la vue 3D avec `Z Q S D`, le
 | Options d'affichage > Aperçu des poissons | `toggle_fish_preview` |  |  |  |
 | Options d'affichage > Poissons qui nagent | `toggle_fish_swim` |  |  |  |
 | Options d'affichage > Reflets des cubemaps | `toggle_cubemaps` |  |  |  |
+| Options d'affichage > Aperçu de l'heure de la journée | `toggle_time_of_day` |  |  |  |
+| Créer un cycle jour et nuit | `create_day_night_cycle` |  |  |  |
 | Options d'affichage > Couleurs des objets en 2D | `toggle_object_colors_2d` |  |  |  |
 | Options d'affichage > Couleurs des objets en 3D filaire et plat | `toggle_object_colors_3d` |  |  |  |
 | Options d'affichage > Teinter les brushes func_detail | `toggle_detail_tint` |  |  |  |
@@ -375,6 +377,7 @@ Les touches qui ne sont pas des actions (voler dans la vue 3D avec `Z Q S D`, le
 | Outil courbe | `tool_curve` | `Maj+U` |  |  |
 | Outil route | `tool_road` |  |  |  |
 | Outil tuyau | `tool_pipe` |  |  |  |
+| Outil passerelle | `tool_catwalk` |  |  |  |
 | Outil spline | `tool_spline` |  |  |  |
 | Outil cordon | `tool_cordon` |  |  |  |
 | Outil mesure | `tool_measure` |  |  |  |

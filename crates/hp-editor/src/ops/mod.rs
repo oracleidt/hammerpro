@@ -2,6 +2,7 @@ mod bevel;
 mod boolean;
 mod create;
 mod csg;
+mod daynight;
 mod detail;
 pub(crate) mod disp;
 mod edge_loops;
@@ -22,6 +23,7 @@ mod visgroup;
 
 pub use bevel::{BevelOutcome, EdgeRef};
 pub use csg::ClipKeep;
+pub use daynight::{DEFAULT_CYCLE_SECONDS, DayNightCycle, LAMP_NAME, MAX_CYCLE_SECONDS, MIN_CYCLE_SECONDS};
 pub use detail::{DETAIL_CLASS, DetailPlan, DetailSplit, MAKE_DETAIL_LABEL, is_detail_class};
 pub use edge_loops::{LoopScope, MAX_LOOP_SOLIDS, RunKind};
 pub use entity::EntityQuery;

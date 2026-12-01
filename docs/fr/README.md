@@ -32,6 +32,7 @@ Vous découvrez Hammer Pro ? Lisez [Installation](getting-started/installation.m
 | [Outil courbe](features/curve-tool.md) | Murs et rambardes courbes : des brushes en boîte à joints en onglet le long d'un tracé dans une vue 2D. |
 | [Outil route](features/road-tool.md) | Routes le long d'une spline : voies, accotements, lignes, dévers, hauteurs, suivi du terrain, jonctions avec évasements. |
 | [Outil tuyau](features/pipe-tool.md) | Tuyaux et conduits en brushes : creux ou pleins, carrés ou ronds, coudes à 90 degrés, colliers, parcours sur la grille. |
+| [Outil passerelle](features/catwalk-tool.md) | Passerelles avec poteaux et rambardes le long d'un chemin, en brushes. |
 | [Outil spline](features/spline-tool.md) | Chemins 3D modifiables qui génèrent clôtures, rambardes, câbles, tuyaux, bordures et moulures en brushes et lignes de props, gardés dans la carte et régénérés à la modification. |
 | [Semis par matériau](features/scatter-by-material.md) | Des props placés seulement là où une texture apparaît sur les matériaux de mélange et les displacements, avec nombre, écart, rotation, échelle et graine. |
 | [Détails de route](features/road-details.md) | Trottoirs, bordures, caniveaux en V et en U avec fentes d'évacuation, angles de jonction arrondis, et fondu du terrain sur une route avec fondu de texture. |

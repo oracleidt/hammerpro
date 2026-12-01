@@ -289,6 +289,10 @@ pub struct RenderSettings {
     pub model_lods: bool,
     pub game_pixel_grid: bool,
     pub sun_glow: bool,
+    pub time_of_day: bool,
+    pub time_of_day_hour: f32,
+    pub time_of_day_speed: f32,
+    pub day_night_cycle_seconds: f32,
     pub tone_mapping: ToneModeSetting,
     pub exposure: f32,
     pub exposure_min: f32,
@@ -395,6 +399,10 @@ impl Default for RenderSettings {
             model_lods: true,
             game_pixel_grid: true,
             sun_glow: true,
+            time_of_day: false,
+            time_of_day_hour: 12.0,
+            time_of_day_speed: 0.0,
+            day_night_cycle_seconds: 1200.0,
             tone_mapping: ToneModeSetting::Auto,
             exposure: 1.0,
             exposure_min: 0.5,
@@ -541,6 +549,16 @@ impl RenderSettings {
 
     pub fn near(&self) -> f32 {
         if self.near_plane.is_finite() { self.near_plane.clamp(0.5, 16.0) } else { 1.0 }
+    }
+}
+
+impl RenderSettings {
+    pub fn time_of_day_hour(&self) -> f32 {
+        if self.time_of_day_hour.is_finite() { self.time_of_day_hour.rem_euclid(24.0) } else { 12.0 }
+    }
+
+    pub fn time_of_day_speed(&self) -> f32 {
+        if self.time_of_day_speed.is_finite() { self.time_of_day_speed.clamp(0.0, 120.0) } else { 0.0 }
     }
 }
 

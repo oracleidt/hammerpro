@@ -36,6 +36,8 @@ action_list! { render_actions {
     ToggleFishPreview => "toggle_fish_preview", View, ViewWater, None, Ready;
     ToggleFishSwim => "toggle_fish_swim", View, ViewWater, None, Ready;
     ToggleCubemaps => "toggle_cubemaps", View, ViewEnvironment, None, Ready;
+    ToggleTimeOfDay => "toggle_time_of_day", View, ViewEnvironment, None, Ready;
+    CreateDayNightCycle => "create_day_night_cycle", Map, MapLights, None, Ready;
     ToggleObjectColors2d => "toggle_object_colors_2d", View, ViewDisplay2d, None, Ready;
     ToggleObjectColors3d => "toggle_object_colors_3d", View, ViewDisplay2d, None, Ready;
     RebuildCubemaps => "rebuild_cubemaps", Map, MapCubemaps, None, Ready;
@@ -72,6 +74,7 @@ pub(super) fn check(state: &AppState, action: Action) -> Option<Check> {
         Action::ToggleFogPreview => Check::Toggle(r.fog_preview),
         Action::ToggleWaterPreview => Check::Toggle(r.water_preview),
         Action::ToggleDetailPreview => Check::Toggle(r.detail_preview),
+        Action::ToggleTimeOfDay => Check::Toggle(r.time_of_day),
         Action::ToggleFogVolumes => Check::Toggle(r.fog_volume_preview),
         Action::ToggleFogVolumeTexture => Check::Toggle(r.fog_volume_texture),
         Action::ToggleFishPreview => Check::Toggle(r.fish_preview),
@@ -107,6 +110,9 @@ pub(super) fn icon(action: Action) -> Option<&'static str> {
 }
 
 pub(super) const TR: TrTable = &[
+    ("action.toggle_time_of_day", "Time of day preview", "Aperçu de l'heure de la journée"),
+    ("action.create_day_night_cycle", "Create a day and night cycle", "Créer un cycle jour et nuit"),
+    ("shell.undo.create_day_and_night_cycle", "Create day and night cycle", "Création du cycle jour et nuit"),
     ("action.toggle_cubemaps", "Cubemap reflections", "Reflets des cubemaps"),
     ("action.toggle_object_colors_2d", "Object colors in 2D", "Couleurs des objets en 2D"),
     (

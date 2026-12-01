@@ -250,3 +250,11 @@ Keep the global bake while editing local lights is enabled by default: light edi
 This retention also applies to bounced lighting in Lit mode: editing a local light updates its direct contribution immediately and keeps the last indirect-light volume. These bounces are marked stale until the next global calculation.
 
 Local-light edits can also keep the initial calculation running when its geometry and calculation settings remain unchanged. The result keeps its original light snapshot, and the final quality pass still runs.
+
+## Time of day and day and night cycle
+
+**View > Environment > Time of day preview** (`toggle_time_of_day`) makes the **Lit** preview show the map at an hour of the day: the sun of the `light_environment` rises at 6, turns with the hours, sets at 18, warms at dawn and dusk, and the ambient light dims at night, with live shadows. **Hour** picks the time; **Hours per minute** plays the day (0 keeps the hour still). Settings `render.time_of_day`, `render.time_of_day_hour` (0 to 24) and `render.time_of_day_speed` for `set_setting`. This is a preview only: nothing in the map changes.
+
+**View > Environment > Create a day and night cycle** (`create_day_night_cycle`) adds what the game needs to play a cycle: a `logic_timer` (`dn_timer`, one cycle every `render.day_night_cycle_seconds`, 1200 by default), four `logic_relay` (`dn_dawn`, `dn_day`, `dn_dusk`, `dn_night`) that change the sky colors of `env_skypaint`, the fog color, the `shadow_control` angles, and turn the lights named `dn_lamp` on at dusk and off at dawn, plus a `logic_auto` that starts it at map load. An existing `env_skypaint`, fog controller or `shadow_control` is reused. The sky follows only with the painted sky (sky name `painted`). It is one undo step.
+
+The light the compiler bakes from the sun stays where it is in game: the Source engine cannot move baked sunlight, so the ground lit by the sun stays as bright at night. Darkening the whole map needs Lua (`engine.LightStyle`), which only runs from a workshop addon.

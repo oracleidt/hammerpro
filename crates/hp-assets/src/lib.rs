@@ -51,6 +51,7 @@ mod test_gpu;
 mod texture;
 mod thumb_cache;
 mod thumbs;
+pub mod time_of_day;
 mod tool_preview;
 mod util;
 mod watcher;

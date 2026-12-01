@@ -22,6 +22,8 @@ The displacement tool exposes `full_displacement`, `subdivision_shape` (`smooth`
 
 In the **Selection** section, **Selection opacity** controls the selected face highlight from 0 to 100%. Click the numeric value to enter a precise percentage (for example 23.7%). At 0%, the tint disappears while the topology edges and vertices remain visible. The highlight follows the displacement surface. This editor setting is saved across sessions and does not change materials, displacement blend alpha or the compiled map.
 
+**Grid opacity**, just below, sets the triangle grid drawn over the selection the same way (50% by default, 0% hides it), for a lighter display while painting. Both are the settings `mesh.disp_selection_opacity` and `mesh.disp_grid_opacity` (0 to 1) for `set_setting`.
+
 
 ## Modes
 

@@ -158,7 +158,14 @@ mod tests {
             eprintln!("Garry's Mod not found: test skipped");
             return;
         }
-        let fs = hp_fs::GameFs::for_gmod(root, &hp_fs::MountOptions::default()).expect("mount");
+        let stock = hp_fs::MountOptions {
+            mount_addons: false,
+            mount_workshop: false,
+            mount_cfg: false,
+            mount_downloads: false,
+            ..hp_fs::MountOptions::default()
+        };
+        let fs = hp_fs::GameFs::for_gmod(root, &stock).expect("mount");
         let path = "models/player/kleiner.mdl";
         let mdl = fs.read(path).expect("model");
         let set = AnimSet::load(&mdl, |p| fs.read(p)).expect("animations");

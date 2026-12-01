@@ -6,7 +6,7 @@ pub const FLAG_HAS_SHADOW_LOD: u32 = 1 << 6;
 pub const FLAG_OBSOLETE: u32 = 1 << 9;
 
 pub const MIN_VERSION: i32 = 44;
-pub const MAX_VERSION: i32 = 49;
+pub const MAX_VERSION: i32 = 53;
 
 const MAGIC: &[u8; 4] = b"IDST";
 const HEADER_SIZE: usize = 408;
@@ -596,8 +596,8 @@ pub(crate) mod tests {
         assert!(matches!(parse_header(b"IDS"), Err(MdlError::OutOfBounds { .. })));
         assert!(matches!(parse_header(b"XXXX\x30\0\0\0"), Err(MdlError::BadMagic { .. })));
         let mut b = minimal_header();
-        b.i32(H_VERSION, 53);
-        assert!(matches!(parse_header(&b.0), Err(MdlError::UnsupportedVersion { version: 53, .. })));
+        b.i32(H_VERSION, 54);
+        assert!(matches!(parse_header(&b.0), Err(MdlError::UnsupportedVersion { version: 54, .. })));
         let mut b = minimal_header();
         b.i32(H_NUM_BONES, -5);
         assert!(matches!(parse_header(&b.0), Err(MdlError::InvalidValue { .. })));

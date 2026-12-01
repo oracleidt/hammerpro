@@ -1404,6 +1404,19 @@ impl DisplacementTool {
             state.settings.mesh.disp_selection_opacity = opacity_changed.1 / 100.0;
             state.settings_dirty = true;
         }
+        let (grid_label, grid_changed) = hp_app::widgets::slider_row(ui, t!("disp.grid_opacity"), |ui| {
+            let mut opacity = state.settings.mesh.displacement_grid_opacity() * 100.0;
+            let changed = ui
+                .add(egui::Slider::new(&mut opacity, 0.0..=100.0).suffix(" %").max_decimals(1).step_by(0.1))
+                .on_hover_text(t!("disp.grid_opacity_tip"))
+                .changed();
+            (changed, opacity)
+        });
+        grid_label.on_hover_text(t!("disp.grid_opacity_tip"));
+        if grid_changed.0 {
+            state.settings.mesh.disp_grid_opacity = grid_changed.1 / 100.0;
+            state.settings_dirty = true;
+        }
         ui.horizontal_wrapped(|ui| {
             if ui
                 .add_enabled(total > 0, Button::new(t!("disp.select_all")))

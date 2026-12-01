@@ -48,6 +48,7 @@ pub fn tool_group(tool: ToolId) -> PaletteGroup {
         | ToolId::Curve
         | ToolId::Road
         | ToolId::Pipe
+        | ToolId::Catwalk
         | ToolId::Spline
         | ToolId::Sprinkle
         | ToolId::Foliage => PaletteGroup::Create,
@@ -437,6 +438,7 @@ mod tests {
                 T(ToolId::Sprinkle),
                 T(ToolId::Road),
                 T(ToolId::Pipe),
+                T(ToolId::Catwalk),
                 T(ToolId::Spline),
                 T(ToolId::Foliage),
                 S,

@@ -312,6 +312,12 @@ pub const TR: TrTable = &[
     ),
     ("disp.selection", "Selection", "Sélection"),
     ("disp.selection_opacity", "Selection opacity", "Opacité de la sélection"),
+    ("disp.grid_opacity", "Grid opacity", "Opacité de la grille"),
+    (
+        "disp.grid_opacity_tip",
+        "Opacity of the triangle grid drawn over the selected displacements, from 0 to 100%. 0 hides the grid; the colored fill follows Selection opacity.",
+        "Opacité de la grille de triangles dessinée sur les displacements sélectionnés, de 0 à 100 %. 0 masque la grille ; le remplissage coloré suit l'opacité de la sélection.",
+    ),
     (
         "disp.selection_opacity_tip",
         "Opacity of the selected face highlight in the editor, from 0 to 100%. Click the value to enter a precise percentage. Edges and vertices remain visible.",

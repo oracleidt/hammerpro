@@ -232,6 +232,9 @@ impl Report {
                 self.vertices += model.vertex_count();
                 self.slowest.push((elapsed, model.triangle_count(), name.to_string()));
             }
+            Err(e) if e.contains("does not match the MDL checksum") => {
+                self.incomplete.push(format!("{name}: {e} (the game refuses it too)"));
+            }
             Err(e) => self.failures.push(format!("{name}: {e}")),
         }
     }

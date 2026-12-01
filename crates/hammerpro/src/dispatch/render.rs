@@ -57,6 +57,8 @@ const FAR_RANGE: (f32, f32) = (256.0, 1.0e6);
 const MAX_SLEEP: Duration = Duration::from_millis(100);
 
 const HANDLED: &[Action] = &[
+    Action::ToggleTimeOfDay,
+    Action::CreateDayNightCycle,
     Action::RenderTextured,
     Action::RenderFlat,
     Action::RenderWireframe,
@@ -139,6 +141,11 @@ impl Package for Render {
             Action::ToggleFogPreview => r.fog_preview = !r.fog_preview,
             Action::ToggleWaterPreview => r.water_preview = !r.water_preview,
             Action::ToggleDetailPreview => r.detail_preview = !r.detail_preview,
+            Action::ToggleTimeOfDay => {
+                r.time_of_day = !r.time_of_day;
+                state.runtime.render.time_of_day_clock = 0.0;
+            }
+            Action::CreateDayNightCycle => create_day_night_cycle(state),
             Action::ToggleFogVolumes => r.fog_volume_preview = !r.fog_volume_preview,
             Action::ToggleFogVolumeTexture => r.fog_volume_texture = !r.fog_volume_texture,
             Action::ToggleFishPreview => r.fish_preview = !r.fish_preview,
@@ -199,6 +206,9 @@ impl Package for Render {
             .add_menu_extension(MenuExtension::new(Category::View, 20, 11, fog_menu).in_submenu("menu.environment"));
         app.shell
             .add_menu_extension(MenuExtension::new(Category::View, 20, 10, sky_menu).in_submenu("menu.environment"));
+        app.shell.add_menu_extension(
+            MenuExtension::new(Category::View, 20, 14, time_of_day_menu).in_submenu("menu.environment"),
+        );
         app.shell.add_menu_extension(MenuExtension::new(Category::View, 20, 0, tools_menu).in_submenu("menu.display"));
     }
 
@@ -208,6 +218,7 @@ impl Package for Render {
     }
 
     fn tick(&self, app: &mut HammerProApp, ctx: &egui::Context) {
+        advance_time_of_day(&mut app.state, ctx);
         publish_render_display(RenderDisplay::from_settings(&app.state.settings, &app.state.runtime.render));
         app.pkg.render.bg.tick(&mut app.state);
         let focused = ctx.input(|i| {
@@ -419,6 +430,72 @@ fn sky_label(state: &AppState, id: hp_editor::Id) -> String {
     }
 }
 
+fn advance_time_of_day(state: &mut AppState, ctx: &egui::Context) {
+    let r = &state.settings.render;
+    let speed = r.time_of_day_speed();
+    if !r.time_of_day || speed <= 0.0 {
+        return;
+    }
+    let dt = ctx.input(|i| i.unstable_dt).clamp(0.0, 0.25);
+    let clock = &mut state.runtime.render.time_of_day_clock;
+    *clock = (*clock + f64::from(dt) * f64::from(speed) / 60.0).rem_euclid(24.0);
+    ctx.request_repaint_after(Duration::from_millis(100));
+}
+
+fn create_day_night_cycle(state: &mut AppState) {
+    let origin = state
+        .doc
+        .scene()
+        .entities()
+        .values()
+        .find(|n| n.entity.classname.eq_ignore_ascii_case("light_environment"))
+        .and_then(|n| n.entity.origin())
+        .unwrap_or(state.cameras.cam3d.pos);
+    let seconds = f64::from(state.settings.render.day_night_cycle_seconds);
+    match state.doc.create_day_night_cycle(origin, seconds) {
+        Ok(c) => {
+            state.log(Severity::Success, tf!("render.daynight_created", c.created.len(), hp_editor::LAMP_NAME));
+            if !c.painted_sky {
+                state.notify(Severity::Info, t!("render.daynight_painted"));
+            }
+        }
+        Err(e) => state.notify(Severity::Warning, e.to_string()),
+    }
+}
+
+fn time_of_day_menu(ui: &mut egui::Ui, state: &mut AppState) {
+    use hp_ui_shell::menu::menu_entry;
+    ui.separator();
+    let on = state.settings.render.time_of_day;
+    if menu_entry(ui, t!("action.toggle_time_of_day"), None, true, Check::Toggle(on)).clicked() {
+        state.request(Action::ToggleTimeOfDay);
+    }
+    if on {
+        let r = &mut state.settings.render;
+        let mut hour = r.time_of_day_hour();
+        let mut speed = r.time_of_day_speed();
+        let changed = ui
+            .add(egui::Slider::new(&mut hour, 0.0..=24.0).text(t!("render.time_of_day_hour")).max_decimals(1))
+            .on_hover_text(t!("render.time_of_day_tip"))
+            .changed()
+            | ui.add(egui::Slider::new(&mut speed, 0.0..=120.0).text(t!("render.time_of_day_speed")).max_decimals(1))
+                .on_hover_text(t!("render.time_of_day_speed_tip"))
+                .changed();
+        if changed {
+            r.time_of_day_hour = hour.rem_euclid(24.0);
+            r.time_of_day_speed = speed;
+            state.runtime.render.time_of_day_clock = 0.0;
+            state.settings_dirty = true;
+        }
+    }
+    if menu_entry(ui, t!("action.create_day_night_cycle"), None, true, Check::None)
+        .on_hover_text(t!("render.daynight_tip"))
+        .clicked()
+    {
+        state.request(Action::CreateDayNightCycle);
+    }
+}
+
 fn sky_menu(ui: &mut egui::Ui, state: &mut AppState) {
     use hp_ui_shell::menu::{menu_entry, submenu};
     let cams = hp_editor::sky::sky_cameras(&state.doc);
@@ -538,6 +615,33 @@ const TR: TrTable = &[
     ("render.skybox_3d_off", "3D skybox hidden", "Skybox 3D masquée"),
     ("render.fog_menu", "Previewed fog controller", "Contrôleur de brouillard prévisualisé"),
     ("render.sky_menu", "3D skybox camera", "Caméra de la skybox 3D"),
+    ("render.time_of_day_hour", "Hour", "Heure"),
+    (
+        "render.time_of_day_tip",
+        "Time of day shown by the Lit preview: the sun of the light_environment turns, rises and sets, its color warms at dawn and dusk and the ambient light dims at night.",
+        "Heure affichée par l'aperçu Lit : le soleil du light_environment tourne, se lève et se couche, sa couleur se réchauffe à l'aube et au crépuscule et la lumière ambiante baisse la nuit.",
+    ),
+    ("render.time_of_day_speed", "Hours per minute", "Heures par minute"),
+    (
+        "render.time_of_day_speed_tip",
+        "Plays the day: in-game hours that pass per real minute. 0 keeps the hour still.",
+        "Fait défiler la journée : heures du jeu qui passent par minute réelle. 0 garde l'heure fixe.",
+    ),
+    (
+        "render.daynight_tip",
+        "Adds entities that play a day and night cycle in game: a timer, four relays (dawn, day, dusk, night) driving env_skypaint, the fog controller and shadow_control, and lights named dn_lamp turning on at dusk. The light baked by the sun cannot move in game.",
+        "Ajoute des entités qui jouent un cycle jour et nuit en jeu : un timer, quatre relais (aube, jour, crépuscule, nuit) qui pilotent env_skypaint, le contrôleur de brouillard et shadow_control, et des lumières nommées dn_lamp qui s'allument au crépuscule. La lumière précalculée du soleil ne peut pas bouger en jeu.",
+    ),
+    (
+        "render.daynight_created",
+        "Day and night cycle created ({0} entities). Name your lamps {1} so they turn on at night.",
+        "Cycle jour et nuit créé ({0} entités). Nommez vos lampes {1} pour qu'elles s'allument la nuit.",
+    ),
+    (
+        "render.daynight_painted",
+        "The sky follows the cycle only with the painted sky: set Sky name to painted in the map properties.",
+        "Le ciel ne suit le cycle qu'avec le ciel peint : mettez le nom du ciel à painted dans les propriétés de la map.",
+    ),
     ("render.sky_follow_game", "Like in game: {0}", "Comme en jeu : {0}"),
     ("render.sky_none", "none", "aucune"),
     ("render.sky_named", "{0} (#{1}, scale {2})", "{0} (n°{1}, échelle {2})"),

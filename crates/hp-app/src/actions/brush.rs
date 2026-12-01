@@ -19,6 +19,7 @@ action_list! { brush_actions {
     CurveEdit => "curve_edit", Tools, ToolsCurves, None, Ready;
     ToolRoad => "tool_road", Tools, ToolsSwitch, None, Ready;
     ToolPipe => "tool_pipe", Tools, ToolsSwitch, None, Ready;
+    ToolCatwalk => "tool_catwalk", Tools, ToolsRoads, None, Ready;
     ToolSlice => "tool_slice", Tools, ToolsSwitch, sc(SHIFT, Key::Y), Ready;
     RoadEdit => "road_edit", Tools, ToolsRoads, None, Ready;
     InsetFace => "inset_face", Tools, ToolsFaceOps, None, Ready;
@@ -124,6 +125,8 @@ pub(super) const TR: TrTable = &[
     ("tool.road", "Road", "Route"),
     ("action.tool_pipe", "Pipe tool", "Outil tuyau"),
     ("tool.pipe", "Pipe", "Tuyau"),
+    ("tool.catwalk", "Catwalk", "Passerelle"),
+    ("action.tool_catwalk", "Catwalk tool", "Outil passerelle"),
     ("action.tool_spline", "Spline tool", "Outil spline"),
     ("tool.spline", "Spline", "Spline"),
     ("action.spline_edit", "Edit spline", "Modifier la spline"),
@@ -136,6 +139,7 @@ pub(super) const TR: TrTable = &[
     ("shell.undo.mcp_generate_along_spline", "MCP: generate along spline", "MCP : génération le long de la spline"),
     ("shell.undo.mcp_bake_spline", "MCP: bake spline", "MCP : figeage de spline"),
     ("shell.undo.create_pipe", "Create pipe", "Création de tuyau"),
+    ("shell.undo.create_catwalk", "Create catwalk", "Création de passerelle"),
     ("shell.undo.mcp_create_pipe", "MCP: create pipe", "MCP : création de tuyau"),
     ("shell.undo.create_road", "Create road", "Création de route"),
     ("shell.undo.edit_road", "Edit road", "Modification de route"),

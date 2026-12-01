@@ -23,6 +23,7 @@ pub enum ToolId {
     Measure,
     Road,
     Pipe,
+    Catwalk,
     Slice,
     Physics,
     Spline,
@@ -30,7 +31,7 @@ pub enum ToolId {
 }
 
 impl ToolId {
-    pub const ALL: [ToolId; 24] = [
+    pub const ALL: [ToolId; 25] = [
         ToolId::Select,
         ToolId::Camera,
         ToolId::Entity,
@@ -52,6 +53,7 @@ impl ToolId {
         ToolId::Measure,
         ToolId::Road,
         ToolId::Pipe,
+        ToolId::Catwalk,
         ToolId::Physics,
         ToolId::Spline,
         ToolId::Foliage,
@@ -79,6 +81,7 @@ impl ToolId {
             ToolId::Sprinkle => "tool.sprinkle",
             ToolId::Road => "tool.road",
             ToolId::Pipe => "tool.pipe",
+            ToolId::Catwalk => "tool.catwalk",
             ToolId::Slice => "tool.slice",
             ToolId::Physics => "tool.physics",
             ToolId::Spline => "tool.spline",
@@ -113,6 +116,7 @@ impl ToolId {
             ToolId::Sprinkle => Action::ToolSprinkle,
             ToolId::Road => Action::ToolRoad,
             ToolId::Pipe => Action::ToolPipe,
+            ToolId::Catwalk => Action::ToolCatwalk,
             ToolId::Slice => Action::ToolSlice,
             ToolId::Physics => Action::ToolPhysics,
             ToolId::Spline => Action::ToolSpline,
@@ -142,6 +146,7 @@ impl ToolId {
             ToolId::Sprinkle => "✨",
             ToolId::Road => "☰",
             ToolId::Pipe => "⊟",
+            ToolId::Catwalk => "☰",
             ToolId::Slice => "⊞",
             ToolId::Physics => "⚖",
             ToolId::Spline => "〽",

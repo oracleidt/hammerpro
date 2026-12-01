@@ -24,8 +24,10 @@ const TOOL_NAMES: &[&str] = &[
     "sprinkle",
     "displacement",
     "cordon",
+    "measure",
     "road",
     "pipe",
+    "catwalk",
     "physics",
     "spline",
     "foliage",
@@ -52,7 +54,7 @@ domain! { "tool options";
         tool (mode: carve, extrude; depth; through; new_faces: face, current; the direction and result of the face \
         extrude, E and Alt+Shift+E, are the brush.extrude_mode (normal, average, axis), brush.extrude_axis (auto, \
         x, y, z) and brush.extrude_grow settings, see set_setting and extrude_faces), the bevel tool (radius, segments, \
-        inverse, new_faces: face, current), the vertex tool (merge_distance 0 to 16, weld_distance 0.001 to 64 and weld_target: center, first, last, for the weld_brush_vertices tool and the weld actions), the physics simulator (simulate: run that many seconds of physics on the selected brushes, props and ragdolls at once, paused afterwards; paused; keep: apply the positions and ragdoll poses in one undo step; reset; simulated and bodies, read only; gravity and the other values are the physics.* settings), the foliage tool (mode: paint, erase, detail_alpha, detail_face; palette (by name), radius, density, spacing, scale_min, scale_max, random_yaw, align, slope_min, slope_max, height_limit, height_min, height_max, avoid_overlap, drop_to_surface, random_skin, on_props, sink, strength and detail_type; saved with the settings as placement.foliage, paint_foliage and erase_foliage paint without the tool) and the displacement tool's brush (mode: select, geometry, alpha, sculpt, tag, terraform; \
+        inverse, new_faces: face, current), the vertex tool (merge_distance 0 to 16, weld_distance 0.001 to 64 and weld_target: center, first, last, for the weld_brush_vertices tool and the weld actions), the physics simulator (simulate: run that many seconds of physics on the selected brushes, props and ragdolls at once, paused afterwards; paused; keep: apply the positions and ragdoll poses in one undo step; reset; simulated and bodies, read only; gravity and the other values are the physics.* settings), the measure tool (length, delta, read only; start and end \"x y z\"; clear), the catwalk tool (width, thickness, rail_height, post_spacing, post_size, rail_size, mid_rail, sides: both, left, right, none; points \"x y z; x y z\"; build and clear), the foliage tool (mode: paint, erase, detail_alpha, detail_face; palette (by name), radius, density, spacing, scale_min, scale_max, random_yaw, align, slope_min, slope_max, height_limit, height_min, height_max, avoid_overlap, drop_to_surface, random_skin, on_props, sink, strength and detail_type; saved with the settings as placement.foliage, paint_foliage and erase_foliage paint without the tool) and the displacement tool's brush (mode: select, geometry, alpha, sculpt, tag, terraform; \
         effect; axis: normal, subdiv, center, view, view_flat (toward the camera on X and Y only), x, y, z, \
         custom; radius (1 to 16384), strength (intensity), smooth, smooth_boost (smoothing multiplier 1 to 64), effect slope with \
         slope_brush_start, slope_brush_end and slope_brush_strength, target height and height_reference (face or world), falloff, spatial, line of sight, autosew (live sewing), selected only, continuous, alpha \
@@ -132,7 +134,7 @@ pub(crate) fn set_tool_options_on(
     let known = tool.option_values();
     if known.is_empty() {
         return ToolResult::error(format!(
-            "set_tool_options: the {} tool has no options to set (the selection, block, polygon, entity, decal, overlay, curve, road, pipe, clip, slice, extrude, bevel, vertex, path, physics, foliage and displacement tools have)",
+            "set_tool_options: the {} tool has no options to set (the selection, block, polygon, entity, decal, overlay, curve, road, pipe, catwalk, measure, clip, slice, extrude, bevel, vertex, path, physics, foliage and displacement tools have)",
             tool_name(id)
         ));
     }

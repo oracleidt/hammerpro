@@ -9,6 +9,7 @@ pub struct MeshSettings {
     pub live_preview: bool,
     pub four_way_blends: bool,
     pub disp_selection_opacity: f32,
+    pub disp_grid_opacity: f32,
     pub noise_min: f64,
     pub noise_max: f64,
     pub mesh_export_meters: bool,
@@ -23,6 +24,7 @@ impl Default for MeshSettings {
             live_preview: true,
             four_way_blends: true,
             disp_selection_opacity: 0.3,
+            disp_grid_opacity: 0.5,
             noise_min: -4.0,
             noise_max: 4.0,
             mesh_export_meters: false,
@@ -35,6 +37,10 @@ impl Default for MeshSettings {
 impl MeshSettings {
     pub fn displacement_selection_opacity(&self) -> f32 {
         if self.disp_selection_opacity.is_finite() { self.disp_selection_opacity.clamp(0.0, 1.0) } else { 0.3 }
+    }
+
+    pub fn displacement_grid_opacity(&self) -> f32 {
+        if self.disp_grid_opacity.is_finite() { self.disp_grid_opacity.clamp(0.0, 1.0) } else { 0.5 }
     }
 
     pub fn noise_range(&self) -> (f64, f64) {

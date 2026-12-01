@@ -209,6 +209,7 @@ impl Tool for MeasureTool {
                 self.measured = None;
                 true
             }
+            "length" | "delta" => true,
             _ => false,
         }
     }

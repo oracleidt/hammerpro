@@ -344,6 +344,7 @@ impl Builder<'_, '_> {
             if mesh.color_index.len() != mesh.vertices.len() {
                 mesh.color_index.clear();
             }
+            drop_broken_vertices(&mut mesh);
             if !mesh.indices.is_empty() {
                 out.push(mesh);
             }
@@ -367,9 +368,11 @@ impl Builder<'_, '_> {
                 Some(&[lo, hi]) => usize::from(u16::from_le_bytes([lo, hi])),
                 _ => return Err(r.invalid("strip group vertex", 0)),
             };
-            let slot = self.remap.get_mut(orig).ok_or_else(|| r.invalid("origMeshVertID", orig as i64))?;
+            let (Some(slot), Some(src)) = (self.remap.get_mut(orig), self.map.get(base + orig)) else {
+                self.group_map.push(u32::MAX);
+                continue;
+            };
             if *slot == u32::MAX {
-                let src = self.map.get(base + orig).ok_or_else(|| r.invalid("origMeshVertID", (base + orig) as i64))?;
                 let (mut pos, mut normal, uv) = self.vvd.vertex(src)?;
                 let mut tangent = if self.opts.tangents { self.vvd.tangent(src)? } else { None };
                 if self.skin.is_some() || self.opts.bone_weights {
@@ -439,8 +442,38 @@ impl Builder<'_, '_> {
 
 #[inline]
 fn push_triangle(mesh: &mut ModelMesh, a: u32, b: u32, c: u32) {
-    if a != b && b != c && a != c {
+    if a != b && b != c && a != c && a != u32::MAX && b != u32::MAX && c != u32::MAX {
         mesh.indices.extend_from_slice(&[a, c, b]);
+    }
+}
+
+pub(crate) fn drop_broken_vertices(mesh: &mut ModelMesh) {
+    let broken: Vec<bool> = mesh.vertices.iter().map(|v| !v.pos.iter().all(|c| c.is_finite())).collect();
+    if broken.iter().any(|b| *b) {
+        let mut kept = Vec::with_capacity(mesh.indices.len());
+        for t in mesh.indices.chunks_exact(3) {
+            if t.iter().all(|&i| !broken.get(i as usize).copied().unwrap_or(true)) {
+                kept.extend_from_slice(t);
+            }
+        }
+        mesh.indices = kept;
+    }
+    for (v, bad) in mesh.vertices.iter_mut().zip(&broken) {
+        if *bad {
+            *v = ModelVertex::default();
+        }
+        for c in v.normal.iter_mut().chain(v.uv.iter_mut()) {
+            if !c.is_finite() {
+                *c = 0.0;
+            }
+        }
+    }
+    for t in &mut mesh.tangents {
+        for c in t.iter_mut() {
+            if !c.is_finite() {
+                *c = 0.0;
+            }
+        }
     }
 }
 
@@ -622,4 +655,26 @@ pub(crate) fn load_with_layout(
         mesh.material_index = texture;
     }
     Ok(model)
+}
+
+#[cfg(test)]
+mod broken_vertex_tests {
+    use super::*;
+
+    #[test]
+    fn triangles_on_broken_vertices_are_dropped() {
+        let v = |x: f32| ModelVertex { pos: [x, 0.0, 0.0], normal: [0.0, 0.0, 1.0], uv: [0.0, 0.0] };
+        let mut mesh = ModelMesh {
+            vertices: vec![v(0.0), v(1.0), v(f32::NAN), v(2.0)],
+            indices: vec![0, 1, 3, 0, 2, 3],
+            ..ModelMesh::default()
+        };
+        drop_broken_vertices(&mut mesh);
+        assert_eq!(mesh.indices, vec![0, 1, 3]);
+        let mut uv_only =
+            ModelMesh { vertices: vec![ModelVertex { uv: [f32::NAN, 0.0], ..v(0.0) }], ..ModelMesh::default() };
+        drop_broken_vertices(&mut uv_only);
+        assert_eq!(uv_only.vertices[0].uv, [0.0, 0.0], "a bad texture coordinate is cleared, the vertex stays");
+        assert!(mesh.vertices.iter().all(|v| v.pos.iter().all(|c| c.is_finite())));
+    }
 }

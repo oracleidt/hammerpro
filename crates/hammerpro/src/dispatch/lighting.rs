@@ -1144,6 +1144,11 @@ const TR: TrTable = &[
     ),
     ("app.lighting.failed", "The lighting preview failed: {0}", "L'aperçu de l'éclairage a échoué : {0}"),
     (
+        "app.lighting.engine_limit",
+        "This is a limit of the Source engine: the game would refuse this map too, it has to be simplified.",
+        "C'est une limite du moteur Source : le jeu refuserait aussi cette map, il faut la simplifier.",
+    ),
+    (
         "app.lighting.limits",
         "Lighting preview made past limits of the game (a compile for the game stops on them): {0}",
         "Aperçu de l'éclairage fait au-delà de limites du jeu (une compilation pour le jeu s'y arrête) : {0}",

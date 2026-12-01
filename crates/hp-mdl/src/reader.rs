@@ -87,8 +87,7 @@ impl<'a> Reader<'a> {
     pub(crate) fn cstr(&self, offset: usize, what: &'static str) -> Result<String> {
         let tail = self.data.get(offset..).ok_or_else(|| self.oob(what, offset as i64, 1))?;
         let window = &tail[..tail.len().min(MAX_CSTR)];
-        let end =
-            window.iter().position(|&b| b == 0).ok_or_else(|| self.invalid("unterminated string", offset as i64))?;
+        let end = window.iter().position(|&b| b == 0).unwrap_or(window.len());
         Ok(String::from_utf8_lossy(&window[..end]).into_owned())
     }
 
@@ -144,7 +143,11 @@ mod tests {
         assert_eq!(r.i32(0).ok(), Some(1));
         assert_eq!(r.cstr(4, "s").ok().as_deref(), Some("ab"));
         assert!(r.i32(5).is_err());
-        assert!(r.cstr(7, "s").is_err());
+        assert_eq!(
+            r.cstr(7, "s").ok().as_deref(),
+            Some("\u{fffd}"),
+            "a string running to the end of the file ends there"
+        );
         assert!(r.cstr(100, "s").is_err());
         assert!(r.rel(4, -5, "x").is_err());
         assert_eq!(r.rel(4, -4, "x").ok(), Some(0));

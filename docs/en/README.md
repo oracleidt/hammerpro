@@ -32,6 +32,7 @@ New to Hammer Pro? Read [Installation](getting-started/installation.md), [Game s
 | [Curve tool](features/curve-tool.md) | Curved walls and rails: box brushes with mitred joints along a stroke drawn in a 2D view. |
 | [Road tool](features/road-tool.md) | Roads along a spline: lanes, shoulders, lines, banking, heights, terrain following, junctions with flares. |
 | [Pipe tool](features/pipe-tool.md) | Pipes and ducts made of brushes: hollow or solid, square or round, 90 degree elbows, collars, routes on the grid. |
+| [Catwalk tool](features/catwalk-tool.md) | Catwalks with posts and rails along a path, made of brushes. |
 | [Spline tool](features/spline-tool.md) | Editable 3D paths that generate fences, rails, cables, brush pipes, curbs, trims and prop lines, kept in the map and regenerated on edit. |
 | [Scatter by material](features/scatter-by-material.md) | Props placed only where a texture shows on blend materials and displacements, with count, spacing, rotation, scale and seed. |
 | [Road details](features/road-details.md) | Sidewalks, curbs, V and U gutters with drain slots, rounded junction corners, and terrain blending to a road with texture fade. |
