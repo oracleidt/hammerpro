@@ -261,6 +261,17 @@ pub(super) fn page(ui: &mut Ui, state: &mut AppState) {
             ui.label(t!("shell.view.selection_color"));
             changed |= ui.color_edit_button_srgb(&mut v.selection_color).changed();
             ui.end_row();
+            ui.label(t!("shell.view.selection_fill")).on_hover_text(t!("shell.view.selection_fill_tip"));
+            let mut fill = v.selection_fill() * 100.0;
+            if ui
+                .add(egui::Slider::new(&mut fill, 0.0..=100.0).suffix(" %").max_decimals(0))
+                .on_hover_text(t!("shell.view.selection_fill_tip"))
+                .changed()
+            {
+                v.selection_fill_3d = fill / 100.0;
+                changed = true;
+            }
+            ui.end_row();
         });
     if changed {
         state.settings_dirty = true;
@@ -361,6 +372,12 @@ pub(crate) const TR: TrTable = &[
     ("shell.view.background_2d", "2D background", "Fond 2D"),
     ("shell.view.background_3d", "3D background", "Fond 3D"),
     ("shell.view.selection_color", "Selection", "Sélection"),
+    ("shell.view.selection_fill", "Selection fill in 3D", "Remplissage de la sélection en 3D"),
+    (
+        "shell.view.selection_fill_tip",
+        "How much the selection color covers selected objects in the 3D view. 0% removes the colored fill and keeps the outline.",
+        "À quel point la couleur de sélection recouvre les objets sélectionnés dans la vue 3D. 0 % retire le remplissage coloré et garde le contour.",
+    ),
     ("shell.view.controls", "Controls", "Contrôles"),
     ("shell.view.control_line", "{0}: {1}", "{0} : {1}"),
     ("shell.view.scheme", "Camera controls", "Contrôles de la caméra"),

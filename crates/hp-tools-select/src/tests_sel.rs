@@ -1144,3 +1144,27 @@ fn typed_angles_work_during_a_handle_rotation_drag() {
     assert!(approx(b.size().x, 16.0) && approx(b.size().y, 512.0), "{b:?}");
     assert_eq!(state.doc.undo_label(), Some("Rotate"));
 }
+
+#[test]
+fn a_prop_whose_angles_were_edited_still_rotates_with_the_r_key() {
+    let ctx = egui::Context::default();
+    let v = view2d(ViewKind::Top);
+    for edited in [false, true] {
+        let mut state = state();
+        let mut tool = SelectTool::new();
+        let kv = [("angles".to_owned(), "0 30 0".to_owned())];
+        let id = state.doc.create_point_entity("prop_static", DVec3::new(0.0, 0.0, 0.0), &kv).expect("prop");
+        if edited {
+            state.doc.set_entity_key(&[id], "angles", "0 0 0").expect("edit");
+        }
+        state.doc.set_selection(&[ObjRef::Entity(id)]);
+        state.ui.hovered_view = Some(1);
+        let c = scr(&v, DVec3::ZERO);
+        tool.begin_modal(&mut state, &v, ModalKind::Rotate, c + vec2(100.0, 0.0));
+        tool.handle_event(&mut state, &v, PointerEvent::Hover(c + vec2(70.0, -30.0)), Modifiers::NONE);
+        assert!(typed_frame(&ctx, &mut state, &mut tool, vec![digit(Key::Num4), digit(Key::Num5)], Modifiers::NONE));
+        assert!(key_frame(&ctx, &mut state, &mut tool, vec![key(Key::Enter, Modifiers::NONE)]));
+        let angles = state.doc.scene().entity(id).expect("prop").entity.get("angles").unwrap_or("").to_owned();
+        assert!(angles != "0 0 0" && angles != "0 30 0", "edited {edited}: {angles}");
+    }
+}

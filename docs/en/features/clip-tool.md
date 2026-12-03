@@ -106,6 +106,10 @@ The two settings are also on the **Brushes** page of the Settings window (**Show
 - The cut faces copy the most similar face of the solid, or get the current material when **Current material on cuts** is on.
 - Displacements stay displacements (Hammer turned them back into flat brush faces). Where the cut follows the lines of the displacement grid, every original vertex is kept exactly; elsewhere the surface is resampled onto the new faces at a power that keeps the detail (up to 4). Alphas, 4-way blend data, normals, offsets, elevation, flags and tags follow, and the two halves meet with no crack. A piece whose displaced face would be a triangle gets a one unit chamfer (Source displacements need four corners) and a five sided face is split into two quads. Turn off **Settings > Editing > Keep displacements when cutting** (`edit.keep_displacements_on_cut`) for the old behavior.
 
+## Lengths on each side of the cut
+
+While you place the cut, every edge of the brush box that the cut crosses shows the length of each part, on both sides of the cut, so you know where it lands before you apply it.
+
 ## Tips
 
 - Use **Keep front** or **Keep back** to trim a brush in one go; use **Keep both** to split a wall where a door goes.

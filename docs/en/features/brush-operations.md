@@ -135,6 +135,10 @@ Both are in the **Tools** menu, in **Settings > Editing > Behavior**, and the Tr
 
 For AI assistants: `carve`, `hollow`, `merge_brushes` (`convex_hull` true for Merge into convex solid), `intersect_brushes`, `union_brushes`, `tie_to_entity`, `move_to_world`, `make_func_detail`, `select_detail_candidates`, `make_hint_brushes`, `find_hidden_faces`, `apply_nodraw` and `run_action` for the other commands. See the [MCP tool reference](../../MCP.md).
 
+## Fill with water
+
+**Tools > Fill with water** (`Ctrl+Alt+W`, `fill_with_water`) turns the selected brushes into water: their top faces get a water material and the other faces nodraw. With displacements in the selection, it adds one water brush over the selection, from its lowest point up to the lowest point of its rim, so the water does not overflow. The material is the first water material the game has (`nature/water_canals_water2` in GMod); setting `mesh.water_material` chooses another.
+
 ## Tips
 
 - Use a negative thickness in **Make hollow** to turn a block drawn at the size of a room into that room with its walls outside.

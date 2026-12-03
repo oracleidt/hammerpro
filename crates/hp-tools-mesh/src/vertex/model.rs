@@ -984,6 +984,56 @@ pub(crate) struct VertexDrag {
     pub dragged_mask: Vec<bool>,
     pub split: bool,
     pub generation: u64,
+    pub targets: Vec<DVec3>,
+}
+
+pub(crate) const VERTEX_SNAP_PX: f32 = 10.0;
+const SNAP_REACH: f64 = 4096.0;
+const MAX_SNAP_TARGETS: usize = 60_000;
+
+pub(crate) fn snap_targets(doc: &Document, solids: &[DragSolid]) -> Vec<DVec3> {
+    let mut area = hp_geom::Aabb::EMPTY;
+    for s in solids {
+        for p in &s.base {
+            area.extend(*p);
+        }
+    }
+    if area.is_empty() {
+        return Vec::new();
+    }
+    let area = area.expand(SNAP_REACH);
+    let mut out = Vec::new();
+    for id in doc.solids_in_box(&area) {
+        if !doc.is_solid_visible(id) {
+            continue;
+        }
+        let Some(node) = doc.scene().solid(id) else { continue };
+        let moving: &[usize] = solids.iter().find(|s| s.id == id).map_or(&[], |s| s.moving.as_slice());
+        let base = solids.iter().find(|s| s.id == id).map(|s| s.base.as_slice());
+        match base {
+            Some(points) => {
+                out.extend(points.iter().enumerate().filter(|(i, _)| !moving.contains(i)).map(|(_, p)| *p));
+            }
+            None => out.extend(node.geom.vertices()),
+        }
+        if out.len() >= MAX_SNAP_TARGETS {
+            out.truncate(MAX_SNAP_TARGETS);
+            break;
+        }
+    }
+    out
+}
+
+pub(crate) fn nearest_on_screen(view: &ViewInfo, targets: &[DVec3], pos: Pos2, max_px: f32) -> Option<DVec3> {
+    let mut best: Option<(f32, DVec3)> = None;
+    for t in targets {
+        let Some(sp) = view.world_to_screen(*t) else { continue };
+        let d = sp.distance(pos);
+        if d <= max_px && best.is_none_or(|(bd, _)| d < bd) {
+            best = Some((d, *t));
+        }
+    }
+    best.map(|(_, t)| t)
 }
 
 impl VertexDrag {
@@ -1014,7 +1064,9 @@ impl VertexDrag {
             dragged_mask,
             split,
             generation: cache.generation,
+            targets: Vec::new(),
         };
+        drag.targets = snap_targets(doc, &drag.solids);
         drag.rebuild_previews(0.0);
         Some(drag)
     }
@@ -1025,9 +1077,27 @@ impl VertexDrag {
         d.is_finite().then_some(d)
     }
 
-    pub fn update(&mut self, view: &ViewInfo, pos: Pos2, grid: Option<GridFrame>, merge_tolerance: f64) -> bool {
+    pub fn update_snapping(
+        &mut self,
+        view: &ViewInfo,
+        pos: Pos2,
+        grid: Option<GridFrame>,
+        merge_tolerance: f64,
+        to_vertices: bool,
+    ) -> bool {
         let Some(raw) = self.raw_delta(view, pos) else { return false };
-        let delta = snap_delta_on(self.anchor, raw, grid.as_ref(), self.kind.mask(), self.kind.plane());
+        let mut delta = snap_delta_on(self.anchor, raw, grid.as_ref(), self.kind.mask(), self.kind.plane());
+        if to_vertices
+            && matches!(self.kind, DragKind::View2d(_) | DragKind::Plane { .. })
+            && let Some(t) = nearest_on_screen(view, &self.targets, pos, VERTEX_SNAP_PX)
+        {
+            delta = t - self.anchor;
+            if let DragKind::View2d(kind) = self.kind
+                && let Some((_, _, depth)) = kind.axes_2d()
+            {
+                delta[depth] = 0.0;
+            }
+        }
         self.set_delta(delta, merge_tolerance)
     }
 

@@ -58,6 +58,7 @@ pub struct ViewSettings {
     pub background_2d: [u8; 3],
     pub background_3d: [u8; 3],
     pub selection_color: [u8; 3],
+    pub selection_fill_3d: f32,
     pub zoom_to_cursor: bool,
     pub hover_outline: bool,
     pub keyboard_layout: KeyboardLayout,
@@ -67,6 +68,10 @@ pub struct ViewSettings {
 
 impl ViewSettings {
     pub const LABEL_BASE_PX_2D: f32 = 11.5;
+
+    pub fn selection_fill(&self) -> f32 {
+        if self.selection_fill_3d.is_finite() { self.selection_fill_3d.clamp(0.0, 1.0) } else { 0.4 }
+    }
 
     pub fn label_px_2d(&self, base: f32, zoom: f64) -> Option<f32> {
         let max = if self.label_max_px_2d.is_finite() { self.label_max_px_2d.clamp(6.0, 64.0) } else { 14.0 };
@@ -106,6 +111,7 @@ impl Default for ViewSettings {
             background_2d: [20, 20, 22],
             background_3d: [36, 38, 44],
             selection_color: [255, 70, 70],
+            selection_fill_3d: 0.4,
             zoom_to_cursor: true,
             hover_outline: false,
             keyboard_layout: KeyboardLayout::Auto,

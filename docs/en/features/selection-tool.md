@@ -282,6 +282,14 @@ In **Tools > Options...**, page **Selection** (`[selection]` in `settings.toml`)
 
 Page **Editing**: **Nudge with arrow keys** (on) and **Undo restores the selection** (on: selection changes are undo steps, see [Undo and history](undo-history.md)). Page **Viewports**: **Outline objects under the mouse** (off) outlines what is under the pointer in the 3D view. Snapping follows **Map > Snap to grid** (`Shift+W`) and the active grid (see [Grids](grids.md)).
 
+## Selection fill and displacements
+
+**Settings > Viewport > Selection fill in 3D** sets how strong the red fill of selected brushes is in the 3D view, from 0 (outline only) to 100 %. Setting `view.selection_fill_3d` for `set_setting`.
+
+A selected displacement brush gets its box and handles from its surface points, not from its base brush, so you move and resize it by what you see.
+
+Pressing **R** on a prop whose angles were edited (one at a time or several at once) rotates it with the mouse even when the mouse starts on the prop: the angle then follows the sideways mouse movement.
+
 ## Tips
 
 - In a crowded area, switch the box to **Centers**, or middle click the same spot several times to dig through overlapping objects (a plain click does it too when **Click the selection to switch the gizmo mode** is off).

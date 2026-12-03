@@ -152,6 +152,10 @@ MCP: `select_edge_loop`, `select_edge_ring` and `grow_edge_selection` (mode `gro
 | **UV lock** (`mesh.uv_lock`) | Same as the option of the options bar | Off |
 | **Stacked vertices** (`vertex.merge_prompt`) | What happens when a move ends with vertices of a solid on top of each other: **Off** (`off`) merges them silently as in earlier versions, **Ask before merging stacked vertices** (`ask`) shows the question, **Always merge stacked vertices** (`always`), **Never merge stacked vertices** (`never`, the move is undone) | Off |
 
+## Snapping onto other vertices
+
+While you drag vertices in a 2D view or on a plane in the 3D view, the dragged vertex jumps onto any other vertex within 10 pixels of the mouse, of the same brush or of another visible brush, so two corners meet exactly. Hold **Alt** to drag freely. Setting `mesh.vertex_snap` (on by default) for `set_setting`.
+
 ## Tips
 
 - To bevel a box corner, use **Vertices and edges** mode and drag an edge midpoint: the edge splits and you place the new vertex.

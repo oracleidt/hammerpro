@@ -16,6 +16,7 @@ action_list! { health_actions {
     ToggleVisleaves => "toggle_visleaves", Map, MapOptimize, None, Ready;
     ShowCubemaps => "show_cubemaps", Tools, ToolsPlacement, None, Ready;
     ToggleCubemapAssignment => "toggle_cubemap_assignment", View, ViewDiagnostics, None, Ready;
+    ToggleCompiledTriangles => "toggle_compiled_triangles", View, ViewDiagnostics, None, Ready;
     TrimOverlayFaces => "trim_overlay_faces", Tools, ToolsBrushMisc, None, Ready;
 }}
 
@@ -49,6 +50,7 @@ pub(super) fn check(state: &AppState, action: Action) -> Option<Check> {
         Action::TogglePvs => Some(Check::Toggle(state.runtime.health.pvs)),
         Action::ToggleVisleaves => Some(Check::Toggle(state.runtime.optimize.view)),
         Action::ToggleCubemapAssignment => Some(Check::Toggle(state.runtime.cubemaps.view)),
+        Action::ToggleCompiledTriangles => Some(Check::Toggle(state.settings.render.compiled_triangles)),
         _ => None,
     }
 }
@@ -65,6 +67,12 @@ pub(super) fn icon(action: Action) -> Option<&'static str> {
 
 pub(super) const TR: TrTable = &[
     ("action.check_leaks", "Check for leaks", "Vérifier les fuites"),
+    ("action.toggle_compiled_triangles", "Compiled triangles", "Triangles compilés"),
+    (
+        "app.health.compiled_triangles_need",
+        "Compile the map to see the triangles VBSP made",
+        "Compilez la carte pour voir les triangles créés par VBSP",
+    ),
     ("action.seal_areaportal", "Seal the opening with an areaportal", "Fermer l'ouverture par un areaportal"),
     ("action.load_portal_file", "Load portal file...", "Charger le fichier de portails..."),
     ("action.unload_portal_file", "Unload portal file", "Décharger le fichier de portails"),

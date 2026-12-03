@@ -306,6 +306,9 @@
 | Направление вытягивания: следующее (нормаль каждой грани, средняя, ось) | `extrude_cycle_direction` |  |  |  |
 | Вытягивание увеличивает браш | `toggle_extrude_grow` |  |  |  |
 | Не рисовать на скрытых гранях... | `nodraw_hidden_faces` |  |  |  |
+| Блоки nodraw под дисплейсментами | `nodraw_under_displacements` | `Ctrl+Alt+C` |  |  |
+| Заполнить водой | `fill_with_water` | `Ctrl+Alt+W` |  |  |
+| Скомпилированные треугольники | `toggle_compiled_triangles` |  |  |  |
 | Обрезать грани наложения | `trim_overlay_faces` |  |  |  |
 | Привяжите каждого к своей сущности | `tie_each_to_entity` | `Ctrl+Shift+T` |  |  |
 | Редактировать кривую | `curve_edit` |  |  |  |

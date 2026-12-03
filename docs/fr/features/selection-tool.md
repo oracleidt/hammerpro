@@ -283,6 +283,14 @@ Dans **Outils > Options...**, page **Sélection** (`[selection]` dans `settings.
 
 Page **Édition** : **Décaler avec les flèches** (activé) et **Annuler restaure la sélection** (activé : les changements de sélection sont des étapes d'annulation, voir [Annulation et historique](undo-history.md)). Page **Vues** : **Contour des objets sous la souris** (désactivé) entoure ce qui est sous le pointeur dans la vue 3D. Le magnétisme suit **Map > Magnétisme de grille** (`Maj+W`) et la grille active (voir [Grilles](grids.md)).
 
+## Remplissage de la sélection et displacements
+
+**Paramètres > Vue > Remplissage de la sélection en 3D** règle l'intensité du remplissage rouge des brushes sélectionnés dans la vue 3D, de 0 (contour seul) à 100 %. Réglage `view.selection_fill_3d` pour `set_setting`.
+
+Un brush à displacement sélectionné prend sa boîte et ses poignées dans les points de sa surface, et non dans son brush de base, pour le déplacer et le redimensionner d'après ce que vous voyez.
+
+Appuyer sur **R** sur un prop dont les angles ont été modifiés (un par un ou plusieurs à la fois) le fait tourner avec la souris même quand la souris commence sur le prop : l'angle suit alors le mouvement latéral de la souris.
+
 ## Astuces
 
 - Dans une zone chargée, passez le cadre en **Centres**, ou faites plusieurs clics du milieu au même endroit pour descendre dans les objets superposés (un simple clic le fait aussi quand **Cliquer sur la sélection change le mode du gizmo** est désactivé).

@@ -62,6 +62,8 @@ const HANDLED: &[Action] = &[
     Action::RoadEdit,
     Action::MakeHintBrush,
     Action::NodrawHiddenFaces,
+    Action::NodrawUnderDisplacements,
+    Action::FillWithWater,
     Action::InsetFace,
     Action::InsetInteractive,
     Action::ExtrudeInteractive,
@@ -170,6 +172,22 @@ impl Package for Brush {
                 }
             }
             Action::NodrawHiddenFaces => app.start_nodraw_scan(),
+            Action::NodrawUnderDisplacements => {
+                let solids = app.selected_solids();
+                let cell = app.state.settings.mesh.disp_fill_cell;
+                let result = app.state.doc.nodraw_under_displacements(&solids, cell);
+                if let Some(ids) = app.report(action, result) {
+                    app.state.log(Severity::Info, tf!("brush.nodraw_under_done", ids.len()));
+                }
+            }
+            Action::FillWithWater => {
+                let objs = app.selected();
+                let material = water_material(&app.state);
+                let result = app.state.doc.fill_with_water(&objs, &material);
+                if app.report(action, result).is_some() {
+                    app.state.log(Severity::Info, tf!("brush.water_done", material));
+                }
+            }
             Action::InsetFace => app.start_inset(),
             Action::InsetInteractive => app.start_inset_modal(ctx),
             Action::ExtrudeInteractive => app.start_extrude_modal(ctx),
@@ -654,6 +672,22 @@ const TR: TrTable = &[
         "Impossible de rechercher les faces cachées : {0}",
     ),
 ];
+
+pub(crate) const WATER_MATERIALS: &[&str] =
+    &["NATURE/WATER_CANALS_WATER2", "NATURE/WATER_COAST01", "NATURE/WATER_DAM02", "NATURE/WATER_CANALS03"];
+
+pub(crate) fn water_material(state: &hp_app::AppState) -> String {
+    let chosen = state.settings.mesh.water_material.trim();
+    if !chosen.is_empty() {
+        return chosen.to_owned();
+    }
+    let fs = state.assets.fs();
+    WATER_MATERIALS
+        .iter()
+        .find(|m| fs.is_some_and(|fs| fs.material(&m.to_ascii_lowercase()).is_some()))
+        .unwrap_or(&WATER_MATERIALS[0])
+        .to_string()
+}
 
 #[cfg(test)]
 mod tests {

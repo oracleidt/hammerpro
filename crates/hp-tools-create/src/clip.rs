@@ -171,6 +171,33 @@ impl Default for ClipTool {
     }
 }
 
+const MAX_SIDE_LABELS: usize = 8;
+
+pub fn side_lengths(lo: DVec2, hi: DVec2, a: DVec2, b: DVec2) -> Vec<(DVec2, DVec2, f64)> {
+    let dir = b - a;
+    if dir.length_squared() < 1e-9 || (hi - lo).min_element() <= 0.0 {
+        return Vec::new();
+    }
+    let corners = [lo, DVec2::new(hi.x, lo.y), hi, DVec2::new(lo.x, hi.y)];
+    let mut out = Vec::new();
+    for i in 0..4 {
+        let (p, q) = (corners[i], corners[(i + 1) % 4]);
+        let e = q - p;
+        let denom = dir.perp_dot(e);
+        if denom.abs() < 1e-9 {
+            continue;
+        }
+        let t = (p - a).perp_dot(dir) / denom;
+        if t <= 1e-6 || t >= 1.0 - 1e-6 {
+            continue;
+        }
+        let hit = p + e * t;
+        out.push((p, hit, (hit - p).length()));
+        out.push((hit, q, (q - hit).length()));
+    }
+    out
+}
+
 impl ClipTool {
     pub fn new() -> Self {
         Self {
@@ -781,6 +808,19 @@ impl ClipTool {
                 let angle = delta.y.atan2(delta.x).to_degrees();
                 let text = tf!("create.clip.measure", fmt_len(delta.length()), fmt_angle(angle));
                 paint_label(painter, mid - n * 10.0, Align2::CENTER_CENTER, &text, COLOR_PENDING);
+                for id in state.doc.selected_solid_ids().into_iter().take(MAX_SIDE_LABELS) {
+                    let Some(node) = state.doc.scene().solid(id) else { continue };
+                    let (lo, hi) = (kind.to_2d(node.bounds.min), kind.to_2d(node.bounds.max));
+                    for (p, q, part) in side_lengths(lo.min(hi), lo.max(hi), *a, *b) {
+                        let (Some(sp), Some(sq)) =
+                            (view.world_to_screen(kind.from_2d(p, 0.0)), view.world_to_screen(kind.from_2d(q, 0.0)))
+                        else {
+                            continue;
+                        };
+                        let at = sp + (sq - sp) * 0.5;
+                        paint_label(painter, at, Align2::CENTER_CENTER, &fmt_len(part), COLOR_PENDING);
+                    }
+                }
             }
         }
         painter.line_segment([pa, pb], Stroke::new(2.0, COLOR_PENDING));
@@ -1779,5 +1819,23 @@ mod tests {
         for k in ["create.clip.axis_auto", "create.clip.axis_x", "create.clip.axis_y", "create.clip.axis_z"] {
             assert!(crate::TR.iter().any(|(key, _, _)| *key == k), "{k}");
         }
+    }
+}
+
+#[cfg(test)]
+mod side_length_tests {
+    use glam::DVec2;
+
+    #[test]
+    fn a_cut_splits_each_crossed_edge_into_two_labelled_parts() {
+        let parts =
+            super::side_lengths(DVec2::ZERO, DVec2::new(128.0, 64.0), DVec2::new(32.0, -10.0), DVec2::new(32.0, 10.0));
+        let lens: Vec<f64> = parts.iter().map(|p| p.2).collect();
+        assert_eq!(lens.len(), 4, "the bottom and top edges are crossed");
+        assert!(lens.contains(&32.0) && lens.contains(&96.0), "{lens:?}");
+        assert!(
+            super::side_lengths(DVec2::ZERO, DVec2::splat(64.0), DVec2::new(100.0, 0.0), DVec2::new(100.0, 1.0))
+                .is_empty()
+        );
     }
 }

@@ -1357,6 +1357,32 @@ impl DisplacementTool {
             }
         });
 
+        ui.horizontal_wrapped(|ui| {
+            let sew_count = destroy_targets(&state.doc).len();
+            if ui
+                .add_enabled(
+                    sew_count >= 2,
+                    Button::new(RichText::new(t!("disp.sew")).strong()).min_size(egui::vec2(90.0, 24.0)),
+                )
+                .on_hover_text(t!("disp.sew_tip"))
+                .on_disabled_hover_text(t!("disp.sew_disabled"))
+                .clicked()
+            {
+                actions.push(PanelAction::Sew);
+            }
+            let any = !commands::targets(&state.doc).is_empty();
+            if ui
+                .add_enabled(
+                    any,
+                    Button::new(RichText::new(t!("disp.invert_alpha")).strong()).min_size(egui::vec2(90.0, 24.0)),
+                )
+                .on_hover_text(t!("disp.invert_alpha_tip"))
+                .clicked()
+            {
+                actions.push(PanelAction::InvertAlpha);
+            }
+        });
+
         section(ui, t!("disp.create"));
         ui.checkbox(&mut self.full_displacement, t!("disp.full_displacement"))
             .on_hover_text(t!("disp.full_displacement_tip"));
@@ -1456,7 +1482,6 @@ impl DisplacementTool {
         ui.horizontal_wrapped(|ui| {
             let targets = destroy_targets(&state.doc);
             let can_destroy = !targets.is_empty();
-            let sew_count = targets.len();
             if ui
                 .add_enabled(can_destroy, Button::new(t!("disp.destroy")))
                 .on_hover_text(t!("disp.destroy_tip"))
@@ -1464,14 +1489,6 @@ impl DisplacementTool {
                 .clicked()
             {
                 actions.push(PanelAction::Destroy);
-            }
-            if ui
-                .add_enabled(sew_count >= 2, Button::new(t!("disp.sew")))
-                .on_hover_text(t!("disp.sew_tip"))
-                .on_disabled_hover_text(t!("disp.sew_disabled"))
-                .clicked()
-            {
-                actions.push(PanelAction::Sew);
             }
         });
         if !sel_disps.is_empty() {
@@ -1592,15 +1609,6 @@ impl DisplacementTool {
                 .clicked()
             {
                 actions.push(PanelAction::Scale(self.scale_factor));
-            }
-        });
-        ui.horizontal_wrapped(|ui| {
-            if ui
-                .add_enabled(any, Button::new(t!("disp.invert_alpha")))
-                .on_hover_text(t!("disp.invert_alpha_tip"))
-                .clicked()
-            {
-                actions.push(PanelAction::InvertAlpha);
             }
         });
         ui.horizontal_wrapped(|ui| {

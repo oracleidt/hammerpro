@@ -12,6 +12,8 @@ action_list! { brush_actions {
     UnionBrushes => "union_brushes", Tools, ToolsBrushOps, None, Ready;
     MakeHintBrush => "make_hint_brush", Tools, Hidden, None, Ready;
     NodrawHiddenFaces => "nodraw_hidden_faces", Tools, ToolsBrushMisc, None, Ready;
+    NodrawUnderDisplacements => "nodraw_under_displacements", Tools, ToolsBrushMisc, sc(CTRL_ALT, Key::C), Ready;
+    FillWithWater => "fill_with_water", Tools, ToolsBrushMisc, sc(CTRL_ALT, Key::W), Ready;
     TieEachToEntity => "tie_each_to_entity", Tools, ToolsBrushMisc, sc(CTRL_SHIFT, Key::T), Ready;
     ConvertToDetail => "convert_to_detail", Tools, ToolsBrushMisc, sc(CTRL_ALT, Key::D), Ready;
     SelectDetailCandidates => "select_detail_candidates", Tools, ToolsBrushMisc, None, Ready;
@@ -46,7 +48,9 @@ pub(super) fn enabled(state: &AppState, action: Action) -> Option<bool> {
         | Action::IntersectBrushes
         | Action::UnionBrushes
         | Action::TieEachToEntity
-        | Action::ConvertToDetail => !sel.objects.is_empty(),
+        | Action::ConvertToDetail
+        | Action::NodrawUnderDisplacements
+        | Action::FillWithWater => !sel.objects.is_empty(),
         Action::MakeHintBrush | Action::InsetFace => !sel.faces.is_empty(),
         Action::RoadsideEdit => state.doc.selected_roadside_piece().is_some(),
         Action::SplineEdit | Action::SplineBake => !sel.objects.is_empty(),
@@ -73,6 +77,12 @@ pub(super) const TR: TrTable = &[
     ("action.union_brushes", "Union of brushes", "Union de brushes"),
     ("action.make_hint_brush", "Make hint brush", "Créer un brush hint"),
     ("action.nodraw_hidden_faces", "Nodraw on hidden faces...", "Nodraw sur les faces cachées..."),
+    ("action.nodraw_under_displacements", "Nodraw blocks under displacements", "Blocs nodraw sous les displacements"),
+    ("shell.undo.nodraw_under_displacements", "Nodraw under displacements", "Blocs nodraw sous les displacements"),
+    ("brush.nodraw_under_done", "{0} nodraw blocks under the displacements", "{0} blocs nodraw sous les displacements"),
+    ("action.fill_with_water", "Fill with water", "Remplir d'eau"),
+    ("shell.undo.fill_with_water", "Fill with water", "Remplissage d'eau"),
+    ("brush.water_done", "Water added with {0}", "Eau ajoutée avec {0}"),
     ("action.tie_each_to_entity", "Tie each to its own entity", "Lier chacun à sa propre entité"),
     ("action.inset_face", "Inset face...", "Décaler la face..."),
     ("action.inset_interactive", "Interactive inset (I)", "Décalage interactif (I)"),

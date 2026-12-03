@@ -585,3 +585,9 @@ Scripts/MCP : `mode geometry`, `effect relax`, `relax_strength 0.5`.
 ## Courbes de niveau
 
 **Affichage > Environnement > Courbes de niveau sur les displacements** (`toggle_contour_lines`) dessine des lignes de hauteur sur chaque displacement visible dans la vue 3D et la vue de dessus, comme une carte topographique. Sous l'option, **Courbe tous les (unités)** règle la hauteur entre deux lignes (39,37 unités, un mètre, par défaut) et **Ligne épaisse toutes les** rend une ligne sur N plus visible (10 par défaut : une tous les 10 mètres). Réglages `render.contour_lines`, `render.contour_interval` et `render.contour_major_every` pour `set_setting`.
+
+## Coudre, Inverser l'alpha et nodraw sous les displacements
+
+**Coudre** et **Inverser l'alpha** sont en haut du panneau Displacement, sous les modes.
+
+**Outils > Blocs nodraw sous les displacements** (`Ctrl+Alt+C`, `nodraw_under_displacements`) remplit l'espace sous les displacements sélectionnés tournés vers le haut avec des blocs `tools/toolsnodraw`, de leur base jusque juste sous la surface, sans jamais la traverser, regroupés. Les blocs côte à côte à la même hauteur sont fusionnés. Le réglage `mesh.disp_fill_cell` (64 unités par défaut) fixe la largeur d'un bloc : plus petit suit mieux le terrain avec plus de blocs.

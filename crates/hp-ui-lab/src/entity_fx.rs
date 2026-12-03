@@ -301,7 +301,7 @@ pub fn build(id: Id, e: &hp_vmf::Entity, bounds: Option<(DVec3, DVec3)>) -> Opti
             fx.reach = dist;
             fx.enabled = num(e, "StartDisabled", 0.0) < 0.5;
             fx.frozen = num(e, "Frozen", 0.0) >= 0.5;
-            fx.wind = true;
+            fx.wind = num(e, "AffectedByWind", 1.0) >= 0.5;
             if fx.frozen {
                 fx.count = (rate as usize).min(MAX_PER_ENTITY);
             }
@@ -592,7 +592,7 @@ impl Dust {
         let step = f64::from(dt.clamp(0.0, 0.1));
         for (index, particle) in self.particles.iter_mut().enumerate() {
             particle.age += step as f32;
-            let velocity = wind::global_velocity();
+            let velocity = if fx.wind { wind::global_velocity() } else { DVec3::ZERO };
             for axis in 0..2 {
                 let delta = velocity[axis] - particle.velocity[axis];
                 particle.velocity[axis] += delta.signum() * delta.abs().min(50.0 * step);
@@ -971,6 +971,46 @@ mod tests {
             dust.draw(0.1, 1.0, eye(), DVec3::X, &mut output);
         }
         assert!(dust.particles[0].velocity.distance(DVec3::new(0.0, 0.0, -7.0)) < 1e-5);
+    }
+
+    #[test]
+    fn dust_drifts_along_the_env_wind_unless_affected_by_wind_is_off() {
+        let mut state = hp_app::testing::test_state();
+        let mut map = hp_vmf::Map::new_empty();
+        let mut controller = entity(
+            "env_wind",
+            &[
+                ("angles", "0 90 0"),
+                ("minwind", "40"),
+                ("maxwind", "40"),
+                ("mingustdelay", "1000"),
+                ("maxgustdelay", "1000"),
+            ],
+        );
+        controller.id = 90;
+        map.entities.push(controller);
+        state.doc = hp_editor::Document::from_map(map);
+        state.frame.time = 1.0;
+        wind::update(&state);
+        state.frame.time = 4.0;
+        wind::update(&state);
+        let drift = |props: &[(&str, &str)]| {
+            let fx = build(72, &entity("func_dustmotes", props), bounds()).unwrap();
+            let mut dust = Dust::new(&fx);
+            dust.particles =
+                vec![DustParticle { seed: 1, pos: DVec3::ZERO, velocity: DVec3::ZERO, age: 0.0, life: 100.0 }];
+            let mut output = Vec::new();
+            for _ in 0..20 {
+                dust.draw(0.1, 1.0, eye(), DVec3::X, &mut output);
+            }
+            dust.particles[0].pos
+        };
+        let on = drift(&[]);
+        assert!(on.y > 20.0 && on.x.abs() < on.y * 0.3, "{on:?}");
+        let off = drift(&[("AffectedByWind", "0")]);
+        assert!(off.length() < 1e-6, "{off:?}");
+        state.doc = hp_editor::Document::from_map(hp_vmf::Map::new_empty());
+        wind::update(&state);
     }
 
     #[test]

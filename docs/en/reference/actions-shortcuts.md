@@ -298,6 +298,9 @@ Keys that are not actions (flying the 3D camera with `W A S D`, mouse gestures, 
 | Extrude direction: next (each normal, average, axis) | `extrude_cycle_direction` |  |  |  |
 | Extrude grows the brush | `toggle_extrude_grow` |  |  |  |
 | Nodraw on hidden faces... | `nodraw_hidden_faces` |  |  |  |
+| Nodraw blocks under displacements | `nodraw_under_displacements` | `Ctrl+Alt+C` |  |  |
+| Fill with water | `fill_with_water` | `Ctrl+Alt+W` |  |  |
+| Compiled triangles | `toggle_compiled_triangles` |  |  |  |
 | Trim overlay faces | `trim_overlay_faces` |  |  |  |
 | Tie each to its own entity | `tie_each_to_entity` | `Ctrl+Shift+T` |  |  |
 | Edit curve | `curve_edit` |  |  |  |

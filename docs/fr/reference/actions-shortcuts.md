@@ -298,6 +298,9 @@ Les touches qui ne sont pas des actions (voler dans la vue 3D avec `Z Q S D`, le
 | Direction d'extrusion : suivante (chaque normale, moyenne, axe) | `extrude_cycle_direction` |  |  |  |
 | L'extrusion agrandit le brush | `toggle_extrude_grow` |  |  |  |
 | Nodraw sur les faces cachées... | `nodraw_hidden_faces` |  |  |  |
+| Blocs nodraw sous les displacements | `nodraw_under_displacements` | `Ctrl+Alt+C` |  |  |
+| Remplir d'eau | `fill_with_water` | `Ctrl+Alt+W` |  |  |
+| Triangles compilés | `toggle_compiled_triangles` |  |  |  |
 | Rogner les faces de l'overlay | `trim_overlay_faces` |  |  |  |
 | Lier chacun à sa propre entité | `tie_each_to_entity` | `Ctrl+Maj+T` |  |  |
 | Modifier la courbe | `curve_edit` |  |  |  |

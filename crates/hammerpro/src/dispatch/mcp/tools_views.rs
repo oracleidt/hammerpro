@@ -137,8 +137,8 @@ const SPECS: &[ToolSpec] = &[
             (run_action toggle_fog_volumes): the fog of the env_fog_controller its FogName names (fogcolor, \
             fogcolor2 with fogblend along fogdir or the angles with use_angles, fogstart, fogend, fogmaxdensity), \
             or a light blue default look when it names nothing or a controller with fogenable 0 (list_fog tells \
-            which). In the player view the controller fog replaces the map fog while the eyes are inside an \
-            enabled volume (none with fogenable 0). render.fog_volume_texture (run_action \
+            which). In the 3D views and the player view the controller fog replaces the map fog while the camera is inside an \
+            enabled volume (none with fogenable 0), switching from one volume to the next as the camera moves. render.fog_volume_texture (run_action \
             toggle_fog_volume_texture) draws or hides the brush material of the volumes in the 3D view. Every \
             func_fish_pool shows fish_count copies of its model (models/Junkola.mdl by default; a model the game \
             content lacks is previewed with models/props/de_inferno/goldfish.mdl) scattered within \

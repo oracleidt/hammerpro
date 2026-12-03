@@ -124,7 +124,7 @@ The fog drawn in the box:
 - **Fog Name** can end with `*` to take the first controller whose name starts that way.
 - **PostProcessName** and **Color Correction Name** are checked: a missing entity or one of another class is listed in orange; the effects themselves are not previewed.
 - Editing the keys of the volume or of its controllers updates the preview and the label at once.
-- In the [player view](player-view.md), the fog of the controller replaces the map fog while the eyes are inside the volume, even with **Fog preview** off; a controller with **Fog Enable** at No clears it; a volume with **Start Disabled** does nothing there, like in game. The labels and outlines are hidden there.
+- In the 3D view and the [player view](player-view.md), the fog of the controller replaces the map fog while the camera is inside the volume, and follows the camera from one volume to the next, even with **Fog preview** off; a controller with **Fog Enable** at No clears it; a volume with **Start Disabled** does nothing there, like in game. The labels and outlines are hidden there.
 - **Fog volume texture** off hides the brush material in the 3D view (the outline and the fog stay).
 - MCP: `list_fog` reports every volume with its resolved fog, `preview_fog` chooses the previewed controller.
 
@@ -235,3 +235,9 @@ Model entities play their animation in the 3D view like in game, in every mode (
 - `prop_static`, `prop_detail` and `prop_ragdoll` stay still, as in game, and so do the models compiled as static props. A `prop_static` or `prop_detail` of an animated model (not compiled with `$staticprop`) shows the reference pose of the model, the pose the game and the compiler use for static props, and ignores `DefaultAnim`; switching an entity between `prop_dynamic` and `prop_static` changes its pose at once.
 
 Only the models inside a 3D view are animated; the far ones update less often and a per frame budget keeps many animated props smooth. Props sharing the same model, skin, body group and animation share one posed mesh. The animation follows **Animations** frames per second and pauses with the other animations. Off, the other models show the first frame of their `DefaultAnim` (or first sequence) as before. The model browser preview plays any sequence of the model, see [Model browser](model-browser.md).
+
+## Compiled triangles
+
+**View > Diagnostics > Compiled triangles** (`toggle_compiled_triangles`) draws over the map, in yellow, the edges of every triangle of the last compile, as VBSP split the faces and displacements, so you see what the game draws. It needs a compile of the map; the next compile updates it. Setting `render.compiled_triangles`.
+
+The 3D view takes the fog of the `fog_volume` the camera is in, and switches to the fog of the next volume as the camera moves into it.

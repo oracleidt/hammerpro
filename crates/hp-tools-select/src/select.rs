@@ -600,7 +600,14 @@ impl SelectTool {
         let mut b = Aabb::EMPTY;
         let mut brushes = false;
         for o in &state.doc.selection().objects {
-            if let Some(ob) = scene.object_bounds(*o, &|e| state.entity_bounds(e)) {
+            let brush_box = match *o {
+                ObjRef::Solid(id) => scene
+                    .solid(id)
+                    .filter(|n| n.solid.sides.iter().any(|s| s.disp.is_some()) && !n.geom.aabb.is_empty())
+                    .map(|n| n.geom.aabb),
+                ObjRef::Entity(_) => None,
+            };
+            if let Some(ob) = brush_box.or_else(|| scene.object_bounds(*o, &|e| state.entity_bounds(e))) {
                 b = b.union(&ob);
             }
             brushes = brushes

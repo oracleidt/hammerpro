@@ -152,6 +152,10 @@ MCP : `select_edge_loop`, `select_edge_ring` et `grow_edge_selection` (mode `gro
 | **Verrouillage UV** (`mesh.uv_lock`) | Comme l'option de la barre d'options | Désactivé |
 | **Sommets superposés** (`vertex.merge_prompt`) | Ce qui se passe quand un déplacement se termine avec des sommets d'un solide les uns sur les autres : **Désactivé** (`off`) les fusionne sans question comme dans les versions précédentes, **Demander avant de fusionner les sommets superposés** (`ask`) pose la question, **Toujours fusionner les sommets superposés** (`always`), **Ne jamais fusionner les sommets superposés** (`never`, le déplacement est annulé) | Désactivé |
 
+## Aimantation sur les autres sommets
+
+Pendant que vous déplacez des sommets dans une vue 2D ou sur un plan dans la vue 3D, le sommet déplacé saute sur tout autre sommet à moins de 10 pixels de la souris, du même brush ou d'un autre brush visible, pour que deux coins se rejoignent exactement. Maintenez **Alt** pour déplacer librement. Réglage `mesh.vertex_snap` (activé par défaut) pour `set_setting`.
+
 ## Astuces
 
 - Pour chanfreiner le coin d'un bloc, restez en mode **Sommets et arêtes** et glissez le milieu d'une arête : elle se coupe et vous placez le nouveau sommet.

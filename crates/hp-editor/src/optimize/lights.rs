@@ -34,6 +34,7 @@ const LIGHT_CLASSES: [&str; 3] = ["light", "light_spot", "light_dynamic"];
 
 pub struct LightKnowledge<'a> {
     pub model_bounds: &'a dyn Fn(&hp_vmf::Entity) -> Option<Aabb>,
+    pub inside_model: &'a dyn Fn(&hp_vmf::Entity, DVec3) -> Option<bool>,
     pub light_material: &'a dyn Fn(&str) -> bool,
     pub texlight: &'a dyn Fn(&str) -> bool,
     pub max_switchable: usize,
@@ -310,14 +311,14 @@ pub fn audit(doc: &Document, k: &LightKnowledge<'_>) -> LightAudit {
     };
     let fixture_of: Vec<Option<usize>> =
         ls.iter().map(|l| nearest(l.origin).filter(|(i, _)| near_fixture(&fx[*i], l.origin)).map(|(i, _)| i)).collect();
-    let props: Vec<Aabb> = doc
+    let props: Vec<(Aabb, &hp_vmf::Entity)> = doc
         .scene
         .entities
         .values()
         .filter(|n| n.entity.classname.eq_ignore_ascii_case("prop_static"))
         .filter(|n| n.entity.get("disableshadows").is_none_or(|v| v.trim() == "0"))
-        .filter_map(|n| (k.model_bounds)(&n.entity))
-        .filter(|b| !b.is_empty() && b.size().min_element() > 8.0)
+        .filter_map(|n| (k.model_bounds)(&n.entity).map(|b| (b, &n.entity)))
+        .filter(|(b, _)| !b.is_empty() && b.size().min_element() > 8.0)
         .collect();
     let groups: std::collections::HashMap<String, Vec<usize>> = {
         let mut g: std::collections::HashMap<String, Vec<usize>> = std::collections::HashMap::new();
@@ -339,9 +340,17 @@ pub fn audit(doc: &Document, k: &LightKnowledge<'_>) -> LightAudit {
     for (li, l) in ls.iter().enumerate() {
         let obj = vec![ObjRef::Entity(l.id)];
         let blocked_world = idx.contains(l.origin).is_some();
-        let blocked_prop = props.iter().any(|b| {
-            let inner = Aabb::new(b.min + b.size() * 0.1, b.max - b.size() * 0.1);
-            inner.contains_point(l.origin)
+        let blocked_prop = props.iter().any(|(b, e)| {
+            if !b.contains_point(l.origin) {
+                return false;
+            }
+            match (k.inside_model)(e, l.origin) {
+                Some(inside) => inside,
+                None => {
+                    let inner = Aabb::new(b.min + b.size() * 0.1, b.max - b.size() * 0.1);
+                    inner.contains_point(l.origin)
+                }
+            }
         });
         let near = nearest(l.origin);
         let target = near.filter(|(_, d)| *d <= MOVE_REACH).map(|(i, _)| fx[i].emit);

@@ -664,3 +664,45 @@ fn union_joins_overlapping_boxes_and_keeps_l_shapes_disjoint() {
     assert!(r.contains(&a) && r.contains(&b));
     assert!(doc.union_solids(&r).is_err());
 }
+
+#[test]
+fn nodraw_blocks_fill_under_a_raised_displacement_and_water_fills_a_brush() {
+    let (mut doc, id) = doc_with_cube();
+    doc.create_displacements(&[FaceRef::new(id, 0)], 3).expect("create");
+    let brush = PaintBrush {
+        center: DVec3::new(32.0, 32.0, 64.0),
+        radius: 40.0,
+        amount: 16.0,
+        mode: PaintMode::Raise,
+        falloff: Falloff::Smooth,
+        spatial: false,
+    };
+    doc.begin("Sculpt");
+    for _ in 0..4 {
+        doc.disp_paint(&[], &brush).expect("paint");
+    }
+    doc.commit();
+    let ids = check_undo_redo(&mut doc, |d| d.nodraw_under_displacements(&[id], 8.0).expect("fill"));
+    assert!(!ids.is_empty());
+    for nid in &ids {
+        let n = doc.scene().solid(*nid).expect("block");
+        assert!(n.solid.sides.iter().all(|s| s.material == crate::ops::fill::NODRAW));
+        assert!(n.geom.aabb.min.z >= 64.0 - 1e-6, "{:?}", n.geom.aabb);
+        let hit = doc
+            .pick_ray(
+                &hp_geom::Ray::new(n.geom.aabb.center().with_z(1000.0), DVec3::NEG_Z),
+                &crate::PickOptions::default(),
+                &no_bounds,
+            )
+            .expect("hit");
+        assert_eq!(hit.obj, ObjRef::Solid(id), "the displacement stays above the block");
+        assert!(hit.point.z > n.geom.aabb.max.z);
+    }
+    let (mut water, cube) = doc_with_cube();
+    let done = water.fill_with_water(&[ObjRef::Solid(cube)], "NATURE/WATER_CANALS_WATER2").expect("water");
+    assert_eq!(done, vec![cube]);
+    let n = water.scene().solid(cube).expect("cube");
+    let top: Vec<&str> = n.solid.sides.iter().filter(|s| s.normal().z > 0.7).map(|s| s.material.as_str()).collect();
+    assert_eq!(top, ["NATURE/WATER_CANALS_WATER2"]);
+    assert_eq!(n.solid.sides.iter().filter(|s| s.material == crate::ops::fill::NODRAW).count(), 5);
+}

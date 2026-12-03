@@ -491,7 +491,8 @@ impl VertexTool {
         if let Some(drag) = self.drag.as_mut()
             && drag.view == view.index
         {
-            if drag.update(view, pos, grid, self.merge_tolerance) {
+            let to_vertices = state.settings.mesh.vertex_snap && !mods.alt;
+            if drag.update_snapping(view, pos, grid, self.merge_tolerance, to_vertices) {
                 self.update_live(state);
             }
         } else if let Some(r) = self.rubber.as_mut()

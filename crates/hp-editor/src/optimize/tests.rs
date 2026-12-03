@@ -19,9 +19,14 @@ fn no_texlight(_: &str) -> bool {
     false
 }
 
+fn no_inside(_: &hp_vmf::Entity, _: DVec3) -> Option<bool> {
+    None
+}
+
 fn know() -> LightKnowledge<'static> {
     LightKnowledge {
         model_bounds: &no_model,
+        inside_model: &no_inside,
         light_material: &light_material_by_name,
         texlight: &no_texlight,
         max_switchable: 32,

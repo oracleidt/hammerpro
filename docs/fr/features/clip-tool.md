@@ -106,6 +106,10 @@ Ces deux réglages se trouvent aussi sur la page **Brushes** de la fenêtre Para
 - Les faces de coupe copient la face la plus proche du solide, ou reçoivent le matériau actuel quand **Matériau actuel sur les coupes** est coché.
 - Les déplacements restent des déplacements (Hammer les retransformait en faces de brush plates). Quand la coupe suit les lignes de la grille du déplacement, chaque sommet d'origine est gardé à l'identique ; ailleurs, la surface est rééchantillonnée sur les nouvelles faces avec une puissance qui garde le détail (jusqu'à 4). Alphas, données de mélange à 4 textures, normales, décalages, élévation, options et tags suivent, et les deux moitiés se rejoignent sans fissure. Un morceau dont la face déplacée serait un triangle reçoit un chanfrein d'une unité (les déplacements de Source demandent quatre coins) et une face à cinq côtés est coupée en deux quadrilatères. Décochez **Paramètres > Édition > Garder les déplacements en coupant** (`edit.keep_displacements_on_cut`) pour retrouver l'ancien comportement.
 
+## Longueurs de chaque côté de la coupe
+
+Pendant que vous placez la coupe, chaque arête de la boîte du brush traversée par la coupe affiche la longueur de chaque partie, des deux côtés de la coupe, pour savoir où elle tombe avant de l'appliquer.
+
 ## Astuces
 
 - Utilisez **Garder l'avant** ou **Garder l'arrière** pour rogner un brush d'un coup ; **Garder les deux** pour couper un mur à l'endroit d'une porte.

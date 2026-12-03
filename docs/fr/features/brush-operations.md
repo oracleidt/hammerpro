@@ -135,6 +135,10 @@ Les deux sont dans le menu **Outils**, dans **Paramètres > Édition > Comportem
 
 Pour les assistants IA : `carve`, `hollow`, `merge_brushes` (`convex_hull` à true pour Fusionner en un solide convexe), `intersect_brushes`, `union_brushes`, `tie_to_entity`, `move_to_world`, `make_func_detail`, `select_detail_candidates`, `make_hint_brushes`, `find_hidden_faces`, `apply_nodraw` et `run_action` pour les autres commandes. Voir la [référence des outils MCP](../../MCP.md) (en anglais).
 
+## Remplir d'eau
+
+**Outils > Remplir d'eau** (`Ctrl+Alt+W`, `fill_with_water`) transforme les brushes sélectionnés en eau : leurs faces du dessus reçoivent un matériau d'eau et les autres faces du nodraw. Avec des displacements dans la sélection, il ajoute un brush d'eau sur la sélection, de son point le plus bas jusqu'au point le plus bas de son bord, pour que l'eau ne déborde pas. Le matériau est le premier matériau d'eau du jeu (`nature/water_canals_water2` dans GMod) ; le réglage `mesh.water_material` en choisit un autre.
+
 ## Astuces
 
 - Mettez une épaisseur négative dans **Rendre creux** pour transformer un bloc tracé à la taille d'une pièce en cette pièce, avec ses murs à l'extérieur.

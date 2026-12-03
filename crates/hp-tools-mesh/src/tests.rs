@@ -1575,3 +1575,17 @@ fn a_remote_edit_on_the_dragged_solid_lets_the_local_vertex_edit_win() {
     let mut state = vertex_drag_with_remote_edit(false, WALL);
     assert!(has_toast(&mut state), "the user is told the edit went on top");
 }
+
+#[test]
+fn a_dragged_vertex_snaps_onto_the_nearest_vertex_on_screen() {
+    let view = view2d(ViewKind::Top, DVec2::ZERO, 1.0);
+    let targets = [DVec3::new(0.0, 0.0, 0.0), DVec3::new(64.0, 0.0, 32.0)];
+    let near = view.world_to_screen(targets[1]).unwrap() + egui::vec2(3.0, 2.0);
+    let hit = crate::vertex::model::nearest_on_screen(&view, &targets, near, crate::vertex::model::VERTEX_SNAP_PX);
+    assert_eq!(hit, Some(targets[1]));
+    let far = near + egui::vec2(60.0, 0.0);
+    assert_eq!(
+        crate::vertex::model::nearest_on_screen(&view, &targets, far, crate::vertex::model::VERTEX_SNAP_PX),
+        None
+    );
+}

@@ -92,6 +92,45 @@ impl Analysis {
     }
 }
 
+pub(crate) fn point_in_collision(fs: &hp_fs::GameFs, e: &hp_vmf::Entity, p: glam::DVec3) -> Option<bool> {
+    let model = e.get("model")?.trim().replace('\\', "/");
+    let mdl = fs.read(&model)?;
+    let phy = fs.read(&hp_mdl::phy_path(&model))?;
+    let collision = hp_mdl::parse_phy_for_model(&phy, &mdl, hp_mdl::Pose::FirstSequence).ok()?;
+    let t = hp_editor::unprop::PropTransform::of(e);
+    Some(collision.solids.iter().any(|solid| {
+        let ranges: Vec<std::ops::Range<usize>> = if solid.ledges.is_empty() {
+            std::iter::once(0..solid.triangles.len()).collect()
+        } else {
+            solid.ledges.clone()
+        };
+        ranges.into_iter().any(|range| {
+            let mut points: Vec<glam::DVec3> = Vec::new();
+            for tri in solid.triangles.get(range).unwrap_or(&[]) {
+                for &i in tri {
+                    if let Some(v) = solid.vertices.get(i as usize) {
+                        points.push(t.apply(*v));
+                    }
+                }
+            }
+            point_in_hull(&points, p)
+        })
+    }))
+}
+
+pub(crate) fn point_in_hull(points: &[glam::DVec3], p: glam::DVec3) -> bool {
+    let Ok(hull) = hp_geom::convex_hull(points) else { return false };
+    if hull.points.is_empty() {
+        return false;
+    }
+    let center = hull.points.iter().fold(glam::DVec3::ZERO, |a, b| a + *b) / hull.points.len() as f64;
+    hull.faces.iter().all(|f| {
+        let inward = f.plane.distance(center);
+        let here = f.plane.distance(p);
+        inward.abs() > 1e-6 && here * inward.signum() > 1.0
+    })
+}
+
 pub(crate) fn model_bounds(state: &AppState) -> impl Fn(&hp_vmf::Entity) -> Option<Aabb> + '_ {
     move |e| state.assets.entity_bounds(e)
 }
@@ -410,8 +449,14 @@ pub(crate) fn light_audit(state: &AppState) -> LightAudit {
     let texlight = |m: &str| m.to_ascii_lowercase().replace('\\', "/").starts_with("lights/");
     let model = model_bounds(state);
     let max = state.runtime.health.profile.max_switchable_lights();
-    let k =
-        LightKnowledge { model_bounds: &model, light_material: &selfillum, texlight: &texlight, max_switchable: max };
+    let inside = |e: &hp_vmf::Entity, p: glam::DVec3| fs.and_then(|fs| point_in_collision(fs, e, p));
+    let k = LightKnowledge {
+        model_bounds: &model,
+        inside_model: &inside,
+        light_material: &selfillum,
+        texlight: &texlight,
+        max_switchable: max,
+    };
     lights::audit(&state.doc, &k)
 }
 
@@ -705,5 +750,28 @@ impl Job {
 
     pub(crate) fn cancel(&self) {
         self.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
+#[cfg(test)]
+mod hull_tests {
+    use glam::DVec3;
+
+    #[test]
+    fn a_point_is_inside_a_hull_only_when_it_is_really_inside() {
+        let mut cube = Vec::new();
+        for x in [0.0, 64.0] {
+            for y in [0.0, 64.0] {
+                for z in [0.0, 64.0] {
+                    cube.push(DVec3::new(x, y, z));
+                }
+            }
+        }
+        assert!(super::point_in_hull(&cube, DVec3::splat(32.0)));
+        assert!(!super::point_in_hull(&cube, DVec3::new(32.0, 32.0, 80.0)));
+        assert!(
+            !super::point_in_hull(&cube, DVec3::new(32.0, 32.0, 63.5)),
+            "within a unit of a face counts as outside"
+        );
     }
 }

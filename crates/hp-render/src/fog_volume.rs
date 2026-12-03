@@ -200,7 +200,11 @@ impl Renderer {
         if !applies(params, opts, cam.is_ortho) || self.fog_volumes.is_empty() {
             return None;
         }
-        let order = draw_order(&self.fog_volumes, cam.eye, |min, max| cam.aabb_visible(min, max));
+        let eye = cam.eye.to_array();
+        let around =
+            opts.fog_volume_inside.then(|| self.fog_volumes.iter().position(|v| v.active && v.contains(eye))).flatten();
+        let mut order = draw_order(&self.fog_volumes, cam.eye, |min, max| cam.aabb_visible(min, max));
+        order.retain(|i| Some(*i) != around);
         let (n, f) = (f64::from(cam.near.max(1e-3)), f64::from(cam.far.max(cam.near + 1.0)));
         let depth = [(n / (f - n)) as f32, (n * f / (f - n)) as f32];
         let uniforms: Vec<FogVolumeUniform> =

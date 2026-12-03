@@ -585,3 +585,9 @@ Scripts/MCP: `mode geometry`, `effect relax`, `relax_strength 0.5`.
 ## Contour lines
 
 **View > Environment > Contour lines on displacements** (`toggle_contour_lines`) draws height lines on every visible displacement in the 3D view and the top view, like a topographic map. Below the toggle, **Contour every (units)** sets the height between two lines (39.37 units, one meter, by default) and **Thick line every** makes every Nth line brighter (10 by default: one per 10 meters). Settings `render.contour_lines`, `render.contour_interval` and `render.contour_major_every` for `set_setting`.
+
+## Sew, Invert alpha and nodraw under displacements
+
+**Sew** and **Invert alpha** sit at the top of the Displacement panel, under the modes.
+
+**Tools > Nodraw blocks under displacements** (`Ctrl+Alt+C`, `nodraw_under_displacements`) fills the space under the selected displacements that face up with `tools/toolsnodraw` blocks, from their base up to just under the surface, without ever crossing it, grouped together. Blocks that sit side by side at the same height are merged. Setting `mesh.disp_fill_cell` (64 units by default) sets the width of a block: smaller follows the terrain closer with more blocks.

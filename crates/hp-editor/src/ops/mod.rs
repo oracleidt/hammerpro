@@ -8,6 +8,7 @@ pub(crate) mod disp;
 mod edge_loops;
 mod entity;
 mod extrude;
+pub mod fill;
 mod group;
 mod inset;
 mod material;

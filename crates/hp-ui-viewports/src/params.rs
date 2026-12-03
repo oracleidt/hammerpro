@@ -22,6 +22,7 @@ pub struct RenderConfig {
     pub background_2d: [f32; 3],
     pub background_3d: [f32; 3],
     pub selection: [f32; 4],
+    pub selection_fill_3d: f32,
     pub tool_selection_fill: bool,
     pub mode: RenderMode,
     pub show_sprites: bool,
@@ -145,6 +146,7 @@ impl RenderConfig {
             background_2d: rgb_f32(v.background_2d),
             background_3d: rgb_f32(v.background_3d),
             selection: [sel[0], sel[1], sel[2], SELECTION_TINT],
+            selection_fill_3d: v.selection_fill(),
             tool_selection_fill: state.tool == hp_app::ToolId::Displacement,
             mode: state.render_mode(),
             show_sprites: v.show_helpers,
@@ -277,10 +279,12 @@ pub fn view_params(view: &ViewInfo, cfg: &RenderConfig) -> ViewParams {
             None
         },
         background: if is_2d { cfg.background_2d } else { cfg.background_3d },
-        selection_color: if !is_2d && cfg.tool_selection_fill {
+        selection_color: if is_2d {
+            cfg.selection
+        } else if cfg.tool_selection_fill {
             [cfg.selection[0], cfg.selection[1], cfg.selection[2], 0.0]
         } else {
-            cfg.selection
+            [cfg.selection[0], cfg.selection[1], cfg.selection[2], cfg.selection_fill_3d]
         },
         show_sprites: cfg.show_sprites,
         show_models: cfg.show_models,
@@ -346,6 +350,18 @@ mod tests {
             Rect::from_min_size(pos2(13.0, 7.0), vec2(512.0, 383.0)),
             Rect::from_min_size(pos2(250.5, 33.25), vec2(640.4, 480.6)),
         ]
+    }
+
+    #[test]
+    fn the_3d_selection_fill_follows_its_setting_and_the_2d_views_keep_their_tint() {
+        let mut state = hp_app::testing::test_state();
+        state.settings.view.selection_fill_3d = 0.0;
+        let config = RenderConfig::from_state(&state);
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), vec2(800.0, 600.0));
+        let p3 = view_params(&view_info(0, ViewKind::Perspective, rect, &cameras(), &config, 1.0), &config);
+        let p2 = view_params(&view_info(1, ViewKind::Top, rect, &cameras(), &config, 1.0), &config);
+        assert_eq!(p3.selection_color[3], 0.0);
+        assert_eq!(p2.selection_color[3], SELECTION_TINT);
     }
 
     #[test]

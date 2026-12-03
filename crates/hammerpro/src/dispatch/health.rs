@@ -44,6 +44,7 @@ const HANDLED: &[Action] = &[
     Action::ToggleVisleaves,
     Action::ShowCubemaps,
     Action::ToggleCubemapAssignment,
+    Action::ToggleCompiledTriangles,
     Action::TrimOverlayFaces,
 ];
 
@@ -132,6 +133,14 @@ impl Package for Health {
                 app.state.runtime.health.portal_build_request = true;
                 app.state.runtime.health.show_portal_window = true;
                 ctx.request_repaint();
+            }
+            Action::ToggleCompiledTriangles => {
+                let r = &mut app.state.settings.render;
+                r.compiled_triangles = !r.compiled_triangles;
+                app.state.settings_dirty = true;
+                if app.state.settings.render.compiled_triangles && app.state.runtime.health.world.is_none() {
+                    app.state.notify(Severity::Info, t!("app.health.compiled_triangles_need"));
+                }
             }
             Action::TogglePvs => {
                 let rt = &mut app.state.runtime.health;

@@ -1818,8 +1818,8 @@ impl Viewports {
             options.compiled_lighting = self.player_view == Some(i)
                 && self.player_world.is_some()
                 && state.settings.render.player_compiled_lighting;
+            options.fog_volume_inside = options.fog_volumes && !view.is_2d();
             if self.player_view == Some(i) {
-                options.fog_volume_inside = options.fog_volumes;
                 options.fog_volumes = false;
             }
             gfx.renderer.set_tone_settings(params::tone_for(&state.settings.render, &cfg.plan));

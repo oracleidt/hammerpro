@@ -124,7 +124,7 @@ Le brouillard dessiné dans la boîte :
 - **Fog Name** peut finir par `*` pour prendre le premier contrôleur dont le nom commence ainsi.
 - **PostProcessName** et **Color Correction Name** sont vérifiés : une entité absente ou d'une autre classe est listée en orange ; les effets eux-mêmes ne sont pas prévisualisés.
 - Modifier les clés du volume ou de ses contrôleurs met l'aperçu et l'étiquette à jour tout de suite.
-- Dans la [vue joueur](player-view.md), le brouillard du contrôleur remplace celui de la map tant que les yeux sont dans le volume, même avec **Aperçu du brouillard** désactivé ; un contrôleur avec **Fog Enable** à No l'enlève ; un volume avec **Start Disabled** n'y fait rien, comme en jeu. Les étiquettes et contours y sont cachés.
+- Dans la vue 3D et la [vue joueur](player-view.md), le brouillard du contrôleur remplace celui de la map tant que la caméra est dans le volume, et suit la caméra d'un volume à l'autre, même avec **Aperçu du brouillard** désactivé ; un contrôleur avec **Fog Enable** à No l'enlève ; un volume avec **Start Disabled** n'y fait rien, comme en jeu. Les étiquettes et contours y sont cachés.
 - **Texture des fog_volume** désactivé cache le matériau des brushes dans la vue 3D (le contour et le brouillard restent).
 - MCP : `list_fog` donne chaque volume avec son brouillard résolu, `preview_fog` choisit le contrôleur de l'aperçu.
 
@@ -235,3 +235,9 @@ Les entités à modèle jouent leur animation dans la vue 3D comme en jeu, dans 
 - `prop_static`, `prop_detail` et `prop_ragdoll` restent immobiles, comme en jeu, ainsi que les modèles compilés en props statiques. Un `prop_static` ou `prop_detail` d'un modèle animé (non compilé avec `$staticprop`) montre la pose de référence du modèle, celle que le jeu et le compilateur utilisent pour les props statiques, et ignore `DefaultAnim` ; passer une entité de `prop_dynamic` à `prop_static` change sa pose immédiatement.
 
 Seuls les modèles visibles dans une vue 3D sont animés ; les lointains sont mis à jour moins souvent et un budget par image garde fluides de nombreux props animés. Les props qui partagent le même modèle, skin, groupe de corps et animation partagent un seul maillage posé. L'animation suit **Animations** images par seconde et se met en pause avec les autres animations. Désactivé, les autres modèles montrent la première image de leur `DefaultAnim` (ou de leur première séquence) comme avant. L'aperçu du navigateur de modèles joue n'importe quelle séquence du modèle, voir [Navigateur de modèles](model-browser.md).
+
+## Triangles compilés
+
+**Affichage > Diagnostics > Triangles compilés** (`toggle_compiled_triangles`) dessine sur la map, en jaune, les arêtes de chaque triangle de la dernière compilation, tels que VBSP a découpé les faces et les displacements, pour voir ce que le jeu dessine. Il faut une compilation de la map ; la compilation suivante le met à jour. Réglage `render.compiled_triangles`.
+
+La vue 3D prend le brouillard du `fog_volume` où se trouve la caméra, et passe au brouillard du volume suivant quand la caméra y entre.

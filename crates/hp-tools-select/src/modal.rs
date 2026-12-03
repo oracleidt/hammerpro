@@ -180,14 +180,22 @@ pub fn rotation_axis(view: &ViewInfo, pivot: DVec3, axes: [DVec3; 3], lock: Lock
     }
 }
 
+pub const NEAR_PIVOT_PX: f32 = 24.0;
+pub const DEGREES_PER_PX: f64 = 0.5;
+
 pub fn modal_angle(view: &ViewInfo, pivot: DVec3, axis: DVec3, start: Pos2, pos: Pos2, step: f64, free: bool) -> f64 {
-    let Some(c) = view.world_to_screen(pivot) else { return 0.0 };
-    if c.distance(pos) < 2.0 || c.distance(start) < 2.0 {
-        return 0.0;
-    }
     let sign = if axis.dot(toward_viewer(view, pivot)) >= 0.0 { 1.0 } else { -1.0 };
-    let raw = crate::math::normalize_deg((screen_angle(c, pos) - screen_angle(c, start)) * sign);
-    crate::math::normalize_deg(snap_angle(raw, step, free))
+    let c = view.world_to_screen(pivot);
+    let raw = match c {
+        Some(c) if c.distance(start) >= NEAR_PIVOT_PX => {
+            if c.distance(pos) < 2.0 {
+                return 0.0;
+            }
+            (screen_angle(c, pos) - screen_angle(c, start)) * sign
+        }
+        _ => -f64::from(pos.x - start.x) * DEGREES_PER_PX * sign,
+    };
+    crate::math::normalize_deg(snap_angle(crate::math::normalize_deg(raw), step, free))
 }
 
 pub fn modal_factor(view: &ViewInfo, pivot: DVec3, start: Pos2, pos: Pos2, snapping: bool) -> f64 {
@@ -421,7 +429,9 @@ mod tests {
         assert_eq!(axis, DVec3::Z);
         assert!((modal_angle(&v, DVec3::ZERO, axis, start, end, 15.0, false) - 90.0).abs() < 1e-9);
         assert!((modal_angle(&v, DVec3::ZERO, DVec3::NEG_Z, start, end, 15.0, false) + 90.0).abs() < 1e-9);
-        assert_eq!(modal_angle(&v, DVec3::ZERO, axis, c, end, 15.0, false), 0.0, "start on the pivot");
+        assert_eq!(modal_angle(&v, DVec3::ZERO, axis, c, end, 15.0, false), 0.0, "no sideways move yet");
+        let sideways = modal_angle(&v, DVec3::ZERO, axis, c, c + vec2(-180.0, 0.0), 15.0, false);
+        assert!((sideways - 90.0).abs() < 1e-9, "starting on the pivot, the sideways move turns: {sideways}");
         assert!((modal_factor(&v, DVec3::ZERO, start, c + vec2(150.0, 0.0), true) - 1.5).abs() < 1e-9);
         assert_eq!(modal_factor(&v, DVec3::ZERO, start, c, false), 0.01);
         assert_eq!(lock_scale(Lock::Axis(1), 2.0), DVec3::new(1.0, 2.0, 1.0));
