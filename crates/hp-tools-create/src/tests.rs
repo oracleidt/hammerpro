@@ -439,8 +439,8 @@ fn dialogs_free_context_smoke() {
 #[test]
 fn real_maps_clip_create_and_place() {
     let maps = [
-        r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples\ttt_traps.vmf",
-        r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples\ttt_weaponcheck.vmf",
+        r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples\ttt_traps.vmf",
+        r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples\ttt_weaponcheck.vmf",
         r"C:\Users\oracle\Desktop\hammermcptest\test.vmf",
     ];
     for path in maps.iter().map(std::path::Path::new) {

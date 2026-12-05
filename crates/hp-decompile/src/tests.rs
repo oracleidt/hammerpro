@@ -282,7 +282,7 @@ fn hostile_maps_do_not_panic() {
 fn real_maps() {
     let mut files: Vec<std::path::PathBuf> = Vec::new();
     for dir in [
-        "D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/maps",
+        "E:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/maps",
         "C:/Program Files (x86)/Steam/steamapps/common/GarrysMod/garrysmod/maps",
     ] {
         for name in ["gm_construct.bsp", "gm_flatgrass.bsp"] {

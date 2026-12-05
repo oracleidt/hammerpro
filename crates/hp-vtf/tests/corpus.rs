@@ -8,9 +8,9 @@ use hp_vtf::{
 };
 
 const ROOTS: &[&str] = &[
-    r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\materials",
-    r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\addons",
-    r"D:\SteamLibrary\steamapps\common\GarrysMod\bin\win64\hammerplusplus\materials",
+    r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\materials",
+    r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\addons",
+    r"E:\SteamLibrary\steamapps\common\GarrysMod\bin\win64\hammerplusplus\materials",
 ];
 
 fn collect(dir: &Path, out: &mut Vec<PathBuf>) {

@@ -1333,7 +1333,7 @@ fn retained_overlays_refill_only_when_the_version_changes() {
 #[test]
 fn real_maps_navigation_and_picking() {
     let mut paths = vec![PathBuf::from(r"C:\Users\oracle\Desktop\hammermcptest\test.vmf")];
-    let ttt = PathBuf::from(r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples");
+    let ttt = PathBuf::from(r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples");
     if let Ok(dir) = std::fs::read_dir(&ttt) {
         paths.extend(
             dir.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case("vmf"))),

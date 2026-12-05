@@ -3,8 +3,8 @@ use std::path::{Path, PathBuf};
 
 use crate::{LoadOptions, load, mdl, sibling_paths};
 
-const GMOD_MODELS: &str = r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\models";
-const WORKSHOP: &str = r"D:\SteamLibrary\steamapps\workshop\content\4000";
+const GMOD_MODELS: &str = r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\models";
+const WORKSHOP: &str = r"E:\SteamLibrary\steamapps\workshop\content\4000";
 
 #[path = "../tests/common/mod.rs"]
 mod common;

@@ -291,6 +291,10 @@ Un brush à displacement sélectionné prend sa boîte et ses poignées dans les
 
 Appuyer sur **R** sur un prop dont les angles ont été modifiés (un par un ou plusieurs à la fois) le fait tourner avec la souris même quand la souris commence sur le prop : l'angle suit alors le mouvement latéral de la souris.
 
+## Angle d'aimantation de la rotation
+
+**Pas de rotation** dans la barre de l'outil Sélection règle l'angle sur lequel les rotations s'aimantent, avec les poignées, le gizmo et la touche **R** : saisissez une valeur de 0,1 à 180 degrés, ou cliquez sur un préréglage (5, 15, 22,5, 45). 22,5 place 16 piliers autour d'un cercle. Ctrl (ou Alt, selon le réglage) tourne toujours librement. Réglage `selection.rotation_snap_deg` pour `set_setting`.
+
 ## Astuces
 
 - Dans une zone chargée, passez le cadre en **Centres**, ou faites plusieurs clics du milieu au même endroit pour descendre dans les objets superposés (un simple clic le fait aussi quand **Cliquer sur la sélection change le mode du gizmo** est désactivé).

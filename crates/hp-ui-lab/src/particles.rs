@@ -2025,7 +2025,7 @@ mod tests {
 
     #[test]
     fn stock_gmod_effects_play() {
-        let root = std::path::Path::new("D:/SteamLibrary/steamapps/common/GarrysMod");
+        let root = std::path::Path::new("E:/SteamLibrary/steamapps/common/GarrysMod");
         if !root.join("garrysmod").is_dir() {
             return;
         }

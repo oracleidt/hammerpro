@@ -1466,6 +1466,11 @@ pub const TR: TrTable = &[
         "Option de Hammer Pro : nombre maximal de func_occluder que les occluders automatiques peuvent ajouter (16 par défaut, de 1 à 128). Chaque occluder coûte un peu de temps au jeu à chaque image, plus n'est donc pas toujours plus rapide.",
     ),
     (
+        "compile.flag.mergemax",
+        "Hammer Pro option: most merged models -mergestaticprops may build (96 by default, 1 to 1024). Very large maps with many static props can raise it; each group takes one more model compiler run.",
+        "Option de Hammer Pro : nombre maximal de modèles fusionnés que -mergestaticprops peut construire (96 par défaut, de 1 à 1024). Les très grandes maps avec beaucoup de props statiques peuvent l'augmenter ; chaque groupe demande un passage de plus du compilateur de modèles.",
+    ),
+    (
         "compile.flag.terrainoccluders",
         "Hammer Pro option: with -autooccluders, also put func_occluder walls inside displacement mountains and hills, under their ridge, so props and buildings behind them are not drawn. Slower compile.",
         "Option de Hammer Pro : avec -autooccluders, place aussi des func_occluder à l'intérieur des montagnes et collines en displacements, sous leur crête, pour que les props et bâtiments derrière ne soient pas dessinés. Compilation plus lente.",

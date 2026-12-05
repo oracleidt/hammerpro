@@ -540,7 +540,7 @@ fn material_editor_edits_files_and_virtual_materials() {
 }
 
 fn gmod_root() -> Option<PathBuf> {
-    let p = PathBuf::from(r"D:\SteamLibrary\steamapps\common\GarrysMod");
+    let p = PathBuf::from(r"E:\SteamLibrary\steamapps\common\GarrysMod");
     if p.join("garrysmod").is_dir() { Some(p) } else { hp_fs::detect_gmod_root() }
 }
 
@@ -594,7 +594,7 @@ fn real_gmod_materials_filter_fast() {
 
 #[test]
 fn real_sample_maps_used_and_replace_counts() {
-    let dir = Path::new(r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples");
+    let dir = Path::new(r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples");
     let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
         .into_iter()
         .flatten()

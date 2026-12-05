@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 use hp_gma::GmaArchive;
 use rayon::prelude::*;
 
-const DEFAULT_WORKSHOP_DIR: &str = r"D:\SteamLibrary\steamapps\workshop\content\4000";
+const DEFAULT_WORKSHOP_DIR: &str = r"E:\SteamLibrary\steamapps\workshop\content\4000";
 
 fn workshop_dir() -> Option<PathBuf> {
     let dir = std::env::var_os("HAMMERPRO_WORKSHOP_DIR")

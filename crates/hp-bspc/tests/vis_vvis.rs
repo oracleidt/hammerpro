@@ -4,12 +4,12 @@ use common::{Solid, Vmf, block, convex};
 use glam::DVec3;
 use hp_bspc::vis::{self, VisOptions};
 
-const VBSP: &str = "D:/SteamLibrary/steamapps/common/GarrysMod/bin/win64/vbsp.exe";
+const VBSP: &str = "E:/SteamLibrary/steamapps/common/GarrysMod/bin/win64/vbsp.exe";
 const VVIS: [&str; 2] = [
-    "D:/SteamLibrary/steamapps/common/GarrysMod/bin/win64/vvis.exe",
-    "D:/SteamLibrary/steamapps/common/GarrysMod/bin/vvis.exe",
+    "E:/SteamLibrary/steamapps/common/GarrysMod/bin/win64/vvis.exe",
+    "E:/SteamLibrary/steamapps/common/GarrysMod/bin/vvis.exe",
 ];
-const GAME: &str = "D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod";
+const GAME: &str = "E:/SteamLibrary/steamapps/common/GarrysMod/garrysmod";
 const WALL: &str = "dev/dev_measuregeneric01b";
 
 const TRACE: (u32, u32) = (3, 5);

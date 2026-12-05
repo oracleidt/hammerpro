@@ -4,7 +4,7 @@ use std::time::Instant;
 use hp_fs::deps::{DepRoot, DepsCache, PackPolicy, ResolveOptions, RootKind};
 use hp_fs::{GameFs, MountOptions};
 
-const DEFAULT_GMOD_DIR: &str = r"D:\SteamLibrary\steamapps\common\GarrysMod";
+const DEFAULT_GMOD_DIR: &str = r"E:\SteamLibrary\steamapps\common\GarrysMod";
 
 fn gmod_dir() -> Option<PathBuf> {
     let dir = std::env::var_os("HAMMERPRO_GMOD_DIR").map_or_else(|| PathBuf::from(DEFAULT_GMOD_DIR), PathBuf::from);

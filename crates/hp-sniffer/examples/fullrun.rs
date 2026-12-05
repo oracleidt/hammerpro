@@ -61,7 +61,7 @@ fn main() {
     let out = std::path::PathBuf::from(&args[2]);
     let map = args.get(3).cloned().unwrap_or_else(|| "gm_construct".to_owned());
     let game = std::path::PathBuf::from(
-        args.get(4).cloned().unwrap_or_else(|| "D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod".to_owned()),
+        args.get(4).cloned().unwrap_or_else(|| "E:/SteamLibrary/steamapps/common/GarrysMod/garrysmod".to_owned()),
     );
     let use_file = args.get(5).is_some_and(|v| v == "file");
     let opts = ScanOptions { writable_only: true, min_region: 1 << 16, ..ScanOptions::default() };

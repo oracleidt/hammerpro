@@ -591,3 +591,7 @@ Scripts/MCP : `mode geometry`, `effect relax`, `relax_strength 0.5`.
 **Coudre** et **Inverser l'alpha** sont en haut du panneau Displacement, sous les modes.
 
 **Outils > Blocs nodraw sous les displacements** (`Ctrl+Alt+C`, `nodraw_under_displacements`) remplit l'espace sous les displacements sélectionnés tournés vers le haut avec des blocs `tools/toolsnodraw`, de leur base jusque juste sous la surface, sans jamais la traverser, regroupés. Les blocs côte à côte à la même hauteur sont fusionnés. Le réglage `mesh.disp_fill_cell` (64 unités par défaut) fixe la largeur d'un bloc : plus petit suit mieux le terrain avec plus de blocs.
+
+## Grille régulière
+
+**Grille régulière** dans la section Outils du panneau Displacement donne à chaque displacement sélectionné la même taille de grille, pour que le bruit et la peinture aient le même aspect sur des brushes de tailles différentes. Saisissez la distance en unités entre deux sommets, ou laissez **auto** pour la grille la plus fine de la sélection, puis **Appliquer**. Chaque displacement reçoit la puissance qui convient (2, 3 ou 4), et un brush trop grand pour la puissance 4 est découpé en brushes à displacement égaux, en gardant la forme, l'alpha et la texture. Fonctionne sur les displacements de faces de boîtes plates et alignées sur les axes ; les autres sont ignorés. Une seule étape d'annulation. MCP : `even_displacement_density`.

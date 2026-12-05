@@ -397,7 +397,7 @@ none, box and gizmo (`X` with the Hammer++ keyboard preset); `get_tool_options` 
 
 <!-- BEGIN TOOL LIST: generated from the registry, see tools_help.rs -->
 
-450 tools. Arguments marked * are required. `get_capabilities` gives the same list with an example call for each tool.
+451 tools. Arguments marked * are required. `get_capabilities` gives the same list with an example call for each tool.
 
 ### Help
 
@@ -778,6 +778,7 @@ none, box and gizmo (`X` with the Hammer++ keyboard preset); `get_tool_options` 
 | `subdivide_displacements` | Smooth the selected displacement surface or reshape each connected selection into an inscribed sphere, then sew it. Select all six displacement faces of a block for a complete sphere. | `amount`: number 0.0 to 1.0; `faces`: list of object (side, solid); `ids`: list of integer; `shape`: one of smooth, sphere; `solid_ids`: list of integer |
 | `sew_displacements` | Make the shared edges and corners of neighbouring displacements identical (Hammer's Sew). | `faces`: list of object (side, solid); `ids`: list of integer; `solid_ids`: list of integer |
 | `resample_displacements` | Change the power (2, 3 or 4) of displacements, like the Power option of the displacement panel. With keep_shape (default true) the shape is kept: offsets, distances, normals, alpha, 4-way blend rows and triangle tags are resampled onto the new grid (interpolated going up, picked going down), flags and allowed vertices are kept, and the displacements are sewn together afterwards. With keep_shape false they are rebuilt flat. | `faces`: list of object (side, solid); `ids`: list of integer; `keep_shape`: true or false; `power`*: integer 2 to 4; `solid_ids`: list of integer |
+| `even_displacement_density` | Give every target displacement the same grid size (Even grid in the displacement panel): spacing is the distance in units between two vertices (default: the finest grid among the targets). Each displacement gets the power that fits, and a brush too big for power 4 is cut into equal displacement brushes, keeping the shape, the alpha and the texture. Works on displacements of flat, axis aligned box faces; the others are skipped. One undo step. | `faces`: list of object (side, solid); `ids`: list of integer; `solid_ids`: list of integer; `spacing`: number 1.0 to 1024.0 |
 
 ### Displacement height sampling and slopes
 

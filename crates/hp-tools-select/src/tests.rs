@@ -1034,7 +1034,7 @@ fn sample_maps() -> Vec<std::path::PathBuf> {
         out.push(single);
     }
     let dir =
-        std::path::Path::new(r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples");
+        std::path::Path::new(r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples");
     if let Ok(rd) = std::fs::read_dir(dir) {
         let mut maps: Vec<_> = rd
             .flatten()

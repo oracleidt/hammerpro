@@ -237,7 +237,7 @@ mod tests {
 
     #[test]
     fn real_files() {
-        let bin = std::path::Path::new(r"D:\SteamLibrary\steamapps\common\GarrysMod\bin");
+        let bin = std::path::Path::new(r"E:\SteamLibrary\steamapps\common\GarrysMod\bin");
         if let Ok(bytes) = std::fs::read(bin.join("CmdSeqDefault.wc")) {
             let seqs = parse_any(&bytes).expect("CmdSeqDefault.wc");
             assert!(!seqs.is_empty());

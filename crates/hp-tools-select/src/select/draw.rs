@@ -526,6 +526,31 @@ impl SelectTool {
                 }
             });
             hp_app::widgets::vsep(ui);
+            hp_app::widgets::keep_together(ui, "rotation_snap", |ui| {
+                ui.label(t!("seltool.rotation_snap")).on_hover_text(t!("seltool.rotation_snap_tip"));
+                let mut step = state.settings.selection.rotation_step();
+                let r = ui
+                    .add(
+                        egui::DragValue::new(&mut step)
+                            .range(hp_app::settings::MIN_ROTATION_STEP..=180.0)
+                            .speed(0.25)
+                            .max_decimals(3)
+                            .suffix("\u{b0}"),
+                    )
+                    .on_hover_text(t!("seltool.rotation_snap_tip"));
+                if r.changed() {
+                    state.settings.selection.rotation_snap_deg = step;
+                    state.settings_dirty = true;
+                }
+                for preset in [5.0, 15.0, 22.5, 45.0] {
+                    let on = (state.settings.selection.rotation_step() - preset).abs() < 1e-9;
+                    if ui.add(egui::Button::selectable(on, format!("{preset}\u{b0}"))).clicked() {
+                        state.settings.selection.rotation_snap_deg = preset;
+                        state.settings_dirty = true;
+                    }
+                }
+            });
+            hp_app::widgets::vsep(ui);
             hp_app::widgets::keep_together(ui, "gizmo", |ui| {
                 ui.label(t!("seltool.gizmo")).on_hover_text(t!("seltool.gizmo_tip"));
                 if ui

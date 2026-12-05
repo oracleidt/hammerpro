@@ -209,7 +209,7 @@ fn cubemaps_carry_over() {
 fn real_maps() -> Vec<PathBuf> {
     let root = std::env::var_os("HP_GMOD_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(r"D:\SteamLibrary\steamapps\common\GarrysMod"));
+        .unwrap_or_else(|| PathBuf::from(r"E:\SteamLibrary\steamapps\common\GarrysMod"));
     ["gm_construct.bsp", "gm_flatgrass.bsp"]
         .iter()
         .map(|m| root.join("garrysmod/maps").join(m))
@@ -256,7 +256,7 @@ fn real_maps_read_and_rewrite() {
 fn portal2_maps_match_the_portal2_format() {
     let dirs = [
         "E:/SteamLibrary/steamapps/common/Portal 2/portal2/maps",
-        "D:/SteamLibrary/steamapps/common/Portal 2/portal2/maps",
+        "E:/SteamLibrary/steamapps/common/Portal 2/portal2/maps",
         "C:/Program Files (x86)/Steam/steamapps/common/Portal 2/portal2/maps",
     ];
     let Some(dir) = dirs.iter().map(std::path::Path::new).find(|d| d.is_dir()) else {

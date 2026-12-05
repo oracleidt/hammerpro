@@ -153,7 +153,7 @@ mod tests {
 
     #[test]
     fn player_model_plays_included_animations() {
-        let root = std::path::Path::new(r"D:\SteamLibrary\steamapps\common\GarrysMod");
+        let root = std::path::Path::new(r"E:\SteamLibrary\steamapps\common\GarrysMod");
         if !root.join("garrysmod").is_dir() {
             eprintln!("Garry's Mod not found: test skipped");
             return;

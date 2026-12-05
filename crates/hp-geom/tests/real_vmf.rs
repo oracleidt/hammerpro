@@ -5,7 +5,7 @@ use hp_geom::{Plane, build_solid, texel_uv, transform_solid, world_axes};
 use hp_vmf::{Side, Solid, TexAxis};
 
 fn sample_paths() -> Vec<PathBuf> {
-    let dir = Path::new(r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples");
+    let dir = Path::new(r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples");
     let mut out: Vec<PathBuf> =
         ["ttt_traitorcheck.vmf", "ttt_traps.vmf", "ttt_weaponcheck.vmf"].iter().map(|f| dir.join(f)).collect();
     out.push(PathBuf::from(r"C:\Users\oracle\Desktop\hammermcptest\test.vmf"));

@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use hp_app::AssetsApi;
 use hp_app::settings::{CustomDirSetting, Settings};
 
-pub const GMOD_ROOT: &str = r"D:\SteamLibrary\steamapps\common\GarrysMod";
+pub const GMOD_ROOT: &str = r"E:\SteamLibrary\steamapps\common\GarrysMod";
 
 pub fn real_gmod() -> Option<PathBuf> {
     let p = PathBuf::from(GMOD_ROOT);

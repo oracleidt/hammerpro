@@ -521,7 +521,7 @@ fn french_ui_smoke() {
 
 #[test]
 fn real_gmod_fgd_and_maps() {
-    let bin = std::path::Path::new("D:/SteamLibrary/steamapps/common/GarrysMod/bin");
+    let bin = std::path::Path::new("E:/SteamLibrary/steamapps/common/GarrysMod/bin");
     let fgd_path = bin.join("garrysmod.fgd");
     if !fgd_path.exists() {
         eprintln!("Garry's Mod not found, skipping");
@@ -535,7 +535,7 @@ fn real_gmod_fgd_and_maps() {
     let fgd = fgd.resolve();
     eprintln!("FGD: {} classes in {:?}", fgd.len(), start.elapsed());
     let mut maps: Vec<std::path::PathBuf> = vec!["C:/Users/oracle/Desktop/hammermcptest/test.vmf".into()];
-    let examples = "D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/gamemodes/terrortown/mapexamples";
+    let examples = "E:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/gamemodes/terrortown/mapexamples";
     if let Ok(dir) = std::fs::read_dir(examples) {
         maps.extend(dir.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "vmf")));
     }

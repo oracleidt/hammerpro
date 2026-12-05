@@ -342,7 +342,7 @@ fn child_expansion_preserves_siblings_and_bounds_cycles_and_large_graphs() {
 #[test]
 fn real_particle_files() {
     let dirs = [
-        "D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/particles",
+        "E:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/particles",
         "C:/Program Files (x86)/Steam/steamapps/common/GarrysMod/garrysmod/particles",
     ];
     let Some(dir) = dirs.iter().map(std::path::Path::new).find(|p| p.is_dir()) else { return };

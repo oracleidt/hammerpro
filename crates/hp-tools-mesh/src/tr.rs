@@ -506,6 +506,18 @@ pub const TR: TrTable = &[
         "Les balles et les traces traversent ces displacements",
     ),
     ("disp.scale", "Scale", "Échelle"),
+    ("disp.even", "Even grid", "Grille régulière"),
+    ("disp.even_auto", "auto", "auto"),
+    (
+        "disp.even_tip",
+        "Give every selected displacement the same grid size, in units between two vertices (auto: the finest one selected). Each one gets the power that fits, and a brush too big for power 4 is cut into several displacement brushes, keeping the shape and the alpha.",
+        "Donne à chaque displacement sélectionné la même taille de grille, en unités entre deux sommets (auto : la plus fine sélectionnée). Chacun reçoit la puissance qui convient, et un brush trop grand pour la puissance 4 est découpé en plusieurs brushes à displacement, en gardant la forme et l'alpha.",
+    ),
+    (
+        "disp.even_done",
+        "{0} displacements set to a {1} unit grid ({2} new tiles)",
+        "{0} displacements réglés sur une grille de {1} unités ({2} nouvelles tuiles)",
+    ),
     (
         "disp.scale_tip",
         "Multiply the heights of the displacements by this factor (a negative factor turns them over)",

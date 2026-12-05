@@ -4,6 +4,8 @@ pub const DEFAULT_LIVE_LIMIT: u32 = 1500;
 pub const MAX_LIVE_LIMIT: u32 = 100_000;
 const HANDLE_SIZE_RANGE: std::ops::RangeInclusive<f32> = 4.0..=16.0;
 
+pub const MIN_ROTATION_STEP: f64 = 0.1;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SelectElement {
@@ -92,7 +94,7 @@ impl Default for SelectionSettings {
 
 impl SelectionSettings {
     pub fn rotation_step(&self) -> f64 {
-        if self.rotation_snap_deg.is_finite() { self.rotation_snap_deg.clamp(1.0, 180.0) } else { 15.0 }
+        if self.rotation_snap_deg.is_finite() { self.rotation_snap_deg.clamp(MIN_ROTATION_STEP, 180.0) } else { 15.0 }
     }
 
     pub fn random_seed() -> u64 {

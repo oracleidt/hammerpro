@@ -168,7 +168,7 @@ fn saved_model_rotation_is_written_when_angles_were_absent() {
 fn installed_ragdoll_simulates_and_keeps_a_source_pose_in_one_undo_step() {
     let game = std::env::var_os("HAMMERPRO_GMOD_DIR")
         .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| "D:/SteamLibrary/steamapps/common/GarrysMod".into());
+        .unwrap_or_else(|| "E:/SteamLibrary/steamapps/common/GarrysMod".into());
     let path = game.join("sourceengine/hl2_misc_dir.vpk");
     if !path.is_file() {
         eprintln!("skipping: installed Source models unavailable");

@@ -319,7 +319,7 @@ mod tests {
     fn installed_rig() -> Option<Rig> {
         let game = std::env::var_os("HAMMERPRO_GMOD_DIR")
             .map(std::path::PathBuf::from)
-            .unwrap_or_else(|| "D:/SteamLibrary/steamapps/common/GarrysMod".into());
+            .unwrap_or_else(|| "E:/SteamLibrary/steamapps/common/GarrysMod".into());
         let path = game.join("sourceengine/hl2_misc_dir.vpk");
         if !path.is_file() {
             eprintln!("skipping: installed Source models unavailable");
@@ -368,7 +368,7 @@ mod tests {
         }
         let game = std::env::var_os("HAMMERPRO_GMOD_DIR")
             .map(std::path::PathBuf::from)
-            .unwrap_or_else(|| "D:/SteamLibrary/steamapps/common/GarrysMod".into());
+            .unwrap_or_else(|| "E:/SteamLibrary/steamapps/common/GarrysMod".into());
         let archive = hp_vpk::VpkArchive::open(game.join("sourceengine/hl2_misc_dir.vpk")).unwrap();
         let model = "models/humans/group01/male_07.mdl";
         let phy = archive.read(&hp_mdl::phy_path(model)).unwrap().unwrap();

@@ -232,6 +232,12 @@ pub const FLAGS: &[FlagInfo] = &[
     ),
     info(
         StepKind::Bsp,
+        "-mergemax",
+        true,
+        "Hammer Pro option: most merged models -mergestaticprops may build (96 by default, 1 to 1024). Very large maps with many static props can raise it; each group takes one more model compiler run.",
+    ),
+    info(
+        StepKind::Bsp,
         "-terrainoccluders",
         false,
         "Hammer Pro option: with -autooccluders, also put func_occluder walls inside displacement mountains and hills, under their ridge, so props and buildings behind them are not drawn. Slower compile.",
@@ -731,9 +737,10 @@ pub fn flag_group(step: StepKind, flag: &str) -> FlagGroup {
             "-nodetail" | "-nowater" | "-micro" | "-nodrawtriggers" | "-novirtualmesh" | "-replacematerials",
         )
         | (StepKind::Bsp, "-allowdynamicpropsasstatic" | "-dxlevel" | "-blocksize") => FlagGroup::Geometry,
-        (StepKind::Bsp, "-fulldetail" | "-forceskyvis" | "-radius_override" | "-nosort" | "-occludermax") => {
-            FlagGroup::Visibility
-        }
+        (
+            StepKind::Bsp,
+            "-fulldetail" | "-forceskyvis" | "-radius_override" | "-nosort" | "-occludermax" | "-mergemax",
+        ) => FlagGroup::Visibility,
         (StepKind::Bsp, "-luxelscale" | "-minluxelscale" | "-defaultluxelsize" | "-maxlightmapdim" | "-bumpall")
         | (StepKind::Bsp, "-lightifmissing") => FlagGroup::Lightmaps,
         (StepKind::Bsp, "-keepstalezip" | "-embed" | "-noaddons" | "-wsaddons" | "-nowsaddons" | "-serveraddons") => {

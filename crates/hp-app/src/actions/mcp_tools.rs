@@ -137,6 +137,12 @@ pub(super) const TR: TrTable = &[
         "MCP: resample displacement power",
         "MCP : puissance de déplacement rééchantillonnée",
     ),
+    (
+        "shell.undo.mcp_even_displacement_density",
+        "MCP: even displacement density",
+        "MCP : grille régulière des displacements",
+    ),
+    ("shell.undo.even_displacement_density", "Even displacement density", "Grille régulière des displacements"),
     ("shell.undo.mcp_create_instance", "MCP: create instance", "MCP : création d'instance"),
     ("shell.undo.mcp_set_instance_parameters", "MCP: edit instance", "MCP : modification d'instance"),
     ("shell.undo.mcp_collapse_instances", "MCP: collapse instances", "MCP : fusion d'instances"),

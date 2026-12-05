@@ -177,7 +177,7 @@ fn hostile_input_is_refused_without_panic() {
 #[test]
 fn real_garrys_mod_meshes() {
     let roots = [
-        "D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/maps",
+        "E:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/maps",
         "C:/Program Files (x86)/Steam/steamapps/common/GarrysMod/garrysmod/maps",
     ];
     let Some(dir) = roots.iter().map(std::path::Path::new).find(|p| p.is_dir()) else { return };

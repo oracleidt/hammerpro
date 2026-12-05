@@ -152,6 +152,14 @@ domain! { "displacements";
             "power": integer("New power.", 2, 4),
             "keep_shape": boolean("Keep the shape (default true)."),
         }, ["power"];
+    even_displacement_density: Edit, "Even displacement density",
+        "Give every target displacement the same grid size (Even grid in the displacement panel): spacing is the distance in units between two vertices (default: the finest grid among the targets). Each displacement gets the power that fits, and a brush too big for power 4 is cut into equal displacement brushes, keeping the shape, the alpha and the texture. Works on displacements of flat, axis aligned box faces; the others are skipped. One undo step.",
+        {
+            "faces": faces("Faces (default: the selected displacements)."),
+            "ids": target_ids(),
+            "solid_ids": target_solid_ids(),
+            "spacing": number("Units between two vertices (default: the finest grid).", 1.0, 1024.0),
+        }, [];
 }
 
 fn is_disp(state: &AppState, f: FaceRef) -> bool {
@@ -774,6 +782,20 @@ fn resample_displacements(state: &mut AppState, a: &Args<'_>) -> R<ToolResult> {
     Ok(ToolResult::json(json!({ "resampled": n, "power": power, "keep_shape": keep })))
 }
 
+fn even_displacement_density(state: &mut AppState, a: &Args<'_>) -> R<ToolResult> {
+    let faces = disp_targets(state, a, false)?;
+    let spacing = a.opt_f64("spacing", 1.0, 1024.0)?;
+    let r = edit(state, "even_displacement_density", |doc| doc.even_disp_density(&faces, spacing))?;
+    Ok(ToolResult::json(json!({
+        "spacing": r.spacing,
+        "displacements": r.faces,
+        "new_tiles": r.tiles,
+        "resampled": r.resampled,
+        "skipped": r.skipped,
+        "solid_ids": r.solids.iter().take(500).collect::<Vec<_>>(),
+    })))
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
@@ -797,6 +819,17 @@ mod tests {
         let d = ok(&mut s, "get_displacement", json!({ "face": top, "positions": false }));
         assert_eq!(d["distances"][12], 0.0);
         err(&mut s, "resample_displacements", json!({ "faces": top }));
+    }
+
+    #[test]
+    fn even_density_resamples_through_mcp() {
+        let mut s = hp_app::testing::test_state();
+        let top = json!([{ "solid": 2, "side": 0 }]);
+        ok(&mut s, "create_displacements", json!({ "faces": top, "power": 2 }));
+        let r = ok(&mut s, "even_displacement_density", json!({ "faces": top, "spacing": 4.0 }));
+        assert_eq!((r["displacements"].as_u64(), r["spacing"].as_f64()), (Some(1), Some(4.0)), "{r}");
+        assert!(r["resampled"] == 1 || r["new_tiles"].as_u64().is_some_and(|n| n > 1), "{r}");
+        err(&mut s, "even_displacement_density", json!({ "faces": top, "spacing": 0.5 }));
     }
 
     #[test]

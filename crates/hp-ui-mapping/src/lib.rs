@@ -236,7 +236,7 @@ mod tests {
     #[test]
     fn real_maps_when_available() {
         register_translations();
-        let dir = Path::new(r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples");
+        let dir = Path::new(r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples");
         let mut maps: Vec<std::path::PathBuf> = std::fs::read_dir(dir)
             .into_iter()
             .flatten()

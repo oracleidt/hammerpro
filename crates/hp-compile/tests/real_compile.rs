@@ -6,7 +6,7 @@ use hp_compile::{
     CompileEvent, CompilePlan, Notice, PlanOptions, Preset, Severity, StepKind, ToolPaths, read_pointfile,
 };
 
-const GMOD: &str = r"D:\SteamLibrary\steamapps\common\GarrysMod";
+const GMOD: &str = r"E:\SteamLibrary\steamapps\common\GarrysMod";
 
 fn workspace() -> PathBuf {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));

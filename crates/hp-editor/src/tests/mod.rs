@@ -89,7 +89,7 @@ pub(crate) fn bounds(doc: &Document, obj: ObjRef) -> Aabb {
 
 pub(crate) fn sample_vmfs() -> Vec<std::path::PathBuf> {
     let dir =
-        std::path::Path::new("D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/gamemodes/terrortown/mapexamples");
+        std::path::Path::new("E:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/gamemodes/terrortown/mapexamples");
     let mut out = Vec::new();
     if let Ok(rd) = std::fs::read_dir(dir) {
         for e in rd.flatten() {

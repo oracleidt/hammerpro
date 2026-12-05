@@ -258,3 +258,7 @@ Local-light edits can also keep the initial calculation running when its geometr
 **View > Environment > Create a day and night cycle** (`create_day_night_cycle`) adds what the game needs to play a cycle: a `logic_timer` (`dn_timer`, one cycle every `render.day_night_cycle_seconds`, 1200 by default), four `logic_relay` (`dn_dawn`, `dn_day`, `dn_dusk`, `dn_night`) that change the sky colors of `env_skypaint`, the fog color, the `shadow_control` angles, and turn the lights named `dn_lamp` on at dusk and off at dawn, plus a `logic_auto` that starts it at map load. An existing `env_skypaint`, fog controller or `shadow_control` is reused. The sky follows only with the painted sky (sky name `painted`). It is one undo step.
 
 The light the compiler bakes from the sun stays where it is in game: the Source engine cannot move baked sunlight, so the ground lit by the sun stays as bright at night. Darkening the whole map needs Lua (`engine.LightStyle`), which only runs from a workshop addon.
+
+## Smooth bounced light on fine lightmaps
+
+The bounced light is smoothed in world space over about 64 units across neighbouring faces of the same plane, in the compile and in the editor bake, never through walls. Faces with a fine lightmap scale (2 or 4) get bounced light as smooth as faces at 16, without noise or blotches.

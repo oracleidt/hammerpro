@@ -427,7 +427,7 @@ mod mat_fuzz_tmp {
     #[test]
     #[ignore = "needs a local Garry's Mod install (hard coded path) and takes minutes: run with --ignored"]
     fn every_material_and_thumb_without_panic() {
-        let root = std::path::Path::new(r"D:\SteamLibrary\steamapps\common\GarrysMod");
+        let root = std::path::Path::new(r"E:\SteamLibrary\steamapps\common\GarrysMod");
         let fs = hp_fs::GameFs::for_gmod(root, &hp_fs::MountOptions::default()).expect("mount");
         let mats = fs.materials();
         let prev = std::panic::take_hook();

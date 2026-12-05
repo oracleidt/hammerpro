@@ -187,6 +187,9 @@ pub(crate) fn bounce_cached(
     drop(direct);
     cache.ratio = ratio;
     let grids = &cache.grids;
+    let keep: Vec<Vec<bool>> =
+        grids.par_iter().zip(lights.par_iter()).zip(ctx.faces).map(|((g, fl), f)| g.keep(f, fl)).collect();
+    ctx.smooth_bounce(grids, &mut total, &keep);
     log(&format!("bounced light: {done} passes over {} cached gather grids", grids.len()));
     lights.par_iter_mut().enumerate().for_each(|(fi, fl)| {
         let f = &ctx.faces[fi];

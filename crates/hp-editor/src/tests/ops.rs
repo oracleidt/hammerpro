@@ -706,3 +706,58 @@ fn nodraw_blocks_fill_under_a_raised_displacement_and_water_fills_a_brush() {
     assert_eq!(top, ["NATURE/WATER_CANALS_WATER2"]);
     assert_eq!(n.solid.sides.iter().filter(|s| s.material == crate::ops::fill::NODRAW).count(), 5);
 }
+
+#[test]
+fn even_density_gives_every_displacement_the_same_grid_and_keeps_the_shape() {
+    let mut doc = crate::Document::new_empty();
+    let mut tops = Vec::new();
+    for (x0, size) in [(0.0, 256.0), (512.0, 512.0), (1536.0, 2048.0)] {
+        let params = PrimitiveParams {
+            kind: Primitive::Block,
+            bounds: Aabb::new(DVec3::new(x0, 0.0, -16.0), DVec3::new(x0 + size, size, 0.0)),
+            material: "DEV/DEV_MEASUREGENERIC01B".to_owned(),
+            ..PrimitiveParams::default()
+        };
+        let id = doc.create_primitive(&params, crate::Owner::World).expect("block")[0];
+        let side = doc.scene().solid(id).expect("s").solid.sides.iter().position(|s| s.normal().z > 0.9).expect("top");
+        tops.push(FaceRef::new(id, side));
+    }
+    doc.create_displacements(&tops, 3).expect("disp");
+    let brush = PaintBrush {
+        center: DVec3::new(2560.0, 1024.0, 0.0),
+        radius: 600.0,
+        amount: 40.0,
+        mode: PaintMode::Raise,
+        falloff: Falloff::Smooth,
+        spatial: false,
+    };
+    doc.begin("Sculpt");
+    doc.disp_paint(&[], &brush).expect("paint");
+    doc.commit();
+    let height = |doc: &crate::Document, x: f64, y: f64| {
+        doc.pick_ray(
+            &hp_geom::Ray::new(DVec3::new(x, y, 500.0), DVec3::NEG_Z),
+            &crate::PickOptions::default(),
+            &no_bounds,
+        )
+        .expect("hit")
+        .point
+        .z
+    };
+    let probes = [(2560.0, 1024.0), (2304.0, 768.0), (2048.0 + 64.0, 1536.0)];
+    let before: Vec<f64> = probes.iter().map(|(x, y)| height(&doc, *x, *y)).collect();
+    let r = check_undo_redo(&mut doc, |d| d.even_disp_density(&tops, None).expect("even"));
+    assert!((r.spacing - 32.0).abs() < 1e-9, "the finest grid wins: {}", r.spacing);
+    assert_eq!(r.tiles, 16, "the 2048 brush becomes 4 by 4 tiles");
+    assert_eq!(r.resampled, 1, "the 512 brush goes to power 4, the 256 brush stays at 3");
+    for f in doc.disp_faces() {
+        let mesh = doc.scene().solid(f.solid).expect("s").disp_mesh(f.side).expect("mesh").clone();
+        let n = mesh.row_len;
+        let step = mesh.base_positions[0].distance(mesh.base_positions[1]);
+        assert!((step - 32.0).abs() < 1e-6, "every grid is 32 units: {step} with {n} rows");
+    }
+    for ((x, y), b) in probes.iter().zip(&before) {
+        let after = height(&doc, *x, *y);
+        assert!((after - b).abs() < 1.5, "the shape stays at {x} {y}: {b} before, {after} after");
+    }
+}

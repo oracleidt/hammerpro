@@ -55,7 +55,7 @@ pub(crate) const RANGES: &[(&str, f64, f64)] = &[
     ("render.render_scale", 0.25, 1.0),
     ("render.vram_budget_mb", 0.0, hp_app::settings::MAX_VRAM_BUDGET_MB as f64),
     ("brush.detail.max_size", 16.0, 16_384.0),
-    ("selection.rotation_snap_deg", 1.0, 90.0),
+    ("selection.rotation_snap_deg", 0.1, 180.0),
     ("selection.random_yaw_min", -360.0, 360.0),
     ("selection.random_yaw_max", -360.0, 720.0),
     ("selection.random_yaw_snap", 0.0, 180.0),

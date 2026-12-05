@@ -2,7 +2,7 @@ use std::path::Path;
 
 use hp_bsp::{Bsp, LUMP_COUNT, Lock, ProtectOptions, lock_hash, lump, protect, server_copy};
 
-const MAPS: &str = r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\maps";
+const MAPS: &str = r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\maps";
 
 #[test]
 fn real_maps_server_copy_matches_the_protected_copy() {

@@ -1955,11 +1955,11 @@ fn sprite_sheet_frames() {
 
 #[test]
 fn real_sprite_sheets() {
-    let dir = std::path::Path::new("D:/SteamLibrary/steamapps/common/GarrysMod/sourceengine");
+    let dir = std::path::Path::new("E:/SteamLibrary/steamapps/common/GarrysMod/sourceengine");
     if !dir.is_dir() {
         return;
     }
-    let loose = std::path::Path::new("D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/materials/particle");
+    let loose = std::path::Path::new("E:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/materials/particle");
     let Ok(entries) = std::fs::read_dir(loose) else {
         return;
     };

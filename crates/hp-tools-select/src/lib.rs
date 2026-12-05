@@ -36,6 +36,12 @@ pub const TR: hp_app::i18n::TrTable = &[
         "Rôle des poignées du cadre de sélection dans les vues 2D. Cliquer sur la sélection change de mode.",
     ),
     ("seltool.stretch", "3D stretch", "Étirement 3D"),
+    ("seltool.rotation_snap", "Rotation snap:", "Pas de rotation :"),
+    (
+        "seltool.rotation_snap_tip",
+        "Angle the rotation snaps to with the handles, the gizmo and R, any value such as 22.5 for 16 pillars around a circle. Ctrl (or Alt) rotates freely.",
+        "Angle sur lequel la rotation s'aimante avec les poignées, le gizmo et R, n'importe quelle valeur comme 22,5 pour 16 piliers autour d'un cercle. Ctrl (ou Alt) tourne librement.",
+    ),
     (
         "seltool.stretch_tip",
         "Show an arrow on each face of the selected brushes in the 3D view: drag one to stretch the selection along its axis, the opposite face stays. Ctrl: from the center, Alt: no snap, Shift: clone.",

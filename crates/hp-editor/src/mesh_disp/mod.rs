@@ -2,6 +2,7 @@ use glam::DVec3;
 
 mod build;
 mod conform;
+mod even;
 mod sample;
 mod select;
 #[cfg(test)]
@@ -9,6 +10,7 @@ mod tests;
 
 pub use build::MeshDispResult;
 pub use conform::{ConformOptions, ConformResult};
+pub use even::{EvenResult, MAX_SPACING as MAX_DISP_SPACING, MIN_SPACING as MIN_DISP_SPACING};
 pub use select::{TileSelectionOptions, TileSelectionResult};
 
 use sample::{LocalTri, Sampler};

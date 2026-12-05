@@ -7,7 +7,7 @@ use rayon::prelude::*;
 use crate::edit::EditOutcome;
 use crate::{Material, VmtError, parse, parse_bytes, resolve_patch, write};
 
-const GMOD: &str = r"D:\SteamLibrary\steamapps\common\GarrysMod";
+const GMOD: &str = r"E:\SteamLibrary\steamapps\common\GarrysMod";
 
 #[derive(Clone, Copy)]
 enum RootKind {

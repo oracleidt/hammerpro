@@ -8,10 +8,10 @@ use common::lumps::Lumps;
 use hp_bspc::emit::lump;
 
 const VBSP: [&str; 2] = [
-    "D:/SteamLibrary/steamapps/common/GarrysMod/bin/win64/vbsp.exe",
-    "D:/SteamLibrary/steamapps/common/GarrysMod/bin/vbsp.exe",
+    "E:/SteamLibrary/steamapps/common/GarrysMod/bin/win64/vbsp.exe",
+    "E:/SteamLibrary/steamapps/common/GarrysMod/bin/vbsp.exe",
 ];
-const GAME: &str = "D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod";
+const GAME: &str = "E:/SteamLibrary/steamapps/common/GarrysMod/garrysmod";
 
 #[test]
 #[ignore = "writes the fixtures with Valve's vbsp.exe; run by hand"]

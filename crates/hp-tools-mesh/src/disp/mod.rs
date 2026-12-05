@@ -154,6 +154,7 @@ enum PanelAction {
     Flag(i32, bool),
     Shadows(bool),
     Scale(f64),
+    EvenDensity(f64),
     SelectAdjacent,
     SelectOfSolids,
     Lightmap(i32),
@@ -171,6 +172,7 @@ pub struct DisplacementTool {
     press: Option<Press>,
     radius_drag: Option<RadiusDrag>,
     scale_factor: f64,
+    even_spacing: f64,
     subdivision_shape: SubdivisionShape,
     subdivision_amount: f64,
     full_displacement: bool,
@@ -206,6 +208,7 @@ impl Default for DisplacementTool {
             press: None,
             radius_drag: None,
             scale_factor: 2.0,
+            even_spacing: 0.0,
             subdivision_shape: SubdivisionShape::Smooth,
             subdivision_amount: 1.0,
             full_displacement: false,
@@ -1612,6 +1615,20 @@ impl DisplacementTool {
             }
         });
         ui.horizontal_wrapped(|ui| {
+            ui.label(t!("disp.even")).on_hover_text(t!("disp.even_tip"));
+            ui.add(
+                egui::DragValue::new(&mut self.even_spacing)
+                    .speed(0.5)
+                    .range(0.0..=hp_editor::mesh_disp::MAX_DISP_SPACING)
+                    .max_decimals(2)
+                    .custom_formatter(|v, _| if v <= 0.0 { t!("disp.even_auto").to_owned() } else { format!("{v} u") }),
+            )
+            .on_hover_text(t!("disp.even_tip"));
+            if ui.add_enabled(any, Button::new(t!("common.apply"))).on_hover_text(t!("disp.even_tip")).clicked() {
+                actions.push(PanelAction::EvenDensity(self.even_spacing));
+            }
+        });
+        ui.horizontal_wrapped(|ui| {
             egui::ComboBox::from_id_salt("hp_disp_subdivision_shape")
                 .selected_text(match self.subdivision_shape {
                     SubdivisionShape::Smooth => t!("disp.subdivision_smooth"),
@@ -2176,6 +2193,9 @@ impl DisplacementTool {
             }
             PanelAction::Scale(f) => {
                 commands::scale(state, f);
+            }
+            PanelAction::EvenDensity(spacing) => {
+                commands::even_density(state, (spacing > 0.0).then_some(spacing));
             }
             PanelAction::SelectAdjacent => {
                 self.select_adjacent(state);

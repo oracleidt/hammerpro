@@ -16,6 +16,7 @@ pub(crate) const MERGE_CELL: f64 = 512.0;
 pub(crate) const MERGE_LINK: f64 = 384.0;
 pub(crate) const MERGE_MAX_PROPS: usize = 24;
 pub(crate) const MERGE_MAX_MODELS: usize = 96;
+pub(crate) const MERGE_MODELS_LIMIT: usize = 1024;
 pub(crate) const OCCLUDER_MAX: usize = 16;
 pub(crate) const OCCLUDER_LIMIT: usize = 128;
 const TERRAIN_CELL: f64 = 128.0;
@@ -41,6 +42,7 @@ pub(crate) struct OptimizeArgs {
     pub(crate) fade: bool,
     pub(crate) occluders: bool,
     pub(crate) occluder_max: Option<usize>,
+    pub(crate) merge_max: Option<usize>,
     pub(crate) terrain_occluders: bool,
     pub(crate) model_compiler: Option<PathBuf>,
     pub(crate) model_compiler_args: String,
@@ -830,6 +832,7 @@ pub(crate) fn merge_static_props(
     out_dir: &Path,
     stem: &str,
     facts: &dyn Fn(&str) -> MaterialFacts,
+    max_models: usize,
     log: &(dyn Fn(&str) + Sync),
 ) -> MergeReport {
     use hp_ui_mapping::propper::combine;
@@ -858,7 +861,7 @@ pub(crate) fn merge_static_props(
     };
     let mut clusters = merge_clusters(map, &mut group_of, &solids);
     clusters.sort_by_key(|c| std::cmp::Reverse(c.len()));
-    clusters.truncate(MERGE_MAX_MODELS);
+    clusters.truncate(max_models.clamp(1, MERGE_MODELS_LIMIT));
     if clusters.is_empty() {
         return report;
     }

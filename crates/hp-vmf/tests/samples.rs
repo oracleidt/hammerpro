@@ -3,7 +3,7 @@ use std::time::Instant;
 
 use hp_vmf::{CordonStyle, Map};
 
-const TTT_DIR: &str = r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples";
+const TTT_DIR: &str = r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples";
 const EXTRA_SAMPLE: &str = r"C:\Users\oracle\Desktop\hammermcptest\test.vmf";
 
 fn sample_paths() -> Vec<PathBuf> {

@@ -591,3 +591,7 @@ Scripts/MCP: `mode geometry`, `effect relax`, `relax_strength 0.5`.
 **Sew** and **Invert alpha** sit at the top of the Displacement panel, under the modes.
 
 **Tools > Nodraw blocks under displacements** (`Ctrl+Alt+C`, `nodraw_under_displacements`) fills the space under the selected displacements that face up with `tools/toolsnodraw` blocks, from their base up to just under the surface, without ever crossing it, grouped together. Blocks that sit side by side at the same height are merged. Setting `mesh.disp_fill_cell` (64 units by default) sets the width of a block: smaller follows the terrain closer with more blocks.
+
+## Even grid
+
+**Even grid** in the Tools section of the Displacement panel gives every selected displacement the same grid size, so noise and painting look the same on brushes of different sizes. Type the distance in units between two vertices, or leave **auto** for the finest grid among the selection, then **Apply**. Each displacement gets the power that fits (2, 3 or 4), and a brush too big for power 4 is cut into equal displacement brushes, keeping the shape, the alpha and the texture. Works on displacements of flat, axis aligned box faces; the others are skipped. One undo step. MCP: `even_displacement_density`.

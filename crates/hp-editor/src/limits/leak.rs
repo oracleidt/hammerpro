@@ -1918,15 +1918,15 @@ mod real_maps {
     fn real_maps_when_available() {
         let maps = [
             (
-                r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples\ttt_traps.vmf",
+                r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples\ttt_traps.vmf",
                 false,
             ),
             (
-                r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples\ttt_traitorcheck.vmf",
+                r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples\ttt_traitorcheck.vmf",
                 false,
             ),
             (
-                r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples\ttt_weaponcheck.vmf",
+                r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples\ttt_weaponcheck.vmf",
                 false,
             ),
             (concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/e2e/assets/leak_room.vmf"), true),

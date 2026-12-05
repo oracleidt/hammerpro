@@ -494,6 +494,8 @@ mod tests {
         assert!(approx(snap_angle(-23.0, 15.0, false), -30.0));
         assert!(approx(snap_angle(-23.0, 15.0, true), -23.0));
         assert!(approx(snap_angle(89.0, 15.0, false), 90.0));
+        assert!(approx(snap_angle(30.0, 22.5, false), 22.5));
+        assert!(approx(snap_angle(35.0, 22.5, false), 45.0));
         assert!(approx(normalize_deg(190.0), -170.0));
         assert!(approx(normalize_deg(-180.0), 180.0));
         assert!(approx(normalize_deg(540.0), 180.0));

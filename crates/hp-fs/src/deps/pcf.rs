@@ -257,7 +257,7 @@ pub(crate) mod tests {
 
     #[test]
     fn real_particle_files() {
-        let dir = std::path::PathBuf::from(r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\particles");
+        let dir = std::path::PathBuf::from(r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\particles");
         let Ok(read) = std::fs::read_dir(&dir) else { return };
         let mut parsed = 0;
         for entry in read.flatten() {

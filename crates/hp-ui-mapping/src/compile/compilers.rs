@@ -837,7 +837,7 @@ mod tests {
     #[test]
     fn real_valve_tools_compile_a_map_when_garrys_mod_is_installed() {
         crate::register_translations();
-        let gmod = Path::new(r"D:\SteamLibrary\steamapps\common\GarrysMod");
+        let gmod = Path::new(r"E:\SteamLibrary\steamapps\common\GarrysMod");
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../test_maps/hammerpro_test_cozy.vmf");
         if !gmod.join("garrysmod").join("gameinfo.txt").is_file() || !source.is_file() {
             eprintln!("Garry's Mod or the test map not found, skipping");

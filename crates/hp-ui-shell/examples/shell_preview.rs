@@ -54,7 +54,7 @@ impl Preview {
                     "keyboard" => SettingsTab::Keyboard,
                     _ => SettingsTab::General,
                 };
-                state.settings.game.gmod_root = Some(PathBuf::from(r"D:\SteamLibrary\steamapps\common\GarrysMod"));
+                state.settings.game.gmod_root = Some(PathBuf::from(r"E:\SteamLibrary\steamapps\common\GarrysMod"));
                 state.settings.game.custom_texture_dirs.push(hp_app::settings::CustomDirSetting {
                     path: PathBuf::from(r"C:\Users\me\Pictures\Textures Été"),
                     prefix: "custom/textures_ete".into(),

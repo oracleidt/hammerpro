@@ -7,8 +7,8 @@ use std::time::{Duration, Instant};
 use common::{Report, check_model, open_gma, open_vpk, read_model};
 use hp_mdl::{BodyGroupSelect, LoadOptions, Model, Pose, load};
 
-const GAME: &str = r"D:\SteamLibrary\steamapps\common\GarrysMod";
-const WORKSHOP: &str = r"D:\SteamLibrary\steamapps\workshop\content\4000";
+const GAME: &str = r"E:\SteamLibrary\steamapps\common\GarrysMod";
+const WORKSHOP: &str = r"E:\SteamLibrary\steamapps\workshop\content\4000";
 
 fn gmod() -> PathBuf {
     Path::new(GAME).join("garrysmod")

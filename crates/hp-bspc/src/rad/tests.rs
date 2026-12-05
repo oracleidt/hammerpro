@@ -574,14 +574,14 @@ fn relight_and_compare(path: &str) {
 #[test]
 #[ignore]
 fn gm_construct() {
-    relight_and_compare("D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/maps/gm_construct.bsp");
+    relight_and_compare("E:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/maps/gm_construct.bsp");
 }
 
 #[test]
 #[ignore]
 fn big_map() {
     let path = std::env::var("RAD_MAP").unwrap_or_else(|_| {
-        "D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/maps/union_blue_lock_v2.bsp".to_owned()
+        "E:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/maps/union_blue_lock_v2.bsp".to_owned()
     });
     relight_and_compare(&path);
 }
@@ -1933,4 +1933,18 @@ fn a_skybox_that_hides_the_sun_from_the_map_is_reported_and_noskyboxrecurse_ligh
     let (lit, log) = run(true);
     assert!(!log.iter().any(|l| l.contains("3D skybox hides the sun")));
     assert_ne!(shaded, lit, "-noskyboxrecurse lets the sun reach the map again");
+}
+
+#[test]
+fn bounced_light_on_fine_luxels_is_smooth_across_faces() {
+    let text = room("DEV/DEV_MEASUREGENERIC01B", &light_entity(500, "64 128 128", ""))
+        .replace("\"lightmapscale\" \"16\"", "\"lightmapscale\" \"2\"");
+    let bsp = compile_vmf(&text);
+    let lit = light_bsp(&bsp, &RadOptions { ldr: true, hdr: false, ..quick() }, &mut |_| {}).expect("light");
+    let row: Vec<f32> = (0..96)
+        .map(|i| luxel_at(&lit, DVec3::new(300.0 + f64::from(i) * 2.0, 128.0, 0.0), DVec3::Z, false).expect("floor").x)
+        .collect();
+    assert!(row.iter().all(|v| *v > 0.0), "bounced light reaches the shadow: {row:?}");
+    let worst = row.windows(3).map(|w| ((w[1] - (w[0] + w[2]) * 0.5) / w[1].max(1e-3)).abs()).fold(0.0f32, f32::max);
+    assert!(worst < 0.06, "neighbouring luxels in the shadow differ by {:.1} %: {row:?}", worst * 100.0);
 }

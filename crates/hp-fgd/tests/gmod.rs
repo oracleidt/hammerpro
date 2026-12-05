@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use hp_fgd::{ClassKind, Fgd, PropertyType, ResolvedFgd};
 
-const GMOD: &str = r"D:\SteamLibrary\steamapps\common\GarrysMod";
+const GMOD: &str = r"E:\SteamLibrary\steamapps\common\GarrysMod";
 
 fn gmod_file(rel: &str) -> Option<PathBuf> {
     let path = Path::new(GMOD).join(rel);

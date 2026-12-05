@@ -1025,7 +1025,7 @@ fn tools_entry_point() {
 fn real_maps_if_present() {
     let mut paths = vec![std::path::PathBuf::from(r"C:\Users\oracle\Desktop\hammermcptest\test.vmf")];
     let examples =
-        std::path::Path::new(r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples");
+        std::path::Path::new(r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples");
     if let Ok(dir) = std::fs::read_dir(examples) {
         paths.extend(dir.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "vmf")));
     }
@@ -1469,7 +1469,7 @@ fn concave_edits_are_refused_by_apply_and_preview() {
 fn real_map_solids_accept_their_own_vertices() {
     let mut paths = vec![std::path::PathBuf::from(r"C:\Users\oracle\Desktop\hammermcptest\test.vmf")];
     let examples =
-        std::path::Path::new(r"D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples");
+        std::path::Path::new(r"E:\SteamLibrary\steamapps\common\GarrysMod\garrysmod\gamemodes\terrortown\mapexamples");
     if let Ok(dir) = std::fs::read_dir(examples) {
         paths.extend(dir.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "vmf")));
     }

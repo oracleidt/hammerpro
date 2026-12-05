@@ -15,7 +15,7 @@ use hp_render::{Overlay, RenderMode, ViewKind, ViewParams};
 use super::preview::{TEXELS_PER_MB, show_geometry, write_texels};
 use super::{bake, bsp, child, memory};
 
-const GMOD: &str = r"D:\SteamLibrary\steamapps\common\GarrysMod";
+const GMOD: &str = r"E:\SteamLibrary\steamapps\common\GarrysMod";
 
 struct Log;
 

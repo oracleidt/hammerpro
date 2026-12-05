@@ -21,6 +21,7 @@ mod bspc_optimize {
         pub(crate) fade: bool,
         pub(crate) occluders: bool,
         pub(crate) occluder_max: Option<usize>,
+        pub(crate) merge_max: Option<usize>,
         pub(crate) terrain_occluders: bool,
         pub(crate) model_compiler: Option<PathBuf>,
         pub(crate) model_compiler_args: String,
@@ -29,6 +30,8 @@ mod bspc_optimize {
     pub(crate) const HINT_CANDIDATES: usize = 8;
     pub(crate) const OCCLUDER_MAX: usize = 16;
     pub(crate) const OCCLUDER_LIMIT: usize = 128;
+    pub(crate) const MERGE_MAX_MODELS: usize = 96;
+    pub(crate) const MERGE_MODELS_LIMIT: usize = 1024;
     pub(crate) const HINT_BUDGET_SECS: u64 = 180;
 
     impl OptimizeArgs {
@@ -128,6 +131,7 @@ mod bspc_optimize {
         _out_dir: &Path,
         _stem: &str,
         _facts: &dyn Fn(&str) -> MaterialFacts,
+        _max_models: usize,
         log: &(dyn Fn(&str) + Sync),
     ) -> MergeReport {
         log("Warning: -mergestaticprops is not supported by this tool (use hammerpro --bspc)");

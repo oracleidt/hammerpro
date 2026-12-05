@@ -80,7 +80,7 @@ pub use render::{
     WaterDetailSetting,
 };
 pub use scan::{ScanModeSetting, ScanSettings};
-pub use selection::{DEFAULT_LIVE_LIMIT, MAX_LIVE_LIMIT, SelectElement, SelectionSettings};
+pub use selection::{DEFAULT_LIVE_LIMIT, MAX_LIVE_LIMIT, MIN_ROTATION_STEP, SelectElement, SelectionSettings};
 pub use shell::{
     EditSettings, KeyboardLayout, RenderModeSetting, SelectModeSetting, ThemeChoice, UiSettings, ViewSettings,
 };

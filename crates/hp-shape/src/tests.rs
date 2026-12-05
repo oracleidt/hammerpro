@@ -173,7 +173,7 @@ fn sheet_draws_something() {
 type Reader = Box<dyn FnMut(&str) -> Option<Vec<u8>>>;
 
 fn read_gmod(path: &str) -> Option<Reader> {
-    let root = std::path::Path::new(r"D:\SteamLibrary\steamapps\common\GarrysMod\sourceengine");
+    let root = std::path::Path::new(r"E:\SteamLibrary\steamapps\common\GarrysMod\sourceengine");
     let vpks: Vec<hp_vpk::VpkArchive> = ["hl2_misc_dir.vpk", "content_hl2_dir.vpk"]
         .iter()
         .filter_map(|n| hp_vpk::VpkArchive::open(root.join(n)).ok())

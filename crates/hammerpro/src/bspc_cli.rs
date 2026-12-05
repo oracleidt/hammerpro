@@ -559,6 +559,11 @@ pub(crate) fn parse_bspc_args(args: &[String]) -> Result<BspcArgs, String> {
                     Some((number(i, arg)? as usize).clamp(1, crate::bspc_optimize::OCCLUDER_LIMIT));
                 i += 1;
             }
+            "-mergemax" => {
+                a.optimize.merge_max =
+                    Some((number(i, arg)? as usize).clamp(1, crate::bspc_optimize::MERGE_MODELS_LIMIT));
+                i += 1;
+            }
             "-modelcompiler" => {
                 a.optimize.model_compiler = Some(PathBuf::from(value(i, arg)?));
                 i += 1;
@@ -1175,7 +1180,17 @@ fn optimize_map(
     }
     let stem = vmf.file_stem().map_or_else(|| "map".into(), |s| s.to_string_lossy().into_owned());
     let t = std::time::Instant::now();
-    let r = crate::bspc_optimize::merge_static_props(map, fs, &exe, &o.model_compiler_args, &dir, &stem, &facts, &say);
+    let r = crate::bspc_optimize::merge_static_props(
+        map,
+        fs,
+        &exe,
+        &o.model_compiler_args,
+        &dir,
+        &stem,
+        &facts,
+        o.merge_max.unwrap_or(crate::bspc_optimize::MERGE_MAX_MODELS),
+        &say,
+    );
     for e in r.failed.iter().take(8) {
         say(&format!("-mergestaticprops: a group was left as is: {e}"));
     }
@@ -2111,6 +2126,9 @@ mod tests {
         assert!(a.opts.sky_vis);
         assert!(a.mount.mount_addons && !a.mount.mount_workshop && !a.mount.mount_downloads);
         assert!(parse_bspc_args(&args("-wsaddons map")).expect("parsed").mount.mount_workshop);
+        let merged = parse_bspc_args(&args("-mergestaticprops -mergemax 400 map")).expect("parsed");
+        assert_eq!(merged.optimize.merge_max, Some(400));
+        assert_eq!(parse_bspc_args(&args("-mergemax 99999 map")).expect("parsed").optimize.merge_max, Some(1024));
         let a = parse_bspc_args(&args("-mount_appid 240 -mount_appid 440,220 map")).expect("parsed");
         assert_eq!(a.mount.app_ids, [240, 440, 220]);
         assert!(parse_bspc_args(&args("-mount_appid tf2 map")).is_err());

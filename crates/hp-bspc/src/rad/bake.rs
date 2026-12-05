@@ -1,4 +1,5 @@
 pub(super) mod incremental;
+pub(super) mod smooth;
 pub(super) mod styles;
 
 use glam::{DVec2, Vec3A};
@@ -1149,6 +1150,7 @@ struct Gather {
     xs: Vec<usize>,
     ys: Vec<usize>,
     normals: Vec<[Vec3A; 4]>,
+    pos: Vec<Vec3A>,
     hits: super::tiles::Hits,
     luxels: usize,
     patches: Option<PatchGroups>,
@@ -1304,6 +1306,7 @@ impl Ctx<'_> {
             xs,
             ys,
             normals,
+            pos: points.iter().map(|p| p.0).collect(),
             hits: store.keep(hits)?,
             luxels: f.luxels(),
             patches: groups,
@@ -1518,15 +1521,9 @@ impl Ctx<'_> {
             }
             last_added = added;
         }
-        let radius = blur_radius(rays, step);
-        total.par_iter_mut().zip(&grids).zip(lights.par_iter()).zip(self.faces).for_each(|(((planes, g), fl), f)| {
-            let (wx, wy) = (blur_weights(&g.xs, radius), blur_weights(&g.ys, radius));
-            let keep = g.keep(f, fl);
-            let mut tmp = Vec::new();
-            for plane in planes.chunks_exact_mut(g.gw * g.gh) {
-                blur_grid(plane, &keep, (&wx, &wy), &mut tmp);
-            }
-        });
+        let keep: Vec<Vec<bool>> =
+            grids.par_iter().zip(lights.par_iter()).zip(self.faces).map(|((g, fl), f)| g.keep(f, fl)).collect();
+        self.smooth_bounce(&grids, &mut total, &keep);
         lights.par_iter_mut().enumerate().for_each(|(fi, fl)| {
             let f = &self.faces[fi];
             let g = &grids[fi];
@@ -2104,6 +2101,7 @@ mod tests {
                 xs,
                 ys,
                 normals: Vec::new(),
+                pos: Vec::new(),
                 hits: super::super::tiles::Store::new(1 << 20).keep(Vec::new()).expect("empty hits"),
                 luxels: w * h,
                 patches: None,

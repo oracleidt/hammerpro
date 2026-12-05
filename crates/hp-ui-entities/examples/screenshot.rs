@@ -179,7 +179,7 @@ fn main() {
         eprintln!("no GPU adapter: nothing rendered");
         return;
     };
-    let bin = std::path::Path::new("D:/SteamLibrary/steamapps/common/GarrysMod/bin");
+    let bin = std::path::Path::new("E:/SteamLibrary/steamapps/common/GarrysMod/bin");
     let fgd = hp_fgd::Fgd::load_with_include_dirs([bin.join("garrysmod.fgd")], [bin]).ok().map(|f| f.resolve());
     let fgd = fgd.as_ref();
     let lang = std::env::args().nth(1).unwrap_or_default();

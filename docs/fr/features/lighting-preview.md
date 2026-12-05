@@ -259,3 +259,7 @@ Les modifications locales peuvent aussi laisser le premier calcul se terminer lo
 **Affichage > Environnement > Créer un cycle jour et nuit** (`create_day_night_cycle`) ajoute ce dont le jeu a besoin pour jouer un cycle : un `logic_timer` (`dn_timer`, un cycle toutes les `render.day_night_cycle_seconds` secondes, 1200 par défaut), quatre `logic_relay` (`dn_dawn`, `dn_day`, `dn_dusk`, `dn_night`) qui changent les couleurs du ciel de `env_skypaint`, la couleur du brouillard, les angles de `shadow_control`, et allument les lumières nommées `dn_lamp` au crépuscule puis les éteignent à l'aube, plus un `logic_auto` qui le lance au chargement de la map. Un `env_skypaint`, un contrôleur de brouillard ou un `shadow_control` existant est réutilisé. Le ciel ne suit qu'avec le ciel peint (nom du ciel `painted`). C'est une seule étape d'annulation.
 
 La lumière que le compilateur précalcule depuis le soleil reste en place en jeu : le moteur Source ne peut pas déplacer la lumière solaire précalculée, le sol éclairé par le soleil reste donc aussi clair la nuit. Assombrir toute la map demande du Lua (`engine.LightStyle`), qui ne s'exécute que depuis un addon du workshop.
+
+## Lumière rebondie lisse sur les lightmaps fins
+
+La lumière rebondie est lissée dans l'espace du monde sur environ 64 unités entre les faces voisines d'un même plan, à la compilation et dans le précalcul de l'éditeur, jamais à travers les murs. Les faces à échelle de lightmap fine (2 ou 4) reçoivent une lumière rebondie aussi lisse que les faces à 16, sans bruit ni taches.

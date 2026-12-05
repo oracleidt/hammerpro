@@ -290,6 +290,10 @@ A selected displacement brush gets its box and handles from its surface points, 
 
 Pressing **R** on a prop whose angles were edited (one at a time or several at once) rotates it with the mouse even when the mouse starts on the prop: the angle then follows the sideways mouse movement.
 
+## Rotation snap angle
+
+**Rotation snap** in the Select tool bar sets the angle rotations snap to, with the handles, the gizmo and the **R** key: type any value from 0.1 to 180 degrees, or click a preset (5, 15, 22.5, 45). 22.5 places 16 pillars around a circle. Ctrl (or Alt, depending on the setting) still rotates freely. Setting `selection.rotation_snap_deg` for `set_setting`.
+
 ## Tips
 
 - In a crowded area, switch the box to **Centers**, or middle click the same spot several times to dig through overlapping objects (a plain click does it too when **Click the selection to switch the gizmo mode** is off).

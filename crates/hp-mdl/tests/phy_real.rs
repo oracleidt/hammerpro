@@ -5,7 +5,7 @@ use std::path::Path;
 use common::open_vpk;
 use hp_mdl::{LoadOptions, load_from, parse_phy, parse_phy_for_model, phy_path};
 
-const GAME: &str = r"D:\SteamLibrary\steamapps\common\GarrysMod";
+const GAME: &str = r"E:\SteamLibrary\steamapps\common\GarrysMod";
 
 #[test]
 fn every_vpk_collision_model_parses() {

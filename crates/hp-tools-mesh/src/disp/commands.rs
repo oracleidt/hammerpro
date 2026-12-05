@@ -37,6 +37,23 @@ pub fn invert_alpha(state: &mut AppState) -> usize {
     super::terraform::mask::guard_state(state, "Invert displacement alpha", invert_alpha_unguarded)
 }
 
+pub fn even_density(state: &mut AppState, spacing: Option<f64>) -> Option<hp_editor::mesh_disp::EvenResult> {
+    let faces = targets(&state.doc);
+    if !require(state, &faces) {
+        return None;
+    }
+    match state.doc.even_disp_density(&faces, spacing) {
+        Ok(r) => {
+            state.notify(Severity::Success, tf!("disp.even_done", r.faces, format!("{:.2}", r.spacing), r.tiles));
+            Some(r)
+        }
+        Err(e) => {
+            failed(state, &e);
+            None
+        }
+    }
+}
+
 fn invert_alpha_unguarded(state: &mut AppState) -> usize {
     let faces = targets(&state.doc);
     if !require(state, &faces) {

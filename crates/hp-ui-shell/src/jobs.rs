@@ -223,7 +223,7 @@ mod tests {
 
     #[test]
     fn scan_real_install_when_present() {
-        let root = Path::new(r"D:\SteamLibrary\steamapps\common\GarrysMod");
+        let root = Path::new(r"E:\SteamLibrary\steamapps\common\GarrysMod");
         if !root.is_dir() {
             return;
         }

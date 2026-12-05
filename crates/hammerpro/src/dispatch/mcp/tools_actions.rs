@@ -248,6 +248,7 @@ mod tests {
         "live_link_camera_to_game",
         "live_link_camera_from_game",
         "copy_performance_report",
+        "toggle_compiled_triangles",
     ];
 
     #[test]

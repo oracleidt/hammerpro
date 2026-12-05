@@ -124,7 +124,7 @@ mod tests {
     use super::*;
     use crate::test_util::scratch;
 
-    const GMOD: &str = r"D:\SteamLibrary\steamapps\common\GarrysMod";
+    const GMOD: &str = r"E:\SteamLibrary\steamapps\common\GarrysMod";
 
     #[test]
     fn detect_real_install() {

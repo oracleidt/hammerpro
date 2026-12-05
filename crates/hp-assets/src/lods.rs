@@ -261,7 +261,7 @@ mod tests {
     fn real_model_lods() {
         let root = std::env::var_os("HP_GMOD_DIR")
             .map(std::path::PathBuf::from)
-            .unwrap_or_else(|| std::path::PathBuf::from("D:/SteamLibrary/steamapps/common/GarrysMod"));
+            .unwrap_or_else(|| std::path::PathBuf::from("E:/SteamLibrary/steamapps/common/GarrysMod"));
         if !root.join("garrysmod").is_dir() {
             eprintln!("no Garry's Mod install: test skipped");
             return;

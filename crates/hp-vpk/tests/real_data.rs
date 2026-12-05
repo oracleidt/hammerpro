@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 use hp_vpk::VpkArchive;
 use rayon::prelude::*;
 
-const DEFAULT_GMOD_DIR: &str = r"D:\SteamLibrary\steamapps\common\GarrysMod";
+const DEFAULT_GMOD_DIR: &str = r"E:\SteamLibrary\steamapps\common\GarrysMod";
 
 fn gmod_dir() -> Option<PathBuf> {
     let dir =
