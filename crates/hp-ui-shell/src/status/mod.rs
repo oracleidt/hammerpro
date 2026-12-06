@@ -8,6 +8,7 @@ mod health;
 mod launch;
 mod lighting;
 pub(crate) mod mcp;
+mod messages;
 mod shell;
 mod startup;
 
@@ -18,7 +19,7 @@ pub use shell::{CURSOR_WIDTH, SIZE_LIMIT, StatusCache, cursor_text, fmt_len, fmt
 pub(crate) use startup::late_text;
 
 pub(crate) const TABLES: &[TrTable] =
-    &[shell::TR, startup::TR, compile::TR, health::TR, launch::TR, lighting::TR, mcp::TR];
+    &[shell::TR, startup::TR, compile::TR, health::TR, launch::TR, lighting::TR, mcp::TR, messages::TR];
 
 fn default_segments() -> Vec<Box<dyn StatusSegment>> {
     let mut out = Vec::new();
@@ -29,6 +30,7 @@ fn default_segments() -> Vec<Box<dyn StatusSegment>> {
     out.extend(launch::segments());
     out.extend(lighting::segments());
     out.extend(mcp::segments());
+    out.extend(messages::segments());
     out
 }
 

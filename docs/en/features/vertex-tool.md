@@ -154,7 +154,7 @@ MCP: `select_edge_loop`, `select_edge_ring` and `grow_edge_selection` (mode `gro
 
 ## Snapping onto other vertices
 
-While you drag vertices in a 2D view or on a plane in the 3D view, the dragged vertex jumps onto any other vertex within 10 pixels of the mouse, of the same brush or of another visible brush, so two corners meet exactly. Hold **Alt** to drag freely. Setting `mesh.vertex_snap` (on by default) for `set_setting`.
+While you drag vertices in a 2D view or on a plane in the 3D view, the dragged vertex jumps onto any vertex of another visible brush within 10 pixels of the mouse (never onto its own brush, so its neighbours are never merged), so two corners meet exactly. Hold **Alt** to drag freely. Setting `mesh.vertex_snap` (on by default) for `set_setting`.
 
 ## Tips
 

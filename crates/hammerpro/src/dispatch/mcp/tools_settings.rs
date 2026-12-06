@@ -474,8 +474,13 @@ pub(crate) fn apply(state: &mut AppState, ctx: &egui::Context, new: Settings, pa
         hp_app::i18n::set_lang(state.settings.language);
     }
     let s = &state.settings;
-    if s.ui.theme != old.ui.theme || s.ui.ui_scale != old.ui.ui_scale || s.ui.accent_color != old.ui.accent_color {
+    if s.ui.theme != old.ui.theme
+        || s.ui.ui_scale != old.ui.ui_scale
+        || s.ui.accent_color != old.ui.accent_color
+        || s.ui.monochrome != old.ui.monochrome
+    {
         hp_app::theme::set_accent(s.ui.accent_color);
+        hp_app::theme::set_monochrome(s.ui.monochrome);
         hp_app::theme::apply(ctx, s.ui.theme, s.ui.ui_scale);
     }
     if s.workflow.keymap_preset != old.workflow.keymap_preset {

@@ -12,6 +12,7 @@ pub mod fill;
 mod group;
 mod inset;
 mod material;
+pub mod skybox;
 mod transform;
 
 mod find_replace;

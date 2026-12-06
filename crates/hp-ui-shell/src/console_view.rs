@@ -461,9 +461,12 @@ mod tests {
         let dark = hp_app::theme::visuals(ThemeChoice::Dark);
         let light = hp_app::theme::visuals(ThemeChoice::Light);
         for sev in SEVERITIES {
-            assert_eq!(severity_color(&dark, sev), sev.color());
             let c = severity_color(&light, sev);
-            assert!(hp_app::theme::is_gray(c) && hp_app::theme::is_gray(severity_color(&dark, sev)));
+            assert_eq!(
+                severity_color(&dark, sev) == dark.weak_text_color(),
+                sev == hp_app::Severity::Info,
+                "only info lines stay neutral: {sev:?}"
+            );
             let luma = 0.299 * c.r() as f32 + 0.587 * c.g() as f32 + 0.114 * c.b() as f32;
             assert!(luma < 140.0, "{sev:?} too pale on the light theme: {c:?}");
         }

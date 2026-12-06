@@ -1,3 +1,4 @@
+pub mod box_preview;
 pub mod brush_centers;
 pub mod compiled;
 pub mod contours;
@@ -55,6 +56,7 @@ pub fn default_layers() -> Vec<Box<dyn OverlayLayer>> {
     list.extend(helpers::layers());
     list.extend(selection::layers());
     list.extend(paste_preview::layers());
+    list.extend(box_preview::layers());
     list.extend(labels::layers());
     list.extend(fog::layers());
     list.extend(render::layers());

@@ -327,3 +327,7 @@ Appuyer sur **R** sur un prop dont les angles ont été modifiés (un par un ou 
 
 ---
 [Retour à l'index de la documentation](../README.md)
+
+## Barre d'options
+
+Les options de l'outil Sélection tiennent sur une ligne : **Choisir** (objet, sommet, arête, face) reste visible, et **Boîte**, **Transformation** (poignées, étirement 3D, pas de rotation), **Gizmo**, **Filtre** (en ambre quand un filtre est actif) et **Rechercher** (sélection par classe ou matériau) s'ouvrent en menus déroulants.

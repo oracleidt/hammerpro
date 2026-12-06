@@ -1,4 +1,5 @@
 use egui::{Color32, RichText, Ui};
+use hp_app::theme::Tint;
 use hp_app::{Action, AppState, ToolId, t};
 
 use crate::common::{action_enabled, tooltip_with_shortcut};
@@ -62,6 +63,35 @@ pub fn tool_group(tool: ToolId) -> PaletteGroup {
         | ToolId::Vertex
         | ToolId::Displacement => PaletteGroup::Edit,
         ToolId::Path | ToolId::Cordon | ToolId::Measure | ToolId::Physics => PaletteGroup::Special,
+    }
+}
+
+pub fn tool_tint(tool: ToolId) -> Tint {
+    match tool {
+        ToolId::Select | ToolId::Camera => Tint::Neutral,
+        ToolId::Block
+        | ToolId::Polygon
+        | ToolId::Curve
+        | ToolId::Road
+        | ToolId::Pipe
+        | ToolId::Catwalk
+        | ToolId::Spline => Tint::Brush,
+        ToolId::Entity => Tint::Entity,
+        ToolId::Sprinkle | ToolId::Foliage => Tint::Nature,
+        ToolId::Texture | ToolId::Decal | ToolId::Overlay => Tint::Material,
+        ToolId::Clip | ToolId::Slice => Tint::Cut,
+        ToolId::Extrude | ToolId::Bevel | ToolId::Vertex => Tint::Shape,
+        ToolId::Displacement => Tint::Terrain,
+        ToolId::Path | ToolId::Cordon | ToolId::Measure | ToolId::Physics => Tint::Helper,
+    }
+}
+
+pub fn action_tint(action: Action) -> Tint {
+    match action {
+        Action::ApplyCurrentTexture => Tint::Material,
+        Action::BrushesToProp | Action::PropToBrushes => Tint::Entity,
+        Action::SendToBlender => Tint::Helper,
+        _ => Tint::Neutral,
     }
 }
 
@@ -270,6 +300,7 @@ fn strip_button(
     on: bool,
     enabled: bool,
     name: &str,
+    tint: Tint,
     paint: impl FnOnce(&egui::Painter, egui::Pos2, Color32, f32),
 ) -> egui::Response {
     ui.scope(|ui| {
@@ -282,18 +313,20 @@ fn strip_button(
             let visuals = ui.visuals();
             let painter = ui.painter();
             let hovered = enabled && r.hovered();
-            let fill = if on {
-                hp_app::theme::accent_bg()
-            } else if enabled && r.is_pointer_button_down_on() {
-                visuals.widgets.active.weak_bg_fill
-            } else if hovered {
-                visuals.widgets.hovered.weak_bg_fill
-            } else {
-                Color32::TRANSPARENT
-            };
-            painter.rect_filled(rect, RADIUS, fill);
-            if hovered && !on {
-                painter.rect_stroke(rect, RADIUS, visuals.widgets.hovered.bg_stroke, egui::StrokeKind::Inside);
+            let hover_t = ui.ctx().animate_bool_with_time(r.id.with("hover"), hovered && !on, 0.12);
+            let on_t = ui.ctx().animate_bool_with_time(r.id.with("on"), on, 0.16);
+            let pressed = enabled && r.is_pointer_button_down_on();
+            let base = if pressed { visuals.widgets.active.weak_bg_fill } else { visuals.widgets.hovered.weak_bg_fill };
+            if hover_t > 0.0 {
+                painter.rect_filled(rect, RADIUS, base.gamma_multiply(hover_t));
+            }
+            if on_t > 0.0 {
+                painter.rect_filled(rect, RADIUS, hp_app::theme::tint_bg(tint).gamma_multiply(on_t));
+                let bar = egui::Rect::from_min_size(
+                    egui::pos2(rect.left(), rect.center().y - rect.height() * 0.3 * on_t),
+                    egui::vec2(3.0, rect.height() * 0.6 * on_t),
+                );
+                painter.rect_filled(bar, 1.5, hp_app::theme::tint(tint));
             }
             if r.has_focus() {
                 painter.rect_stroke(
@@ -306,9 +339,9 @@ fn strip_button(
             let color = if !enabled {
                 visuals.weak_text_color().gamma_multiply(0.55)
             } else if on || hovered {
-                visuals.strong_text_color()
+                hp_app::theme::tint(tint)
             } else {
-                visuals.text_color()
+                hp_app::theme::tint_idle(tint)
             };
             let scale = (size.y / BUTTON.y).clamp(0.8, 1.0);
             paint(painter, rect.center(), color, scale);
@@ -331,7 +364,7 @@ fn glyph(glyph: &'static str) -> impl FnOnce(&egui::Painter, egui::Pos2, Color32
 fn tool_button(ui: &mut Ui, state: &mut AppState, tool: ToolId, size: egui::Vec2) -> egui::Response {
     let on = state.tool == tool || state.requested_tool == Some(tool);
     let name = t!(tool.label_key());
-    let r = strip_button(ui, size, on, true, name, icon(crate::icons::Icon::Tool(tool)));
+    let r = strip_button(ui, size, on, true, name, tool_tint(tool), icon(crate::icons::Icon::Tool(tool)));
     let r = r.on_hover_ui(|ui| {
         let tip = tooltip_with_shortcut(name, state.keys.shortcut(tool.action()));
         ui.label(RichText::new(tip).strong());
@@ -351,14 +384,22 @@ fn action_button(ui: &mut Ui, state: &mut AppState, action: Action, size: egui::
         None
     };
     let r = match (thumb, crate::icons::action_icon(action)) {
-        (Some(thumb), _) => strip_button(ui, size, false, enabled, action.label(), move |painter, c, _, scale| {
-            let side = ICON_SIZE * scale + 2.0;
-            thumb.paint(painter, egui::Rect::from_center_size(c, egui::vec2(side, side)), enabled);
-        }),
-        (None, Some(i)) => strip_button(ui, size, false, enabled, action.label(), icon(i)),
-        (None, None) => {
-            strip_button(ui, size, false, enabled, action.label(), glyph(crate::toolbar::button_glyph(action)))
+        (Some(thumb), _) => {
+            strip_button(ui, size, false, enabled, action.label(), action_tint(action), move |painter, c, _, scale| {
+                let side = ICON_SIZE * scale + 2.0;
+                thumb.paint(painter, egui::Rect::from_center_size(c, egui::vec2(side, side)), enabled);
+            })
         }
+        (None, Some(i)) => strip_button(ui, size, false, enabled, action.label(), action_tint(action), icon(i)),
+        (None, None) => strip_button(
+            ui,
+            size,
+            false,
+            enabled,
+            action.label(),
+            action_tint(action),
+            glyph(crate::toolbar::button_glyph(action)),
+        ),
     };
     let tip = crate::common::action_tooltip(state, action);
     let r = r.on_hover_ui(|ui| {
@@ -401,7 +442,7 @@ fn isolate_button(ui: &mut Ui, state: &mut AppState, size: egui::Vec2) -> egui::
     let action = if isolated { Action::UnhideAll } else { Action::HideUnselected };
     let enabled = isolated || !state.doc.selection().objects.is_empty();
     let tip = if isolated { t!("shell.toolbar.isolate_off") } else { t!("shell.toolbar.isolate_on") };
-    let r = strip_button(ui, size, isolated, enabled, tip, icon(crate::icons::Icon::Eye));
+    let r = strip_button(ui, size, isolated, enabled, tip, Tint::Neutral, icon(crate::icons::Icon::Eye));
     let r = r.on_hover_ui(|ui| {
         ui.label(RichText::new(tooltip_with_shortcut(tip, state.keys.shortcut(action))).strong());
     });

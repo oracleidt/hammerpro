@@ -515,6 +515,59 @@ pub fn model_lod_ui(ui: &mut Ui, lod: &mut crate::settings::ModelLodSettings) ->
     changed
 }
 
+pub fn dropdown(ui: &mut Ui, id_salt: &str, label: &str, highlight: bool, add: impl FnOnce(&mut Ui)) -> egui::Response {
+    let text = egui::RichText::new(format!("{}  \u{23f7}", label.trim_end_matches([':', ' '])));
+    let text = if highlight { text.color(crate::theme::warning()).strong() } else { text };
+    let id = ui.make_persistent_id(("hp_dropdown", id_salt));
+    let open = egui::Popup::is_id_open(ui.ctx(), id);
+    let r = ui.add(egui::Button::selectable(open, text));
+    egui::Popup::menu(&r).id(id).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        ui.set_min_width(200.0);
+        ui.spacing_mut().item_spacing.y = 6.0;
+        add(ui);
+        if ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+            ui.close();
+        }
+    });
+    r
+}
+
+pub fn tab(ui: &mut Ui, selected: bool, label: &str) -> egui::Response {
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    let galley = ui.painter().layout_no_wrap(label.to_owned(), font, ui.visuals().text_color());
+    let size = egui::vec2(galley.size().x + 14.0, ui.spacing().interact_size.y + 4.0);
+    let (rect, r) = ui.allocate_exact_size(size, egui::Sense::click());
+    r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, ui.is_enabled(), selected, label));
+    if ui.is_rect_visible(rect) {
+        let hover = ui.ctx().animate_bool_with_time(r.id.with("hover"), r.hovered() && !selected, 0.12);
+        let on = ui.ctx().animate_bool_with_time(r.id.with("on"), selected, 0.18);
+        let painter = ui.painter();
+        if hover > 0.0 {
+            painter.rect_filled(rect.shrink(1.0), 4.0, ui.visuals().widgets.hovered.weak_bg_fill.gamma_multiply(hover));
+        }
+        let weak = ui.visuals().weak_text_color();
+        let strong = ui.visuals().strong_text_color();
+        let color = weak.lerp_to_gamma(strong, on.max(hover * 0.6));
+        let pos = egui::pos2(rect.center().x - galley.size().x * 0.5, rect.center().y - galley.size().y * 0.5 - 1.0);
+        painter.galley_with_override_text_color(pos, galley, color);
+        if on > 0.0 {
+            let w = rect.width() * on;
+            let line = egui::Rect::from_center_size(
+                egui::pos2(rect.center().x, rect.bottom() - 1.5),
+                egui::vec2(w - 6.0, 2.5),
+            );
+            painter.rect_filled(line, 1.25, crate::theme::accent());
+        }
+    }
+    r
+}
+
+pub fn menu_heading(ui: &mut Ui, text: &str) {
+    ui.label(
+        egui::RichText::new(text.trim_end_matches([':', ' '])).small().strong().color(ui.visuals().weak_text_color()),
+    );
+}
+
 pub fn vsep(ui: &mut Ui) {
     let height = ui.spacing().interact_size.y;
     let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.spacing().item_spacing.x + 2.0, height), egui::Sense::hover());

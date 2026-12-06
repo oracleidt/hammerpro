@@ -172,3 +172,7 @@ For AI assistants: `carve`, `hollow`, `merge_brushes` (`convex_hull` true for Me
 
 ---
 [Back to the documentation index](../README.md)
+
+## Make a 3D skybox from the selection
+
+**Tools > Make a 3D skybox from the selection** (`make_3d_skybox`) copies the selected part of the map at 1/16 scale, textures included, under the map, closes it with `tools/toolsskybox` walls and adds the `sky_camera` (scale 16) at the point that matches the world origin, so the copy shows around the map in game. Props in the copy get `modelscale` 0.0625. One undo step.

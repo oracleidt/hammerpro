@@ -13,12 +13,12 @@ use hp_editor::optimize::{Finding, OptimizeReport, sort_findings};
 use hp_editor::{Document, Id, ObjRef};
 use hp_geom::Aabb;
 
-const STACK: usize = 64 << 20;
+pub(crate) const STACK: usize = 64 << 20;
 const MEASURE_MARGIN: u64 = 30;
 const AUTO_FULL_MAX: usize = 4000;
 const AREAPORTAL: &str = "TOOLS/TOOLSAREAPORTAL";
 
-struct ByName;
+pub(crate) struct ByName;
 
 impl hp_bspc::MaterialSource for ByName {
     fn facts(&self, name: &str) -> hp_bspc::MaterialFacts {

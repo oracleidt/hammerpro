@@ -128,6 +128,7 @@ mod tests {
         state.notify(hp_app::Severity::Success, "Opened map.vmf in 12 ms");
         state.notify(hp_app::Severity::Warning, "Nothing to paste");
         state.toasts.push_keyed("speed", hp_app::Severity::Info, "Camera speed 400");
+        state.settings.ui.show_console = true;
         let live = state.toasts.live().to_vec();
         let shown: Vec<&str> = live.iter().filter(|t| !repeats_console(&state, t)).map(|t| t.text.as_str()).collect();
         assert_eq!(shown, ["Nothing to paste", "Camera speed 400"], "the console shows the routine line");

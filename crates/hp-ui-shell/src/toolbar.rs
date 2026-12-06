@@ -1037,8 +1037,12 @@ fn compile_button(ui: &mut Ui, state: &AppState) -> CompileResponse {
 fn paint_compile_idle(ui: &Ui, r: &egui::Response, rect: egui::Rect) {
     use egui::emath::GuiRounding as _;
     let painter = ui.painter();
-    let accent = hp_app::theme::accent();
-    let on_accent = hp_app::theme::on_accent();
+    let (accent, on_accent) = if hp_app::theme::is_monochrome() {
+        (hp_app::theme::accent(), hp_app::theme::on_accent())
+    } else {
+        let build = hp_app::theme::tint(hp_app::theme::Tint::Build);
+        (build, hp_app::theme::ink_on(build))
+    };
     let (hover, press) = hp_app::widgets::hover_amounts(ui, r);
     let mut fill = accent.lerp_to_gamma(on_accent, hover * 0.12 + press * 0.12);
     let mut ink = on_accent;

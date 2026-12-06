@@ -16,7 +16,8 @@ use crate::props::ModelSource;
 
 type Faces = [[Vec<Vec3A>; 6]; 2];
 
-pub(crate) const DEFAULT_SIZE: u32 = 32;
+pub(crate) const DEFAULT_SIZE: u32 = 128;
+const SKY_DEFAULT_SIZE: u32 = 32;
 const MAX_SIZE: u32 = 1024;
 const MIN_SIZE: u32 = 4;
 const PAK_BUDGET: u64 = 96 << 20;
@@ -121,13 +122,13 @@ pub(crate) fn plan(map: &str, cubes: &[([i32; 3], i32)], passes: [bool; 2]) -> (
         }
         jobs.push(Job { name, origin: Some(*origin), size: pixels(*size) });
     }
-    jobs.push(Job { name: format!("materials/maps/{map}/cubemapdefault"), origin: None, size: DEFAULT_SIZE });
+    jobs.push(Job { name: format!("materials/maps/{map}/cubemapdefault"), origin: None, size: SKY_DEFAULT_SIZE });
     let cost = |jobs: &[Job]| -> u64 {
         jobs.iter().map(|j| (0..2).filter(|p| passes[*p]).map(|p| bytes_for(j.size, p == 1)).sum::<u64>()).sum()
     };
     let mut shrunk = false;
     while cost(&jobs) > PAK_BUDGET {
-        let Some(big) = jobs.iter_mut().filter(|j| j.size > DEFAULT_SIZE).max_by_key(|j| j.size) else { break };
+        let Some(big) = jobs.iter_mut().filter(|j| j.size > SKY_DEFAULT_SIZE).max_by_key(|j| j.size) else { break };
         big.size /= 2;
         shrunk = true;
     }

@@ -314,6 +314,10 @@ fn read_cubemaps(bsp: &hp_bsp::Bsp, path: &Path) -> Vec<world::WorldCubemap> {
 
 const LIGHT_CLASSES: [&str; 4] = ["light", "light_spot", "light_glspot", "light_environment"];
 
+pub(crate) fn world_of(bsp: &hp_bsp::Bsp, leaf_version: u32) -> Option<BspWorld> {
+    read_world(bsp, None, leaf_version)
+}
+
 fn read_world(bsp: &hp_bsp::Bsp, vis: Option<&BspVis>, leaf_version: u32) -> Option<BspWorld> {
     let lump = |i: usize| bsp.lump(i).map(|c| c.into_owned()).unwrap_or_default();
     let mut faces = lump(lump::FACES);

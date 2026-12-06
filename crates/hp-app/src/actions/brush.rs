@@ -14,6 +14,7 @@ action_list! { brush_actions {
     NodrawHiddenFaces => "nodraw_hidden_faces", Tools, ToolsBrushMisc, None, Ready;
     NodrawUnderDisplacements => "nodraw_under_displacements", Tools, ToolsBrushMisc, sc(CTRL_ALT, Key::C), Ready;
     FillWithWater => "fill_with_water", Tools, ToolsBrushMisc, sc(CTRL_ALT, Key::W), Ready;
+    Make3dSkybox => "make_3d_skybox", Tools, ToolsBrushMisc, None, Ready;
     TieEachToEntity => "tie_each_to_entity", Tools, ToolsBrushMisc, sc(CTRL_SHIFT, Key::T), Ready;
     ConvertToDetail => "convert_to_detail", Tools, ToolsBrushMisc, sc(CTRL_ALT, Key::D), Ready;
     SelectDetailCandidates => "select_detail_candidates", Tools, ToolsBrushMisc, None, Ready;
@@ -50,7 +51,8 @@ pub(super) fn enabled(state: &AppState, action: Action) -> Option<bool> {
         | Action::TieEachToEntity
         | Action::ConvertToDetail
         | Action::NodrawUnderDisplacements
-        | Action::FillWithWater => !sel.objects.is_empty(),
+        | Action::FillWithWater
+        | Action::Make3dSkybox => !sel.objects.is_empty(),
         Action::MakeHintBrush | Action::InsetFace => !sel.faces.is_empty(),
         Action::RoadsideEdit => state.doc.selected_roadside_piece().is_some(),
         Action::SplineEdit | Action::SplineBake => !sel.objects.is_empty(),
@@ -80,7 +82,27 @@ pub(super) const TR: TrTable = &[
     ("action.nodraw_under_displacements", "Nodraw blocks under displacements", "Blocs nodraw sous les displacements"),
     ("shell.undo.nodraw_under_displacements", "Nodraw under displacements", "Blocs nodraw sous les displacements"),
     ("brush.nodraw_under_done", "{0} nodraw blocks under the displacements", "{0} blocs nodraw sous les displacements"),
+    ("brush.nodraw_need_disp", "Select displacements first", "Sélectionnez d'abord des displacements"),
+    ("brush.nodraw_size", "Block size", "Taille des blocs"),
+    (
+        "brush.nodraw_size_tip",
+        "Fills the space behind the selected displacements, whatever way they face, without crossing them. Smaller blocks follow the surface closer with more brushes. The views show the blocks before you apply.",
+        "Remplit l'espace derrière les displacements sélectionnés, quelle que soit leur orientation, sans les traverser. Des blocs plus petits suivent mieux la surface avec plus de brushes. Les vues montrent les blocs avant d'appliquer.",
+    ),
+    ("brush.nodraw_count", "{0} blocks", "{0} blocs"),
+    (
+        "brush.nodraw_capped",
+        "(size raised to {0} to stay under 4096 blocks)",
+        "(taille montée à {0} pour rester sous 4096 blocs)",
+    ),
     ("action.fill_with_water", "Fill with water", "Remplir d'eau"),
+    ("action.make_3d_skybox", "Make a 3D skybox from the selection", "Créer une skybox 3D depuis la sélection"),
+    ("shell.undo.make_3d_skybox", "Make 3D skybox", "Création de skybox 3D"),
+    (
+        "brush.skybox_done",
+        "3D skybox made: a 1/16 copy under the map, closed by sky walls, with its sky_camera",
+        "Skybox 3D créée : une copie au 1/16 sous la map, fermée par des murs de ciel, avec sa sky_camera",
+    ),
     ("shell.undo.fill_with_water", "Fill with water", "Remplissage d'eau"),
     ("brush.water_done", "Water added with {0}", "Eau ajoutée avec {0}"),
     ("action.tie_each_to_entity", "Tie each to its own entity", "Lier chacun à sa propre entité"),

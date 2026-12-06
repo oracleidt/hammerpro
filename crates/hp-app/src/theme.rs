@@ -25,7 +25,46 @@ const fn g(v: u8) -> Color32 {
     Color32::from_gray(v)
 }
 
+const fn c(r: u8, gr: u8, b: u8) -> Color32 {
+    Color32::from_rgb(r, gr, b)
+}
+
 pub const DARK: Palette = Palette {
+    bg0: c(0x15, 0x17, 0x1A),
+    bg1: c(0x1E, 0x21, 0x25),
+    bg2: c(0x25, 0x28, 0x2D),
+    bg3: c(0x2E, 0x32, 0x38),
+    bg4: c(0x3A, 0x3F, 0x47),
+    border: c(0x34, 0x38, 0x3F),
+    border_strong: c(0x50, 0x57, 0x61),
+    selection: c(0x2C, 0x4A, 0x70),
+    text: c(0xE4, 0xE7, 0xEB),
+    text_weak: c(0x9A, 0xA2, 0xAD),
+    text_faint: c(0x6A, 0x72, 0x7D),
+    strong: g(0xFF),
+    inverse: c(0x15, 0x17, 0x1A),
+};
+
+pub const LIGHT: Palette = Palette {
+    bg0: g(0xFF),
+    bg1: c(0xF1, 0xF3, 0xF6),
+    bg2: c(0xFA, 0xFB, 0xFC),
+    bg3: c(0xE3, 0xE7, 0xEC),
+    bg4: c(0xD5, 0xDB, 0xE2),
+    border: c(0xD0, 0xD6, 0xDD),
+    border_strong: c(0xA9, 0xB2, 0xBD),
+    selection: c(0xBF, 0xD8, 0xF6),
+    text: c(0x16, 0x1A, 0x1F),
+    text_weak: c(0x5E, 0x67, 0x72),
+    text_faint: c(0x93, 0x9B, 0xA6),
+    strong: g(0x00),
+    inverse: g(0xFF),
+};
+
+pub const DEFAULT_ACCENT: Color32 = c(0x4C, 0x9B, 0xFF);
+pub const DEFAULT_ACCENT_LIGHT: Color32 = c(0x1F, 0x6F, 0xD6);
+
+pub const MONO_DARK: Palette = Palette {
     bg0: g(0x0A),
     bg1: g(0x11),
     bg2: g(0x18),
@@ -41,7 +80,7 @@ pub const DARK: Palette = Palette {
     inverse: g(0x0A),
 };
 
-pub const LIGHT: Palette = Palette {
+pub const MONO_LIGHT: Palette = Palette {
     bg0: g(0xFF),
     bg1: g(0xF4),
     bg2: g(0xFB),
@@ -58,19 +97,30 @@ pub const LIGHT: Palette = Palette {
 };
 
 static IS_DARK: AtomicBool = AtomicBool::new(true);
+static MONO: AtomicBool = AtomicBool::new(false);
+
+pub fn set_monochrome(on: bool) {
+    MONO.store(on, Ordering::Relaxed);
+}
+
+pub fn is_monochrome() -> bool {
+    MONO.load(Ordering::Relaxed)
+}
 
 pub fn is_dark() -> bool {
     IS_DARK.load(Ordering::Relaxed)
 }
 
 pub fn palette() -> &'static Palette {
-    if is_dark() { &DARK } else { &LIGHT }
+    palette_of(if is_dark() { ThemeChoice::Dark } else { ThemeChoice::Light })
 }
 
 pub fn palette_of(theme: ThemeChoice) -> &'static Palette {
-    match theme {
-        ThemeChoice::Dark => &DARK,
-        ThemeChoice::Light => &LIGHT,
+    match (theme, is_monochrome()) {
+        (ThemeChoice::Dark, false) => &DARK,
+        (ThemeChoice::Light, false) => &LIGHT,
+        (ThemeChoice::Dark, true) => &MONO_DARK,
+        (ThemeChoice::Light, true) => &MONO_LIGHT,
     }
 }
 
@@ -81,9 +131,17 @@ pub fn set_accent(color: Option<[u8; 3]>) {
     ACCENT_RGB.store(packed, Ordering::Relaxed);
 }
 
-pub fn accent_color() -> Option<Color32> {
+pub fn custom_accent() -> Option<Color32> {
     let v = ACCENT_RGB.load(Ordering::Relaxed);
     (v & 0x0100_0000 != 0).then(|| Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8))
+}
+
+pub fn accent_color() -> Option<Color32> {
+    accent_for(is_dark())
+}
+
+fn accent_for(dark: bool) -> Option<Color32> {
+    custom_accent().or_else(|| (!is_monochrome()).then_some(if dark { DEFAULT_ACCENT } else { DEFAULT_ACCENT_LIGHT }))
 }
 
 fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
@@ -94,6 +152,10 @@ fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
 fn readable_on(c: Color32) -> Color32 {
     let l = 0.2126 * f32::from(c.r()) + 0.7152 * f32::from(c.g()) + 0.0722 * f32::from(c.b());
     if l > 150.0 { g(0x0A) } else { g(0xFF) }
+}
+
+pub fn ink_on(c: Color32) -> Color32 {
+    readable_on(c)
 }
 
 fn tinted_selection(p: &Palette, accent: Color32) -> Color32 {
@@ -130,24 +192,118 @@ pub fn border() -> Color32 {
     palette().border
 }
 
+pub const INFO_DARK: Color32 = c(0x6C, 0xB4, 0xFF);
+pub const SUCCESS_DARK: Color32 = c(0x5C, 0xCB, 0x7E);
+pub const WARNING_DARK: Color32 = c(0xF2, 0xB8, 0x4B);
+pub const ERROR_DARK: Color32 = c(0xF2, 0x66, 0x60);
+pub const INFO_LIGHT: Color32 = c(0x1D, 0x6C, 0xC9);
+pub const SUCCESS_LIGHT: Color32 = c(0x1F, 0x8A, 0x45);
+pub const WARNING_LIGHT: Color32 = c(0xA8, 0x68, 0x00);
+pub const ERROR_LIGHT: Color32 = c(0xC6, 0x2B, 0x26);
+
+fn hued(dark: Color32, light: Color32, mono: Color32) -> Color32 {
+    if is_monochrome() {
+        mono
+    } else if is_dark() {
+        dark
+    } else {
+        light
+    }
+}
+
 pub fn info() -> Color32 {
-    palette().text_weak
+    hued(INFO_DARK, INFO_LIGHT, palette().text_weak)
 }
 
 pub fn success() -> Color32 {
-    palette().text
+    hued(SUCCESS_DARK, SUCCESS_LIGHT, palette().text)
 }
 
 pub fn warning() -> Color32 {
-    palette().strong
+    hued(WARNING_DARK, WARNING_LIGHT, palette().strong)
 }
 
 pub fn error() -> Color32 {
-    palette().strong
+    hued(ERROR_DARK, ERROR_LIGHT, palette().strong)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Tint {
+    Neutral,
+    Brush,
+    Entity,
+    Nature,
+    Material,
+    Cut,
+    Shape,
+    Terrain,
+    Helper,
+    Build,
+}
+
+impl Tint {
+    pub const ALL: [Tint; 10] = [
+        Tint::Neutral,
+        Tint::Brush,
+        Tint::Entity,
+        Tint::Nature,
+        Tint::Material,
+        Tint::Cut,
+        Tint::Shape,
+        Tint::Terrain,
+        Tint::Helper,
+        Tint::Build,
+    ];
+
+    fn rgb(self, dark: bool) -> Color32 {
+        match (self, dark) {
+            (Tint::Neutral, true) => c(0xD8, 0xDC, 0xE1),
+            (Tint::Neutral, false) => c(0x3A, 0x41, 0x4A),
+            (Tint::Brush, true) => c(0xF2, 0xA1, 0x4E),
+            (Tint::Brush, false) => c(0xC2, 0x6A, 0x12),
+            (Tint::Entity, true) => c(0xE5, 0x7B, 0xD4),
+            (Tint::Entity, false) => c(0xB0, 0x3A, 0x9E),
+            (Tint::Nature, true) => c(0x7F, 0xD0, 0x6C),
+            (Tint::Nature, false) => c(0x3A, 0x8F, 0x2B),
+            (Tint::Material, true) => c(0xB7, 0x93, 0xF5),
+            (Tint::Material, false) => c(0x7A, 0x4F, 0xD0),
+            (Tint::Cut, true) => c(0xF2, 0x76, 0x72),
+            (Tint::Cut, false) => c(0xC2, 0x33, 0x2E),
+            (Tint::Shape, true) => c(0xEC, 0xCB, 0x5A),
+            (Tint::Shape, false) => c(0x9A, 0x74, 0x00),
+            (Tint::Terrain, true) => c(0xD6, 0xA2, 0x6E),
+            (Tint::Terrain, false) => c(0x96, 0x5F, 0x2A),
+            (Tint::Helper, true) => c(0x5E, 0xCC, 0xE0),
+            (Tint::Helper, false) => c(0x10, 0x84, 0x9C),
+            (Tint::Build, true) => c(0x5C, 0xCB, 0x7E),
+            (Tint::Build, false) => c(0x1F, 0x8A, 0x45),
+        }
+    }
+}
+
+pub fn tint(t: Tint) -> Color32 {
+    if is_monochrome() { palette().text } else { t.rgb(is_dark()) }
+}
+
+pub fn tint_idle(t: Tint) -> Color32 {
+    if is_monochrome() { palette().text } else { mix(t.rgb(is_dark()), palette().text, 0.25) }
+}
+
+pub fn tint_bg(t: Tint) -> Color32 {
+    if is_monochrome() { palette().selection } else { mix(palette().bg2, t.rgb(is_dark()), 0.32) }
 }
 
 pub fn bar_fill(severity: crate::Severity) -> Color32 {
     let dark = is_dark();
+    if !is_monochrome() {
+        let base = palette().bg3;
+        return match severity {
+            crate::Severity::Info => mix(base, info(), 0.55),
+            crate::Severity::Success => mix(base, success(), 0.55),
+            crate::Severity::Warning => mix(base, warning(), 0.6),
+            crate::Severity::Error => mix(base, error(), 0.6),
+        };
+    }
     match severity {
         crate::Severity::Info | crate::Severity::Success => palette().selection,
         crate::Severity::Warning => g(if dark { 0x5E } else { 0xA6 }),
@@ -165,12 +321,12 @@ pub fn fraction_severity(fraction: f64, warn_at: f64) -> crate::Severity {
     }
 }
 
-pub const ACCENT: Color32 = DARK.strong;
-pub const ACCENT_BG: Color32 = DARK.selection;
-pub const COLOR_INFO: Color32 = DARK.text_weak;
-pub const COLOR_SUCCESS: Color32 = DARK.text;
-pub const COLOR_WARNING: Color32 = DARK.strong;
-pub const COLOR_ERROR: Color32 = DARK.strong;
+pub const ACCENT: Color32 = MONO_DARK.strong;
+pub const ACCENT_BG: Color32 = MONO_DARK.selection;
+pub const COLOR_INFO: Color32 = MONO_DARK.text_weak;
+pub const COLOR_SUCCESS: Color32 = MONO_DARK.text;
+pub const COLOR_WARNING: Color32 = MONO_DARK.strong;
+pub const COLOR_ERROR: Color32 = MONO_DARK.strong;
 pub const AXIS_X: Color32 = Color32::from_rgb(235, 80, 80);
 pub const AXIS_Y: Color32 = Color32::from_rgb(110, 210, 90);
 pub const AXIS_Z: Color32 = Color32::from_rgb(80, 140, 255);
@@ -187,7 +343,7 @@ pub const WINDOW_RADIUS: u8 = 8;
 pub const MENU_RADIUS: u8 = 6;
 
 pub fn visuals(theme: ThemeChoice) -> Visuals {
-    visuals_with(theme, accent_color())
+    visuals_with(theme, accent_for(theme == ThemeChoice::Dark))
 }
 
 pub fn visuals_with(theme: ThemeChoice, accent: Option<Color32>) -> Visuals {
@@ -196,7 +352,7 @@ pub fn visuals_with(theme: ThemeChoice, accent: Option<Color32>) -> Visuals {
         let p = palette_of(theme);
         let sel = tinted_selection(p, a);
         v.selection.bg_fill = sel;
-        v.selection.stroke = Stroke::new(1.0, a);
+        v.selection.stroke = Stroke::new(1.0, readable_on(sel));
         v.hyperlink_color = a;
         v.text_cursor.stroke = Stroke::new(2.0, a);
         v.ime_composition.active_underline_stroke = Stroke::new(2.0, a);
@@ -218,7 +374,13 @@ fn gray_visuals(theme: ThemeChoice) -> Visuals {
     v.weak_text_color = Some(p.text_weak);
     v.panel_fill = p.bg1;
     v.window_fill = p.bg2;
-    v.faint_bg_color = if dark { g(0x15) } else { g(0xF0) };
+    v.faint_bg_color = if is_monochrome() {
+        if dark { g(0x15) } else { g(0xF0) }
+    } else if dark {
+        c(0x1A, 0x1C, 0x20)
+    } else {
+        c(0xEA, 0xED, 0xF1)
+    };
     v.extreme_bg_color = p.bg0;
     v.text_edit_bg_color = Some(p.bg0);
     v.code_bg_color = p.bg0;
@@ -231,8 +393,20 @@ fn gray_visuals(theme: ThemeChoice) -> Visuals {
     v.popup_shadow =
         egui::Shadow { offset: [0, 4], blur: 12, spread: 0, color: Color32::from_black_alpha(shadow_alpha) };
     v.hyperlink_color = p.strong;
-    v.warn_fg_color = p.strong;
-    v.error_fg_color = p.strong;
+    v.warn_fg_color = if is_monochrome() {
+        p.strong
+    } else if dark {
+        WARNING_DARK
+    } else {
+        WARNING_LIGHT
+    };
+    v.error_fg_color = if is_monochrome() {
+        p.strong
+    } else if dark {
+        ERROR_DARK
+    } else {
+        ERROR_LIGHT
+    };
     v.selection.bg_fill = p.selection;
     v.selection.stroke = Stroke::new(1.0, p.strong);
     v.text_cursor.stroke = Stroke::new(2.0, p.strong);
@@ -360,9 +534,11 @@ mod tests {
     }
 
     #[test]
-    fn both_themes_are_black_and_white_only() {
+    fn monochrome_themes_are_black_and_white_only() {
+        let _guard = crate::testing::lang_lock();
+        set_monochrome(true);
         for theme in [ThemeChoice::Dark, ThemeChoice::Light] {
-            let v = visuals(theme);
+            let v = visuals_with(theme, None);
             for (name, c) in visuals_colors(&v) {
                 assert!(is_gray(c), "{theme:?} {name} has a hue: {c:?}");
             }
@@ -384,10 +560,32 @@ mod tests {
             ] {
                 assert!(is_gray(c), "{theme:?} palette has a hue: {c:?}");
             }
+            assert!(Tint::ALL.iter().all(|t| is_gray(tint(*t))));
         }
         for c in [ACCENT, ACCENT_BG, COLOR_INFO, COLOR_SUCCESS, COLOR_WARNING, COLOR_ERROR] {
             assert!(is_gray(c));
         }
+        set_monochrome(false);
+    }
+
+    #[test]
+    fn colored_theme_gives_meaning_with_hues() {
+        let _guard = crate::testing::lang_lock();
+        set_monochrome(false);
+        set_accent(None);
+        let ctx = egui::Context::default();
+        apply(&ctx, ThemeChoice::Dark, 1.0);
+        assert!(!is_gray(accent()) && !is_gray(warning()) && !is_gray(error()) && !is_gray(success()));
+        let tints: Vec<Color32> = Tint::ALL.iter().map(|t| tint(*t)).collect();
+        for (i, a) in tints.iter().enumerate() {
+            for b in &tints[i + 1..] {
+                assert_ne!(a, b, "every kind of tool has its own color");
+            }
+        }
+        assert!(tints[1..].iter().all(|c| !is_gray(*c)));
+        let v = ctx.global_style().visuals.clone();
+        assert!(!is_gray(v.selection.bg_fill), "selected widgets carry the accent");
+        assert!(luma(v.selection.stroke.color) > 200, "selected text stays readable on the accent");
     }
 
     fn luma(c: Color32) -> i32 {
@@ -403,8 +601,10 @@ mod tests {
         for p in [&DARK, &LIGHT] {
             assert!((luma(p.text) - luma(p.bg1)).abs() > 180, "primary text contrast");
             assert!((luma(p.text_weak) - luma(p.bg1)).abs() > 70, "secondary text contrast");
-            assert!((luma(p.strong) - luma(p.inverse)).abs() > 240, "inverted fills");
-            assert!((luma(p.selection) - luma(p.bg4)).abs() >= 20, "selected differs from hovered");
+            assert!((luma(p.strong) - luma(p.inverse)).abs() > 225, "inverted fills");
+            let distance: i32 =
+                [0, 1, 2].iter().map(|&k| (i32::from(p.selection[k]) - i32::from(p.bg4[k])).abs()).sum();
+            assert!(distance >= 20, "selected differs from hovered");
             assert!((luma(p.border) - luma(p.bg1)).abs() >= 20, "hairlines show on panels");
         }
     }
@@ -610,6 +810,7 @@ mod tests {
     #[test]
     fn tokens_follow_the_applied_theme() {
         let _guard = crate::testing::lang_lock();
+        set_monochrome(true);
         let ctx = egui::Context::default();
         apply(&ctx, ThemeChoice::Light, 1.0);
         assert_eq!(accent(), Color32::BLACK);
@@ -618,8 +819,9 @@ mod tests {
         apply(&ctx, ThemeChoice::Dark, 1.0);
         assert_eq!(accent(), Color32::WHITE);
         assert_eq!(error(), Color32::WHITE);
-        assert_eq!(text_weak(), DARK.text_weak);
+        assert_eq!(text_weak(), MONO_DARK.text_weak);
         assert!(ctx.global_style().visuals.dark_mode);
+        set_monochrome(false);
     }
 
     #[test]

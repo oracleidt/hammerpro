@@ -71,6 +71,20 @@ impl SettingsDialog {
             });
             ui.end_row();
 
+            ui.label(t!("shell.settings.monochrome"));
+            let mut mono = state.settings.ui.monochrome;
+            if ui
+                .checkbox(&mut mono, t!("shell.settings.monochrome_on"))
+                .on_hover_text(t!("shell.settings.monochrome_tip"))
+                .changed()
+            {
+                state.settings.ui.monochrome = mono;
+                state.settings_dirty = true;
+                hp_app::theme::set_monochrome(mono);
+                hp_app::theme::apply(ui.ctx(), state.settings.ui.theme, state.settings.ui.ui_scale);
+            }
+            ui.end_row();
+
             ui.label(t!("shell.settings.ui_scale"));
             ui.horizontal(|ui| {
                 let mut scale = self.ui_scale_edit.unwrap_or(state.settings.ui.ui_scale);
@@ -338,7 +352,9 @@ pub(super) fn reset(state: &mut AppState) {
     s.ui.theme = d.theme;
     s.ui.ui_scale = d.ui_scale;
     s.ui.accent_color = d.accent_color;
+    s.ui.monochrome = d.monochrome;
     hp_app::theme::set_accent(d.accent_color);
+    hp_app::theme::set_monochrome(d.monochrome);
     s.ui.background_image = d.background_image;
     s.ui.background_opacity = d.background_opacity;
     s.ui.background_offset = d.background_offset;
@@ -368,7 +384,14 @@ pub(crate) const TR: TrTable = &[
     ("shell.settings.theme_dark", "Dark", "Sombre"),
     ("shell.settings.theme_light", "Light", "Clair"),
     ("shell.settings.accent", "Accent color", "Couleur d'accent"),
-    ("shell.settings.accent_none", "Black and white", "Noir et blanc"),
+    ("shell.settings.accent_none", "Default", "Par défaut"),
+    ("shell.settings.monochrome", "Colors", "Couleurs"),
+    ("shell.settings.monochrome_on", "Black and white interface", "Interface en noir et blanc"),
+    (
+        "shell.settings.monochrome_tip",
+        "Draw the panels, icons and messages in black and white only, like Hammer Pro 2.3. The views keep their colors.",
+        "Dessine les panneaux, icônes et messages uniquement en noir et blanc, comme Hammer Pro 2.3. Les vues gardent leurs couleurs.",
+    ),
     ("shell.settings.accent_custom", "Custom color", "Couleur personnalisée"),
     ("shell.settings.ui_scale", "Interface scale", "Échelle de l'interface"),
     ("shell.settings.show_fps", "Show frame rate", "Afficher les images par seconde"),

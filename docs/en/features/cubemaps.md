@@ -74,3 +74,5 @@ The actions `show_cubemaps` and `toggle_cubemap_assignment` work with `run_actio
 - [Optimizing a map](../guides/optimizing-a-map.md)
 - [Lighting preview](lighting-preview.md): cubemap reflections in the 3D view
 - [Cubemaps in the compiler](../compiler/cubemaps.md): how VBSP assigns them and how to build them
+
+Built cubemaps of an `env_cubemap` left at the default size are rendered at 128 x 128, and `-autocubemaps` picks 64, 128 or 256 from the area each cubemap reflects.

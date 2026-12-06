@@ -91,6 +91,8 @@ pub struct HealthRuntime {
     pub show_detail: bool,
     pub costs: Option<Arc<RenderCosts>>,
     pub world: Option<Arc<hp_editor::limits::world::BspWorld>>,
+    pub live_world: Option<Arc<hp_editor::limits::world::BspWorld>>,
+    pub live_serial: u64,
     pub pvs_cost: Option<RenderCost>,
     pub play_from: Option<DVec3>,
     pub play_open_doors: Vec<String>,

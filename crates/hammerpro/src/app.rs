@@ -85,6 +85,7 @@ pub struct HammerProApp {
     pub(crate) pending: Option<PendingOp>,
     pub(crate) allow_close: bool,
     pub(crate) hollow_prompt: Option<crate::prompts::HollowPrompt>,
+    pub(crate) nodraw_prompt: Option<crate::prompts::NodrawPrompt>,
     pub(crate) recover_prompt: Option<RecoverPrompt>,
     pub(crate) crash_prompt: Option<PendingCrash>,
     pub(crate) compile_exit_prompt: bool,
@@ -314,6 +315,7 @@ impl HammerProApp {
         settings.sync_game();
         hp_app::i18n::set_lang(cli.lang.unwrap_or(settings.language));
         hp_app::theme::set_accent(settings.ui.accent_color);
+        hp_app::theme::set_monochrome(settings.ui.monochrome);
         hp_app::fonts::install(&cc.egui_ctx);
         hp_app::hover::install(&cc.egui_ctx);
         hp_app::theme::apply(&cc.egui_ctx, settings.ui.theme, settings.ui.ui_scale);
@@ -400,6 +402,7 @@ impl HammerProApp {
             pending: None,
             allow_close: false,
             hollow_prompt: None,
+            nodraw_prompt: None,
             recover_prompt: None,
             crash_prompt,
             compile_exit_prompt: false,
@@ -977,9 +980,10 @@ impl HammerProApp {
             self.shell.selection_bar(ui, &mut self.state);
             ui.separator();
             ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing.x = 2.0;
                 for (tab, label) in &tabs {
                     let selected = self.state.ui.right_tab == *tab;
-                    let response = ui.add(egui::Button::selectable(selected, label.as_str()));
+                    let response = hp_app::widgets::tab(ui, selected, label.as_str());
                     if response.clicked() {
                         self.state.ui.right_tab = *tab;
                     }
@@ -991,7 +995,12 @@ impl HammerProApp {
                         }
                     });
                 }
-                if ui.button(t!("dock.detach")).on_hover_text(t!("dock.detach_tip")).clicked() {
+                let float = ui.add(egui::Button::new("\u{29c9}").frame(false)).on_hover_text(format!(
+                    "{}\n{}",
+                    t!("dock.detach"),
+                    t!("dock.detach_tip")
+                ));
+                if float.clicked() {
                     self.state.settings.ui.floating_panels.insert(panel_key(self.state.ui.right_tab));
                     self.state.settings_dirty = true;
                 }
@@ -1078,6 +1087,7 @@ impl HammerProApp {
         self.unsaved_prompt(ctx);
         crate::particle_exit::show(self, ctx);
         self.hollow_dialog(ctx);
+        self.nodraw_fill_dialog(ctx);
         self.compile_exit_dialog(ctx);
         self.recover_dialog(ctx);
         self.crash_dialog(ctx);

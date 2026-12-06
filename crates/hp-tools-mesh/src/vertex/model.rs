@@ -1007,15 +1007,11 @@ pub(crate) fn snap_targets(doc: &Document, solids: &[DragSolid]) -> Vec<DVec3> {
         if !doc.is_solid_visible(id) {
             continue;
         }
-        let Some(node) = doc.scene().solid(id) else { continue };
-        let moving: &[usize] = solids.iter().find(|s| s.id == id).map_or(&[], |s| s.moving.as_slice());
-        let base = solids.iter().find(|s| s.id == id).map(|s| s.base.as_slice());
-        match base {
-            Some(points) => {
-                out.extend(points.iter().enumerate().filter(|(i, _)| !moving.contains(i)).map(|(_, p)| *p));
-            }
-            None => out.extend(node.geom.vertices()),
+        if solids.iter().any(|s| s.id == id) {
+            continue;
         }
+        let Some(node) = doc.scene().solid(id) else { continue };
+        out.extend(node.geom.vertices());
         if out.len() >= MAX_SNAP_TARGETS {
             out.truncate(MAX_SNAP_TARGETS);
             break;

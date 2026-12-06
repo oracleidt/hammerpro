@@ -241,3 +241,5 @@ Only the models inside a 3D view are animated; the far ones update less often an
 **View > Diagnostics > Compiled triangles** (`toggle_compiled_triangles`) draws over the map, in yellow, the edges of every triangle of the last compile, as VBSP split the faces and displacements, so you see what the game draws. It needs a compile of the map; the next compile updates it. Setting `render.compiled_triangles`.
 
 The 3D view takes the fog of the `fog_volume` the camera is in, and switches to the fog of the next volume as the camera moves into it.
+
+With **Compiled triangles** on, the triangles follow your edits live: the editor compiles the geometry in the background a moment after each change, so resizing or moving world brushes updates the triangles at once, without a full compile. Setting `render.live_triangles` (on by default; off shows only the last real compile).

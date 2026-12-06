@@ -172,3 +172,7 @@ Pour les assistants IA : `carve`, `hollow`, `merge_brushes` (`convex_hull` à tr
 
 ---
 [Retour à l'index de la documentation](../README.md)
+
+## Créer une skybox 3D depuis la sélection
+
+**Outils > Créer une skybox 3D depuis la sélection** (`make_3d_skybox`) copie la partie sélectionnée de la map à l'échelle 1/16, textures comprises, sous la map, la ferme avec des murs `tools/toolsskybox` et ajoute la `sky_camera` (échelle 16) au point qui correspond à l'origine du monde, pour que la copie s'affiche autour de la map en jeu. Les props de la copie reçoivent `modelscale` 0,0625. Une seule étape d'annulation.

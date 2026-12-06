@@ -595,3 +595,7 @@ Scripts/MCP : `mode geometry`, `effect relax`, `relax_strength 0.5`.
 ## Grille régulière
 
 **Grille régulière** dans la section Outils du panneau Displacement donne à chaque displacement sélectionné la même taille de grille, pour que le bruit et la peinture aient le même aspect sur des brushes de tailles différentes. Saisissez la distance en unités entre deux sommets, ou laissez **auto** pour la grille la plus fine de la sélection, puis **Appliquer**. Chaque displacement reçoit la puissance qui convient (2, 3 ou 4), et un brush trop grand pour la puissance 4 est découpé en brushes à displacement égaux, en gardant la forme, l'alpha et la texture. Fonctionne sur les displacements de faces de boîtes plates et alignées sur les axes ; les autres sont ignorés. Une seule étape d'annulation. MCP : `even_displacement_density`.
+
+## Fenêtre des blocs nodraw
+
+**Ctrl+Alt+C** ouvre maintenant une petite fenêtre : **Taille des blocs** règle le nombre de brushes (des blocs plus petits suivent mieux la surface avec plus de brushes), le nombre est affiché en direct et chaque vue prévisualise les blocs en cyan avant **Appliquer**. Cela marche sur les displacements de toute orientation (sols, murs, plafonds), en remplissant l'espace derrière la surface jusqu'à sa face de base.

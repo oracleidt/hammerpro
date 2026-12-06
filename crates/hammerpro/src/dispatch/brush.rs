@@ -64,6 +64,7 @@ const HANDLED: &[Action] = &[
     Action::NodrawHiddenFaces,
     Action::NodrawUnderDisplacements,
     Action::FillWithWater,
+    Action::Make3dSkybox,
     Action::InsetFace,
     Action::InsetInteractive,
     Action::ExtrudeInteractive,
@@ -173,11 +174,23 @@ impl Package for Brush {
             }
             Action::NodrawHiddenFaces => app.start_nodraw_scan(),
             Action::NodrawUnderDisplacements => {
-                let solids = app.selected_solids();
-                let cell = app.state.settings.mesh.disp_fill_cell;
-                let result = app.state.doc.nodraw_under_displacements(&solids, cell);
-                if let Some(ids) = app.report(action, result) {
-                    app.state.log(Severity::Info, tf!("brush.nodraw_under_done", ids.len()));
+                let solids: Vec<hp_editor::Id> = app
+                    .selected_solids()
+                    .into_iter()
+                    .filter(|id| app.state.doc.scene().solid(*id).is_some_and(|n| n.has_disp()))
+                    .collect();
+                if solids.is_empty() {
+                    app.state.notify(Severity::Info, t!("brush.nodraw_need_disp"));
+                } else {
+                    let cell = app.state.settings.mesh.disp_fill_cell;
+                    app.nodraw_prompt = Some(crate::prompts::NodrawPrompt::new(solids, cell));
+                }
+            }
+            Action::Make3dSkybox => {
+                let objs = app.selected();
+                let result = app.state.doc.skybox_from_selection(&objs, hp_editor::DEFAULT_SKY_SCALE);
+                if app.report(action, result).is_some() {
+                    app.state.log(Severity::Success, t!("brush.skybox_done"));
                 }
             }
             Action::FillWithWater => {

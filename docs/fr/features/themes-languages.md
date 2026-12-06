@@ -85,3 +85,7 @@ Voir [Ligne de commande](../reference/command-line.md).
 
 ---
 [Retour à l'index de la documentation](../README.md)
+
+## Couleurs
+
+L'interface utilise des gris ardoise neutres avec des couleurs qui ont un sens : l'accent bleu marque ce qui est sélectionné ou actif, les avertissements sont ambre, les erreurs rouges et les réussites vertes, le bouton Compiler est vert, et chaque outil de la palette a la couleur de sa famille (orange les brushes, rose les entités, vert la végétation, violet les matériaux, rouge les outils de coupe, jaune l'édition de forme, brun le terrain, cyan les aides). **Paramètres > Général > Couleurs > Interface en noir et blanc** (`ui.monochrome`) remet l'aspect noir et blanc ; les vues gardent leurs couleurs dans les deux cas. La console est fermée par défaut ; les compteurs de messages de la barre d'état et **Affichage > Console** l'ouvrent.

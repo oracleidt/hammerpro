@@ -66,6 +66,19 @@ pub fn weak(ui: &Ui) -> Color32 {
 }
 
 pub fn severity_color(visuals: &egui::Visuals, severity: Severity) -> Color32 {
+    if !hp_app::theme::is_monochrome() {
+        use hp_app::theme as th;
+        let dark = visuals.dark_mode;
+        return match (severity, dark) {
+            (Severity::Info, _) => visuals.weak_text_color(),
+            (Severity::Success, true) => th::SUCCESS_DARK,
+            (Severity::Success, false) => th::SUCCESS_LIGHT,
+            (Severity::Warning, true) => th::WARNING_DARK,
+            (Severity::Warning, false) => th::WARNING_LIGHT,
+            (Severity::Error, true) => th::ERROR_DARK,
+            (Severity::Error, false) => th::ERROR_LIGHT,
+        };
+    }
     match severity {
         Severity::Info => visuals.weak_text_color(),
         Severity::Success => visuals.text_color(),

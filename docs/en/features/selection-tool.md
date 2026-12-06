@@ -326,3 +326,7 @@ Pressing **R** on a prop whose angles were edited (one at a time or several at o
 
 ---
 [Back to the documentation index](../README.md)
+
+## Options bar
+
+The Select tool options fit in one row: **Pick** (object, vertex, edge, face) stays visible, and **Box**, **Transform** (handles, 3D stretch, rotation snap), **Gizmo**, **Filter** (shown in amber while a filter is active) and **Find** (select by class or material) open as dropdowns.

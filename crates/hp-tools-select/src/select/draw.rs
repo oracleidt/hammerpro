@@ -474,8 +474,16 @@ impl SelectTool {
                 }
             });
             hp_app::widgets::vsep(ui);
-            hp_app::widgets::keep_together(ui, "box", |ui| {
-                ui.label(t!("seltool.box")).on_hover_text(t!("seltool.box_tip"));
+            let box_mode = if self.centers_only {
+                t!("seltool.box.centers")
+            } else if self.box_inside {
+                t!("seltool.box.inside")
+            } else {
+                t!("seltool.box.touching")
+            };
+            let box_label = format!("{}: {box_mode}", t!("seltool.box").trim_end_matches([':', ' ']));
+            hp_app::widgets::dropdown(ui, "box", &box_label, false, |ui| {
+                hp_app::widgets::menu_heading(ui, t!("seltool.box_tip"));
                 for (inside, key) in [(false, "seltool.box.touching"), (true, "seltool.box.inside")] {
                     if ui
                         .add(egui::Button::selectable(!self.centers_only && self.box_inside == inside, t!(key)))
@@ -507,8 +515,8 @@ impl SelectTool {
                 }
             });
             hp_app::widgets::vsep(ui);
-            hp_app::widgets::keep_together(ui, "handles", |ui| {
-                ui.label(t!("seltool.handles")).on_hover_text(t!("seltool.handles_tip"));
+            hp_app::widgets::dropdown(ui, "transform", t!("seltool.transform"), false, |ui| {
+                hp_app::widgets::menu_heading(ui, t!("seltool.handles"));
                 for mode in HandleMode::ALL {
                     if ui
                         .add(egui::Button::selectable(self.handle_mode == mode, t!(mode.label_key())))
@@ -524,10 +532,8 @@ impl SelectTool {
                     state.settings_dirty = true;
                     self.hover.stretch = None;
                 }
-            });
-            hp_app::widgets::vsep(ui);
-            hp_app::widgets::keep_together(ui, "rotation_snap", |ui| {
-                ui.label(t!("seltool.rotation_snap")).on_hover_text(t!("seltool.rotation_snap_tip"));
+                ui.separator();
+                hp_app::widgets::menu_heading(ui, t!("seltool.rotation_snap"));
                 let mut step = state.settings.selection.rotation_step();
                 let r = ui
                     .add(
@@ -542,17 +548,19 @@ impl SelectTool {
                     state.settings.selection.rotation_snap_deg = step;
                     state.settings_dirty = true;
                 }
-                for preset in [5.0, 15.0, 22.5, 45.0] {
-                    let on = (state.settings.selection.rotation_step() - preset).abs() < 1e-9;
-                    if ui.add(egui::Button::selectable(on, format!("{preset}\u{b0}"))).clicked() {
-                        state.settings.selection.rotation_snap_deg = preset;
-                        state.settings_dirty = true;
+                ui.horizontal(|ui| {
+                    for preset in [5.0, 15.0, 22.5, 45.0] {
+                        let on = (state.settings.selection.rotation_step() - preset).abs() < 1e-9;
+                        if ui.add(egui::Button::selectable(on, format!("{preset}\u{b0}"))).clicked() {
+                            state.settings.selection.rotation_snap_deg = preset;
+                            state.settings_dirty = true;
+                        }
                     }
-                }
+                });
             });
             hp_app::widgets::vsep(ui);
-            hp_app::widgets::keep_together(ui, "gizmo", |ui| {
-                ui.label(t!("seltool.gizmo")).on_hover_text(t!("seltool.gizmo_tip"));
+            hp_app::widgets::dropdown(ui, "gizmo", t!("seltool.gizmo"), false, |ui| {
+                hp_app::widgets::menu_heading(ui, t!("seltool.gizmo_tip"));
                 if ui
                     .checkbox(&mut self.gizmo_visible, t!("seltool.gizmo.show"))
                     .on_hover_text(t!("seltool.gizmo.show_tip"))
@@ -609,7 +617,8 @@ impl SelectTool {
                     (hp_app::theme::success(), tf!("seltool.query.found", n))
                 }
             });
-            hp_app::widgets::keep_together(ui, "query", |ui| {
+            hp_app::widgets::dropdown(ui, "query", t!("seltool.find"), false, |ui| {
+                hp_app::widgets::menu_heading(ui, t!("seltool.query.tip"));
                 for (kind, key) in
                     [(QueryKind::Class, "seltool.query.class"), (QueryKind::Material, "seltool.query.material")]
                 {
@@ -659,11 +668,9 @@ impl SelectTool {
     }
 
     fn filter_ui(&mut self, ui: &mut egui::Ui, state: &mut AppState) {
-        hp_app::widgets::keep_together(ui, "filter", |ui| {
-            let active = state.runtime.selection.filter.is_active();
-            let title = egui::RichText::new(t!("seltool.filter"));
-            let title = if active { title.color(hp_app::theme::warning()).strong() } else { title };
-            ui.label(title).on_hover_text(t!("seltool.filter.tip"));
+        let active = state.runtime.selection.filter.is_active();
+        hp_app::widgets::dropdown(ui, "filter", t!("seltool.filter"), active, |ui| {
+            hp_app::widgets::menu_heading(ui, t!("seltool.filter.tip"));
             let id = ui.make_persistent_id("hp_sel_filter");
             let text = &mut self.filter_text;
             if text.as_str() != state.runtime.selection.filter.text() && !ui.memory(|m| m.has_focus(id)) {

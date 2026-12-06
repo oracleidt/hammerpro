@@ -154,7 +154,7 @@ MCP : `select_edge_loop`, `select_edge_ring` et `grow_edge_selection` (mode `gro
 
 ## Aimantation sur les autres sommets
 
-Pendant que vous déplacez des sommets dans une vue 2D ou sur un plan dans la vue 3D, le sommet déplacé saute sur tout autre sommet à moins de 10 pixels de la souris, du même brush ou d'un autre brush visible, pour que deux coins se rejoignent exactement. Maintenez **Alt** pour déplacer librement. Réglage `mesh.vertex_snap` (activé par défaut) pour `set_setting`.
+Pendant que vous déplacez des sommets dans une vue 2D ou sur un plan dans la vue 3D, le sommet déplacé saute sur tout sommet d'un autre brush visible à moins de 10 pixels de la souris (jamais sur son propre brush, ses voisins ne sont donc jamais fusionnés), pour que deux coins se rejoignent exactement. Maintenez **Alt** pour déplacer librement. Réglage `mesh.vertex_snap` (activé par défaut) pour `set_setting`.
 
 ## Astuces
 

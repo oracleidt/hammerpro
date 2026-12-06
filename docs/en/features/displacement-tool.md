@@ -595,3 +595,7 @@ Scripts/MCP: `mode geometry`, `effect relax`, `relax_strength 0.5`.
 ## Even grid
 
 **Even grid** in the Tools section of the Displacement panel gives every selected displacement the same grid size, so noise and painting look the same on brushes of different sizes. Type the distance in units between two vertices, or leave **auto** for the finest grid among the selection, then **Apply**. Each displacement gets the power that fits (2, 3 or 4), and a brush too big for power 4 is cut into equal displacement brushes, keeping the shape, the alpha and the texture. Works on displacements of flat, axis aligned box faces; the others are skipped. One undo step. MCP: `even_displacement_density`.
+
+## Nodraw blocks window
+
+**Ctrl+Alt+C** now opens a small window: **Block size** sets how many brushes are used (smaller blocks follow the surface closer with more brushes), the count is shown live and every view previews the blocks in cyan before **Apply**. It works on displacements facing any way (floors, walls, ceilings), filling the space behind the surface down to its base face.

@@ -11,4 +11,6 @@ pub struct BrushRuntime {
     pub road_edit: Option<hp_editor::Id>,
     pub road_history: Option<(bool, bool)>,
     pub block_axis_keys: bool,
+    pub preview_boxes: Vec<Aabb>,
+    pub preview_serial: u64,
 }

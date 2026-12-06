@@ -48,7 +48,8 @@ struct CompiledLayer {
 
 fn world(state: &AppState) -> Option<&std::sync::Arc<BspWorld>> {
     state.settings.render.compiled_triangles.then_some(())?;
-    state.runtime.health.world.as_ref()
+    let rt = &state.runtime.health;
+    if state.settings.render.live_triangles { rt.live_world.as_ref().or(rt.world.as_ref()) } else { rt.world.as_ref() }
 }
 
 impl OverlayLayer for CompiledLayer {

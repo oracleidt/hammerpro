@@ -761,3 +761,51 @@ fn even_density_gives_every_displacement_the_same_grid_and_keeps_the_shape() {
         assert!((after - b).abs() < 1.5, "the shape stays at {x} {y}: {b} before, {after} after");
     }
 }
+
+#[test]
+fn nodraw_blocks_also_fill_behind_a_wall_displacement() {
+    let (mut doc, id) = doc_with_cube();
+    let side = doc.scene().solid(id).expect("s").solid.sides.iter().position(|s| s.normal().x > 0.9).expect("east");
+    doc.create_displacements(&[FaceRef::new(id, side)], 3).expect("create");
+    let face = FaceRef::new(id, side);
+    let n = doc.scene().solid(id).expect("s").solid.sides[side].disp.as_ref().expect("disp").distances.len();
+    let mut info = (**doc.scene().solid(id).expect("s").solid.sides[side].disp.as_ref().expect("disp")).clone();
+    info.distances = vec![40.0; n];
+    doc.set_disp_data("Push", vec![(face, info)]).expect("push");
+    let (boxes, _) = doc.nodraw_fill_boxes(&[id], 16.0);
+    assert!(!boxes.is_empty(), "a wall displacement gets blocks behind it");
+    for b in &boxes {
+        assert!(b.min.x >= 64.0 - 0.2 && b.max.x <= 64.0 + 40.0, "{b:?}");
+    }
+    let (fewer, _) = doc.nodraw_fill_boxes(&[id], 64.0);
+    assert!(fewer.len() <= boxes.len(), "a bigger block size gives fewer blocks");
+}
+
+#[test]
+fn a_3d_skybox_is_a_sixteenth_copy_in_sky_walls_with_a_sky_camera() {
+    let (mut doc, id) = doc_with_cube();
+    let before = doc.scene().solid_bounds(id).expect("cube");
+    let r = check_undo_redo(&mut doc, |d| d.skybox_from_selection(&[ObjRef::Solid(id)], 16.0).expect("skybox"));
+    assert_eq!(r.walls.len(), 6);
+    let copy = r.objects.iter().find_map(|o| if let ObjRef::Solid(s) = o { Some(*s) } else { None }).expect("copy");
+    let b = doc.scene().solid_bounds(copy).expect("copy bounds");
+    assert!((b.size() - before.size() / 16.0).length() < 1e-6, "{b:?}");
+    assert!((b.min - (r.origin + before.min / 16.0)).length() < 1e-6, "world origin maps to the sky camera");
+    assert!(b.max.z < before.min.z, "the skybox sits under the map");
+    let cam = doc.scene().entity(r.camera).expect("camera");
+    assert_eq!(cam.entity.classname, "sky_camera");
+    assert_eq!(cam.entity.get("scale"), Some("16"));
+    let walls = r.walls.iter().fold(hp_geom::Aabb::EMPTY, |a, w| a.union(&doc.scene().solid_bounds(*w).expect("wall")));
+    assert!(walls.contains_point(b.min) && walls.contains_point(b.max));
+    for w in &r.walls {
+        assert!(
+            doc.scene()
+                .solid(*w)
+                .expect("w")
+                .solid
+                .sides
+                .iter()
+                .all(|s| s.material == crate::ops::skybox::SKY_MATERIAL)
+        );
+    }
+}

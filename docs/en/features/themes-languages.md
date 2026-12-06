@@ -85,3 +85,7 @@ See [Command line](../reference/command-line.md).
 
 ---
 [Back to the documentation index](../README.md)
+
+## Colors
+
+The interface uses neutral slate grays with colors that carry meaning: the blue accent marks what is selected or active, warnings are amber, errors red and successes green, the Compile button is green, and every tool of the tool palette has the color of its kind (orange brushes, pink entities, green foliage, purple materials, red cutting tools, yellow shape editing, brown terrain, cyan helpers). **Settings > General > Colors > Black and white interface** (`ui.monochrome`) brings back the black and white look; the views keep their colors either way. The console is closed by default; the message counters of the status bar and **View > Console** open it.

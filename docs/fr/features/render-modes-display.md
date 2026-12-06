@@ -241,3 +241,5 @@ Seuls les modèles visibles dans une vue 3D sont animés ; les lointains sont mi
 **Affichage > Diagnostics > Triangles compilés** (`toggle_compiled_triangles`) dessine sur la map, en jaune, les arêtes de chaque triangle de la dernière compilation, tels que VBSP a découpé les faces et les displacements, pour voir ce que le jeu dessine. Il faut une compilation de la map ; la compilation suivante le met à jour. Réglage `render.compiled_triangles`.
 
 La vue 3D prend le brouillard du `fog_volume` où se trouve la caméra, et passe au brouillard du volume suivant quand la caméra y entre.
+
+Avec **Triangles compilés**, les triangles suivent vos modifications en direct : l'éditeur compile la géométrie en arrière-plan un instant après chaque changement, redimensionner ou déplacer des brushes du monde met donc les triangles à jour aussitôt, sans compilation complète. Réglage `render.live_triangles` (activé par défaut ; désactivé, seule la dernière vraie compilation est montrée).

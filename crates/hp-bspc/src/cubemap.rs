@@ -67,14 +67,12 @@ impl Default for Served {
 }
 
 pub fn auto_size(extent: f64, area: f64) -> i32 {
-    if area < 4096.0 {
-        5
-    } else if extent <= 512.0 {
-        6
-    } else if extent <= 1536.0 {
+    if area < 4096.0 || extent <= 512.0 {
         7
-    } else {
+    } else if extent <= 1536.0 {
         8
+    } else {
+        9
     }
 }
 
@@ -1733,7 +1731,7 @@ mod tests {
         assert_eq!(
             cm.samples(),
             &[
-                Sample { origin: [0, 0, 64], size: 7 },
+                Sample { origin: [0, 0, 64], size: 8 },
                 Sample { origin: [4000, 0, 64], size: 8 },
                 Sample { origin: [-9000, 0, 64], size: 0 }
             ]
@@ -1741,7 +1739,7 @@ mod tests {
         assert_eq!(lump.len(), 3 * 16);
         assert!(!files_out.iter().any(|(n, _)| n.contains("c9000_0_64")));
         assert!(cm.messages.iter().any(|m| m.contains("1 removed")), "{:?}", cm.messages);
-        assert_eq!(auto_size(100.0, 100.0), 5);
-        assert_eq!(auto_size(5000.0, 1e6), 8);
+        assert_eq!(auto_size(100.0, 100.0), 7);
+        assert_eq!(auto_size(5000.0, 1e6), 9);
     }
 }

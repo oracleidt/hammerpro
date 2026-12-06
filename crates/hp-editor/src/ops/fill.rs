@@ -145,7 +145,7 @@ pub fn boxes_under_surface(tris: &[[DVec3; 3]], floor: f64, cell: f64) -> Vec<Aa
         .collect()
 }
 
-fn block_sides(doc: &mut Document, b: Aabb, material: &str) -> EditResult<Vec<Vec<Side>>> {
+pub(crate) fn block_sides(doc: &mut Document, b: Aabb, material: &str) -> EditResult<Vec<Vec<Side>>> {
     let params = PrimitiveParams {
         kind: Primitive::Block,
         bounds: b,
@@ -163,36 +163,71 @@ fn block_sides(doc: &mut Document, b: Aabb, material: &str) -> EditResult<Vec<Ve
 }
 
 impl Document {
-    pub fn nodraw_under_displacements(&mut self, solids: &[Id], cell: f64) -> EditResult<Vec<Id>> {
-        let mut tris: Vec<[DVec3; 3]> = Vec::new();
-        let mut floor = f64::INFINITY;
+    pub fn nodraw_fill_boxes(&self, solids: &[Id], cell: f64) -> (Vec<Aabb>, f64) {
+        type Key = (usize, bool, i64);
+        let mut groups: Vec<(Key, Vec<[DVec3; 3]>)> = Vec::new();
         for id in solids {
             let Some(n) = self.scene.solids.get(id) else { continue };
             for side in 0..n.solid.sides.len() {
                 let Some(mesh) = n.disp_mesh(side) else { continue };
-                if mesh.face_normal.z <= 0.5 {
+                let normal = mesh.face_normal;
+                let axis = (0..3).max_by(|a, b| normal[*a].abs().total_cmp(&normal[*b].abs())).unwrap_or(2);
+                if normal[axis].abs() < 0.5 {
                     continue;
                 }
-                floor = mesh.base_positions.iter().fold(floor, |m, p| m.min(p.z));
+                let flip = normal[axis] < 0.0;
+                let frame = crate::mesh_disp::Frame::new(axis, flip);
+                let floor = mesh.base_positions.iter().map(|p| frame.local(*p).z).fold(f64::INFINITY, f64::min);
+                if !floor.is_finite() {
+                    continue;
+                }
+                let key = (axis, flip, (floor * 8.0).round() as i64);
+                let at = |i: u32| mesh.positions.get(i as usize).map(|p| frame.local(*p));
+                let mut tris = Vec::with_capacity(mesh.indices.len() / 3);
                 for t in mesh.indices.chunks_exact(3) {
-                    let at = |i: u32| mesh.positions.get(i as usize).copied();
                     if let (Some(a), Some(b), Some(c)) = (at(t[0]), at(t[1]), at(t[2])) {
-                        tris.push([a, b, c]);
+                        tris.push(if flip { [a, c, b] } else { [a, b, c] });
                     }
+                }
+                match groups.iter_mut().find(|(k, _)| *k == key) {
+                    Some((_, list)) => list.extend(tris),
+                    None => groups.push((key, tris)),
                 }
             }
         }
-        if tris.is_empty() {
-            return Err(EditError::Nothing("select displacements that face up"));
-        }
-        let mut cell = cell;
-        let mut boxes = boxes_under_surface(&tris, floor, cell);
+        let build = |cell: f64| -> Vec<Aabb> {
+            let mut out = Vec::new();
+            for ((axis, flip, floor), tris) in &groups {
+                let frame = crate::mesh_disp::Frame::new(*axis, *flip);
+                for b in boxes_under_surface(tris, *floor as f64 / 8.0, cell) {
+                    let corners =
+                        [b.min, b.max, DVec3::new(b.min.x, b.max.y, b.min.z), DVec3::new(b.max.x, b.min.y, b.max.z)];
+                    out.push(Aabb::from_points(corners.map(|c| frame.world(c))));
+                }
+            }
+            out
+        };
+        let mut cell = if cell.is_finite() { cell.clamp(MIN_CELL, MAX_CELL) } else { 64.0 };
+        let mut boxes = build(cell);
         while boxes.len() > MAX_FILL_BOXES && cell < MAX_CELL {
             cell *= 2.0;
-            boxes = boxes_under_surface(&tris, floor, cell);
+            boxes = build(cell);
         }
+        (boxes, cell)
+    }
+
+    pub fn nodraw_under_displacements(&mut self, solids: &[Id], cell: f64) -> EditResult<Vec<Id>> {
+        let any_disp = solids.iter().any(|id| self.scene.solids.get(id).is_some_and(|n| n.has_disp()));
+        if !any_disp {
+            return Err(EditError::Nothing("select displacements"));
+        }
+        let (boxes, _) = self.nodraw_fill_boxes(solids, cell);
+        self.create_nodraw_boxes(boxes)
+    }
+
+    pub fn create_nodraw_boxes(&mut self, boxes: Vec<Aabb>) -> EditResult<Vec<Id>> {
         if boxes.is_empty() {
-            return Err(EditError::Nothing("no room under these displacements for a block"));
+            return Err(EditError::Nothing("no room behind these displacements for a block"));
         }
         self.tx("Nodraw under displacements", |doc| {
             let mut pieces = Vec::with_capacity(boxes.len());

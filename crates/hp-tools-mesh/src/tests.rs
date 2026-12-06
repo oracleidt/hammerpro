@@ -1577,6 +1577,32 @@ fn a_remote_edit_on_the_dragged_solid_lets_the_local_vertex_edit_win() {
 }
 
 #[test]
+fn vertices_snap_only_onto_other_brushes_so_neighbours_never_weld() {
+    let mut doc = hp_editor::Document::new_empty();
+    let mut ids = Vec::new();
+    for x in [0.0, 128.0] {
+        let params = hp_geom::PrimitiveParams {
+            kind: hp_geom::Primitive::Block,
+            bounds: hp_geom::Aabb::new(DVec3::new(x, 0.0, 0.0), DVec3::new(x + 64.0, 64.0, 64.0)),
+            material: "DEV/DEV_MEASUREGENERIC01B".to_owned(),
+            ..hp_geom::PrimitiveParams::default()
+        };
+        ids.push(doc.create_primitive(&params, hp_editor::Owner::World).expect("block")[0]);
+    }
+    let own: Vec<DVec3> = doc.scene().solid(ids[0]).expect("a").geom.vertices().collect();
+    let drag = crate::vertex::model::DragSolid {
+        id: ids[0],
+        base: own.clone(),
+        moving: vec![0],
+        template: doc.scene().solid(ids[0]).expect("a").solid.sides.clone(),
+        topology: None,
+    };
+    let targets = crate::vertex::model::snap_targets(&doc, std::slice::from_ref(&drag));
+    assert!(!targets.is_empty(), "the other brush offers its corners");
+    assert!(targets.iter().all(|t| t.x >= 128.0), "the dragged brush offers none of its own corners: {targets:?}");
+}
+
+#[test]
 fn a_dragged_vertex_snaps_onto_the_nearest_vertex_on_screen() {
     let view = view2d(ViewKind::Top, DVec2::ZERO, 1.0);
     let targets = [DVec3::new(0.0, 0.0, 0.0), DVec3::new(64.0, 0.0, 32.0)];

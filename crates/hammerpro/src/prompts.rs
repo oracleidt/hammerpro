@@ -103,6 +103,87 @@ impl HollowPrompt {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct NodrawPrompt {
+    pub solids: Vec<hp_editor::Id>,
+    pub cell: f64,
+    computed: Option<(f64, u64)>,
+    used: f64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum NodrawAnswer {
+    Open,
+    Apply,
+    Cancel,
+}
+
+impl NodrawPrompt {
+    pub fn new(solids: Vec<hp_editor::Id>, cell: f64) -> Self {
+        Self { solids, cell, computed: None, used: cell }
+    }
+
+    pub fn refresh(&mut self, state: &mut hp_app::AppState) {
+        let key = (self.cell, state.doc.revision());
+        if self.computed == Some(key) {
+            return;
+        }
+        self.computed = Some(key);
+        let (boxes, used) = state.doc.nodraw_fill_boxes(&self.solids, self.cell);
+        self.used = used;
+        let b = &mut state.runtime.brush;
+        b.preview_boxes = boxes;
+        b.preview_serial = b.preview_serial.wrapping_add(1);
+    }
+
+    pub fn show(&mut self, ctx: &egui::Context, state: &mut hp_app::AppState) -> NodrawAnswer {
+        self.refresh(state);
+        let count = state.runtime.brush.preview_boxes.len();
+        let mut answer = NodrawAnswer::Open;
+        let mut open = true;
+        egui::Window::new(t!("action.nodraw_under_displacements"))
+            .id(egui::Id::unique("hp_nodraw_prompt"))
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 80.0))
+            .show(ctx, |ui| {
+                ui.set_width(380.0);
+                ui.label(egui::RichText::new(t!("brush.nodraw_size_tip")).weak());
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    ui.label(t!("brush.nodraw_size"));
+                    ui.add(
+                        egui::Slider::new(&mut self.cell, 8.0..=512.0).logarithmic(true).suffix(" u").max_decimals(0),
+                    );
+                });
+                let mut text = tf!("brush.nodraw_count", count);
+                if (self.used - self.cell).abs() > 0.5 {
+                    text = format!("{text}  {}", tf!("brush.nodraw_capped", format!("{:.0}", self.used)));
+                }
+                let color = if count == 0 { hp_app::theme::warning() } else { ui.visuals().text_color() };
+                ui.label(egui::RichText::new(text).color(color).strong());
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    let apply = ui.add_enabled(count > 0, egui::Button::new(t!("common.apply")));
+                    if apply.clicked() {
+                        answer = NodrawAnswer::Apply;
+                    }
+                    if ui.button(t!("common.cancel")).clicked() {
+                        answer = NodrawAnswer::Cancel;
+                    }
+                });
+            });
+        if !open || ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            answer = NodrawAnswer::Cancel;
+        }
+        if answer == NodrawAnswer::Open && count > 0 && enter_pressed(ctx) {
+            answer = NodrawAnswer::Apply;
+        }
+        answer
+    }
+}
+
 impl HammerProApp {
     pub(crate) fn unsaved_prompt(&mut self, ctx: &egui::Context) {
         let Some(op) = self.pending.clone() else {
@@ -153,6 +234,33 @@ impl HammerProApp {
                 self.make_hollow(thickness);
             }
         }
+    }
+
+    pub(crate) fn nodraw_fill_dialog(&mut self, ctx: &egui::Context) {
+        let Some(mut prompt) = self.nodraw_prompt.take() else { return };
+        match prompt.show(ctx, &mut self.state) {
+            NodrawAnswer::Open => self.nodraw_prompt = Some(prompt),
+            NodrawAnswer::Cancel => self.clear_box_preview(),
+            NodrawAnswer::Apply => {
+                let boxes = std::mem::take(&mut self.state.runtime.brush.preview_boxes);
+                self.clear_box_preview();
+                let cell = prompt.cell;
+                if (self.state.settings.mesh.disp_fill_cell - cell).abs() > 1e-9 {
+                    self.state.settings.mesh.disp_fill_cell = cell;
+                    self.state.settings_dirty = true;
+                }
+                let result = self.state.doc.create_nodraw_boxes(boxes);
+                if let Some(ids) = self.report(hp_app::Action::NodrawUnderDisplacements, result) {
+                    self.state.log(Severity::Info, tf!("brush.nodraw_under_done", ids.len()));
+                }
+            }
+        }
+    }
+
+    fn clear_box_preview(&mut self) {
+        let b = &mut self.state.runtime.brush;
+        b.preview_boxes.clear();
+        b.preview_serial = b.preview_serial.wrapping_add(1);
     }
 
     pub(crate) fn compile_exit_dialog(&mut self, ctx: &egui::Context) {

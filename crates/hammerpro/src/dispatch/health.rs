@@ -1,5 +1,6 @@
 pub(crate) mod cubemaps;
 mod leak_confirm;
+mod live_tris;
 pub(crate) mod optimize;
 mod placement;
 pub(super) mod portals;
@@ -26,6 +27,7 @@ pub(crate) struct State {
     placement: placement::PlacementChecks,
     cube_revision: u64,
     cube_changed: Option<std::time::Instant>,
+    live: live_tris::LiveTriangles,
 }
 
 const HANDLED: &[Action] = &[
@@ -138,7 +140,10 @@ impl Package for Health {
                 let r = &mut app.state.settings.render;
                 r.compiled_triangles = !r.compiled_triangles;
                 app.state.settings_dirty = true;
-                if app.state.settings.render.compiled_triangles && app.state.runtime.health.world.is_none() {
+                if app.state.settings.render.compiled_triangles
+                    && !app.state.settings.render.live_triangles
+                    && app.state.runtime.health.world.is_none()
+                {
                     app.state.notify(Severity::Info, t!("app.health.compiled_triangles_need"));
                 }
             }
@@ -201,10 +206,12 @@ impl Package for Health {
         let span = hp_app::runtime::Span::new("cubemaps");
         let cubes = tick_cubemaps(app);
         drop(span);
+        let live = app.pkg.health.live.tick(&mut app.state);
         HealthRuntime::update_pvs(&mut app.state);
         HealthRuntime::update_play(&mut app.state);
         let on_worker = placing && app.pkg.health.placement.on_worker();
-        if busy || working || analyzing || cubes || (placing && !on_worker) || app.pkg.health.leak_report_wanted {
+        if busy || working || analyzing || cubes || live || (placing && !on_worker) || app.pkg.health.leak_report_wanted
+        {
             ctx.request_repaint_after(std::time::Duration::from_millis(60));
         } else if on_worker {
             ctx.request_repaint_after(BACKGROUND_POLL);
@@ -217,6 +224,7 @@ impl Package for Health {
         app.pkg.health.vis_tried = false;
         app.pkg.health.dup_serial = app.state.doc.last_step_serial().unwrap_or(0);
         app.pkg.health.portals.map_loaded();
+        app.pkg.health.live = live_tris::LiveTriangles::default();
         if let Some(job) = app.pkg.health.optimize.take() {
             job.cancel();
         }

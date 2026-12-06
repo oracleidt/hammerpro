@@ -702,7 +702,10 @@ fn options_bar_leaves_the_select_mode_to_the_toolbar() {
         .map(|u| u.nodes.into_iter().filter_map(|(_, n)| n.label().map(str::to_owned)).collect())
         .unwrap_or_default();
     let texts = |key: &str| hp_app::i18n::Lang::ALL.map(|l| hp_app::i18n::tr_in(key, l));
-    assert!(labels.iter().any(|l| texts("seltool.box.touching").contains(&l.as_str())), "{labels:?}");
+    assert!(
+        labels.iter().any(|l| texts("seltool.box.touching").iter().any(|t| l.contains(t))),
+        "the box mode shows in its dropdown button: {labels:?}"
+    );
     for key in
         ["select_mode.label", "action.select_mode_groups", "action.select_mode_objects", "action.select_mode_solids"]
     {
