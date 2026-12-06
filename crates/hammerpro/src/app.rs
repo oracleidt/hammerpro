@@ -52,7 +52,11 @@ struct OptionsRows {
 
 fn options_rows(block: f32, row: f32) -> OptionsRows {
     let block = if block.is_finite() && block > 0.0 { block } else { row };
-    let first = if block < OPTIONS_ROW_HEIGHT { block } else { row.max(OPTIONS_FIRST_ROW) };
+    if block < OPTIONS_ROW_HEIGHT {
+        let pad = ((OPTIONS_ROW_HEIGHT - block) / 2.0).floor().clamp(0.0, 8.0);
+        return OptionsRows { first: OPTIONS_ROW_HEIGHT - 2.0 * pad, pad: pad as i8 };
+    }
+    let first = row.max(OPTIONS_FIRST_ROW);
     let pad = ((OPTIONS_ROW_HEIGHT - first) / 2.0).clamp(0.0, 8.0).round() as i8;
     OptionsRows { first, pad }
 }
@@ -2143,6 +2147,11 @@ mod tests {
         use super::{OPTIONS_FIRST_ROW, OPTIONS_ROW_HEIGHT, OptionsRows, options_rows};
         assert_eq!(options_rows(22.0, 22.0), OptionsRows { first: 22.0, pad: 4 });
         assert_eq!(options_rows(26.0, 22.0), OptionsRows { first: 26.0, pad: 2 });
+        for block in [21.0, 22.0, 23.0, 24.0, 24.5, 25.0, 26.0, 27.0, 29.9] {
+            let r = options_rows(block, 22.0);
+            assert_eq!(r.first + 2.0 * f32::from(r.pad), OPTIONS_ROW_HEIGHT, "one row is always as tall: {block}");
+            assert!(r.first >= block);
+        }
         let two = options_rows(50.0, 22.0);
         assert_eq!(two.first, OPTIONS_FIRST_ROW);
         assert_eq!(f32::from(two.pad) * 2.0 + two.first, OPTIONS_ROW_HEIGHT);

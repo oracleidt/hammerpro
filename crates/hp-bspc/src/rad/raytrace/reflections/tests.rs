@@ -107,7 +107,9 @@ fn sizes_follow_the_cubemap_lump() {
     assert_eq!(super::pixels(30), 1024);
     let (jobs, shrunk) = super::plan("gm_x", &[([0, 0, 64], 0), ([0, 0, 64], 6), ([512, 0, 64], 11)], [true, true]);
     assert_eq!(jobs.len(), 3, "one job per origin and the default cubemap");
-    assert!(jobs.iter().any(|j| j.name == "materials/maps/gm_x/c0_0_64" && (j.size == 32 || j.size == super::DEFAULT_SIZE)));
+    assert!(
+        jobs.iter().any(|j| j.name == "materials/maps/gm_x/c0_0_64" && (j.size == 32 || j.size == super::DEFAULT_SIZE))
+    );
     assert!(jobs.iter().any(|j| j.name == "materials/maps/gm_x/cubemapdefault" && j.origin.is_none()));
     assert!(!shrunk);
     let many: Vec<([i32; 3], i32)> = (0..64).map(|i| ([i * 64, 0, 0], 11)).collect();

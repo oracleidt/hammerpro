@@ -175,7 +175,7 @@ pub fn button_height(available: f32, buttons: usize, separators: usize) -> f32 {
         return BUTTON.y;
     }
     let fixed = separators as f32 * SEPARATOR + buttons.saturating_sub(1 + separators) as f32 * GAP;
-    ((available - fixed) / buttons as f32).clamp(MIN_BUTTON_HEIGHT, BUTTON.y)
+    ((available - fixed - 1.0) / buttons as f32).floor().clamp(MIN_BUTTON_HEIGHT, BUTTON.y)
 }
 
 pub fn tool_strip(ui: &mut Ui, state: &mut AppState) -> Option<egui::Rect> {
@@ -253,33 +253,37 @@ pub fn tool_palette(ui: &mut Ui, state: &mut AppState) {
     let line_width = width * f32::from(columns) + gaps;
     let background = ui
         .scope_builder(egui::UiBuilder::new().sense(egui::Sense::click()), |ui| {
-            egui::ScrollArea::vertical().id_salt("hp_tool_strip").auto_shrink([false, false]).show(ui, |ui| {
-                ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
-                let mut previous_button = false;
-                for row in rows {
-                    let StripRow::Buttons(items) = row else {
-                        group_line(ui, line_width);
-                        previous_button = false;
-                        continue;
-                    };
-                    if previous_button {
-                        ui.add_space(GAP);
-                    }
-                    previous_button = true;
-                    ui.horizontal(|ui| {
-                        ui.spacing_mut().item_spacing = egui::vec2(GAP, 0.0);
-                        for item in items {
-                            let r = match item {
-                                PaletteItem::Tool(tool) => tool_button(ui, state, tool, size),
-                                PaletteItem::Action(action) => action_button(ui, state, action, size),
-                                PaletteItem::Isolate => isolate_button(ui, state, size),
-                                PaletteItem::Separator => continue,
-                            };
-                            r.context_menu(|ui| palette_menu(ui, state));
+            egui::ScrollArea::vertical()
+                .id_salt("hp_tool_strip")
+                .auto_shrink([false, false])
+                .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded)
+                .show(ui, |ui| {
+                    ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
+                    let mut previous_button = false;
+                    for row in rows {
+                        let StripRow::Buttons(items) = row else {
+                            group_line(ui, line_width);
+                            previous_button = false;
+                            continue;
+                        };
+                        if previous_button {
+                            ui.add_space(GAP);
                         }
-                    });
-                }
-            });
+                        previous_button = true;
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing = egui::vec2(GAP, 0.0);
+                            for item in items {
+                                let r = match item {
+                                    PaletteItem::Tool(tool) => tool_button(ui, state, tool, size),
+                                    PaletteItem::Action(action) => action_button(ui, state, action, size),
+                                    PaletteItem::Isolate => isolate_button(ui, state, size),
+                                    PaletteItem::Separator => continue,
+                                };
+                                r.context_menu(|ui| palette_menu(ui, state));
+                            }
+                        });
+                    }
+                });
         })
         .response;
     background.context_menu(|ui| palette_menu(ui, state));
