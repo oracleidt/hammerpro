@@ -44,23 +44,6 @@ pub(crate) struct RecoverPrompt {
 
 const OPTIONS_ROW_HEIGHT: f32 = 30.0;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-struct OptionsRows {
-    first: f32,
-    pad: i8,
-}
-
-fn options_rows(block: f32, row: f32) -> OptionsRows {
-    let block = if block.is_finite() && block > 0.0 { block } else { row };
-    if block < OPTIONS_ROW_HEIGHT {
-        let pad = ((OPTIONS_ROW_HEIGHT - block) / 2.0).floor().clamp(0.0, 8.0);
-        return OptionsRows { first: OPTIONS_ROW_HEIGHT - 2.0 * pad, pad: pad as i8 };
-    }
-    let first = row.max(OPTIONS_FIRST_ROW);
-    let pad = ((OPTIONS_ROW_HEIGHT - first) / 2.0).clamp(0.0, 8.0).round() as i8;
-    OptionsRows { first, pad }
-}
-
 const OPTIONS_FIRST_ROW: f32 = 24.0;
 const MAX_DROPPED_MAPS: usize = 16;
 const IDLE_GAP: f32 = 0.1;
@@ -807,37 +790,45 @@ impl HammerProApp {
             self.shell.toolbar(ui, &mut self.state);
             let i = tool_index(self.state.tool);
             ui.separator();
-            let memory = ui.scope_id().with("hp_options_block");
-            let block: f32 = ui.data(|d| d.get_temp(memory)).unwrap_or(ui.spacing().interact_size.y);
-            let rows = options_rows(block, ui.spacing().interact_size.y);
-            let margin = egui::Margin { top: rows.pad, bottom: rows.pad, ..Default::default() };
-            egui::Frame::NONE.inner_margin(margin).show(ui, |ui| {
-                let row = egui::vec2(ui.available_width(), rows.first);
-                let top = egui::Layout::left_to_right(egui::Align::Center).with_cross_align(egui::Align::Min);
-                ui.allocate_ui_with_layout(row, top, |ui| {
+            let row = ui.spacing().interact_size.y.max(OPTIONS_FIRST_ROW);
+            let pad = ((OPTIONS_ROW_HEIGHT - row) / 2.0).max(0.0);
+            let (bar, _) =
+                ui.allocate_exact_size(egui::vec2(ui.available_width(), OPTIONS_ROW_HEIGHT), egui::Sense::hover());
+            let inner = bar.shrink2(egui::vec2(0.0, pad));
+            let label = egui::RichText::new(t!(self.state.tool.label_key())).strong();
+            let mut lead = ui.new_child(
+                egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::left_to_right(egui::Align::Center)),
+            );
+            lead.label(label);
+            let gap = lead.spacing().item_spacing.x;
+            let (line, _) = lead.allocate_exact_size(egui::vec2(gap, row), egui::Sense::hover());
+            let stroke = ui.visuals().widgets.noninteractive.bg_stroke;
+            let x = ui.painter().round_to_pixel_center(line.center().x);
+            ui.painter().vline(x, inner.y_range(), stroke);
+            let left = line.right() + gap * 0.5;
+            let options = egui::Rect::from_min_max(egui::pos2(left, inner.top()), inner.max);
+            let wants_panel = self.tools[i].wants_side_panel();
+            let mut strip = ui.new_child(
+                egui::UiBuilder::new().max_rect(options).layout(egui::Layout::left_to_right(egui::Align::Center)),
+            );
+            strip.set_clip_rect(options.intersect(strip.clip_rect()));
+            egui::ScrollArea::horizontal()
+                .id_salt("hp_tool_options")
+                .max_height(row)
+                .max_width(options.width())
+                .auto_shrink([false, true])
+                .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded)
+                .show(&mut strip, |ui| {
+                    ui.set_height(row);
                     ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
-                    ui.set_min_height(rows.first);
-                    let label = egui::RichText::new(t!(self.state.tool.label_key())).strong();
-                    let centered = egui::Layout::left_to_right(egui::Align::Center);
-                    ui.allocate_ui_with_layout(egui::vec2(0.0, rows.first), centered, |ui| ui.label(label));
-                    let gap = ui.spacing().item_spacing.x;
-                    let (line, _) = ui.allocate_exact_size(egui::vec2(gap, rows.first), egui::Sense::hover());
-                    let height = if self.tools[i].wants_side_panel() {
-                        let hint = egui::RichText::new(t!("app.options_in_dock")).weak();
-                        ui.allocate_ui_with_layout(egui::vec2(0.0, rows.first), centered, |ui| ui.label(hint));
-                        rows.first
-                    } else {
-                        ui.vertical(|ui| self.tools[i].options_ui(ui, &mut self.state)).response.rect.height()
-                    };
-                    let stroke = ui.visuals().widgets.noninteractive.bg_stroke;
-                    let x = ui.painter().round_to_pixel_center(line.center().x);
-                    ui.painter().vline(x, line.top()..=line.top() + height.max(rows.first), stroke);
-                    if (height - block).abs() > 0.5 {
-                        ui.data_mut(|d| d.insert_temp(memory, height));
-                        ui.ctx().request_repaint();
-                    }
+                    ui.horizontal_centered(|ui| {
+                        if wants_panel {
+                            ui.label(egui::RichText::new(t!("app.options_in_dock")).weak());
+                        } else {
+                            self.tools[i].options_ui(ui, &mut self.state);
+                        }
+                    });
                 });
-            });
         });
 
         let tool_hint = {
@@ -2142,22 +2133,6 @@ Relancer Hammer Pro maintenant ? Il rouvre vos maps, avec les modifications sauv
 
 #[cfg(test)]
 mod tests {
-    #[test]
-    fn options_bar_centers_the_tool_name_on_the_first_row() {
-        use super::{OPTIONS_FIRST_ROW, OPTIONS_ROW_HEIGHT, OptionsRows, options_rows};
-        assert_eq!(options_rows(22.0, 22.0), OptionsRows { first: 22.0, pad: 4 });
-        assert_eq!(options_rows(26.0, 22.0), OptionsRows { first: 26.0, pad: 2 });
-        for block in [21.0, 22.0, 23.0, 24.0, 24.5, 25.0, 26.0, 27.0, 29.9] {
-            let r = options_rows(block, 22.0);
-            assert_eq!(r.first + 2.0 * f32::from(r.pad), OPTIONS_ROW_HEIGHT, "one row is always as tall: {block}");
-            assert!(r.first >= block);
-        }
-        let two = options_rows(50.0, 22.0);
-        assert_eq!(two.first, OPTIONS_FIRST_ROW);
-        assert_eq!(f32::from(two.pad) * 2.0 + two.first, OPTIONS_ROW_HEIGHT);
-        assert_eq!(options_rows(f32::NAN, 22.0), OptionsRows { first: 22.0, pad: 4 });
-        assert_eq!(options_rows(0.0, 22.0).first, 22.0);
-    }
 
     #[test]
     fn binary_table_is_clean() {

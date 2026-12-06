@@ -5,7 +5,7 @@ exclude = ["vendor/*"]
 default-members = ["crates/hammerpro"]
 
 [workspace.package]
-version = "2.4.2"
+version = "2.4.3"
 edition = "2024"
 license = "MIT"
 authors = ["HammerPro contributors"]
