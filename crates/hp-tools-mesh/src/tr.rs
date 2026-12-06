@@ -240,8 +240,8 @@ pub const TR: TrTable = &[
     ("vertex.hint_pick", "Click a solid to edit its vertices.", "Cliquez sur un solide pour éditer ses sommets."),
     (
         "vertex.hint_idle",
-        "Click or drag vertices (Ctrl toggles, Shift in 3D: vertical). Arrows nudge (Alt: 1 unit), {0} selects all, {1} splits a face, {2} scales, {3} changes the mode.",
-        "Cliquez ou glissez les sommets (Ctrl inverse, Maj en 3D : vertical). Flèches : décaler (Alt : 1 unité), {0} : tout sélectionner, {1} : scinder une face, {2} : mettre à l'échelle, {3} : changer de mode.",
+        "Click or drag vertices (Ctrl toggles, Shift in 3D: vertical, click again in 2D: one stacked vertex at a time). Arrows nudge (Alt: 1 unit), {0} selects all, {1} splits a face, {2} scales, {3} changes the mode.",
+        "Cliquez ou glissez les sommets (Ctrl inverse, Maj en 3D : vertical, nouveau clic en 2D : un sommet superposé à la fois). Flèches : décaler (Alt : 1 unité), {0} : tout sélectionner, {1} : scinder une face, {2} : mettre à l'échelle, {3} : changer de mode.",
     ),
     (
         "vertex.hint_scale",

@@ -152,6 +152,10 @@ MCP : `select_edge_loop`, `select_edge_ring` et `grow_edge_selection` (mode `gro
 | **Verrouillage UV** (`mesh.uv_lock`) | Comme l'option de la barre d'options | Désactivé |
 | **Sommets superposés** (`vertex.merge_prompt`) | Ce qui se passe quand un déplacement se termine avec des sommets d'un solide les uns sur les autres : **Désactivé** (`off`) les fusionne sans question comme dans les versions précédentes, **Demander avant de fusionner les sommets superposés** (`ask`) pose la question, **Toujours fusionner les sommets superposés** (`always`), **Ne jamais fusionner les sommets superposés** (`never`, le déplacement est annulé) | Désactivé |
 
+## Sommets superposés dans les vues 2D
+
+Cliquer un sommet dans une vue 2D sélectionne tous les sommets superposés, comme dans Hammer. Cliquez à nouveau pour les sélectionner un par un (le premier, puis le suivant, puis tous à nouveau) et déplacer un seul coin sans ceux de derrière.
+
 ## Aimantation sur les autres sommets
 
 Pendant que vous déplacez des sommets dans une vue 2D ou sur un plan dans la vue 3D, le sommet déplacé saute sur tout sommet d'un autre brush visible à moins de 10 pixels de la souris (jamais sur son propre brush, ses voisins ne sont donc jamais fusionnés), pour que deux coins se rejoignent exactement. Maintenez **Alt** pour déplacer librement. Réglage `mesh.vertex_snap` (activé par défaut) pour `set_setting`.

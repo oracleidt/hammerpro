@@ -1603,6 +1603,17 @@ fn vertices_snap_only_onto_other_brushes_so_neighbours_never_weld() {
 }
 
 #[test]
+fn clicking_stacked_vertices_again_picks_them_one_at_a_time() {
+    use crate::vertex::model::cycle_group;
+    let group = vec![(0, 1), (0, 5)];
+    assert_eq!(cycle_group(&group, &[]), group, "first click: every stacked vertex");
+    assert_eq!(cycle_group(&group, &group), vec![(0, 1)], "second click: the first one alone");
+    assert_eq!(cycle_group(&group, &[(0, 1)]), vec![(0, 5)], "then the next one");
+    assert_eq!(cycle_group(&group, &[(0, 5)]), group, "and back to all of them");
+    assert_eq!(cycle_group(&[(2, 3)], &[(2, 3)]), vec![(2, 3)]);
+}
+
+#[test]
 fn a_dragged_vertex_snaps_onto_the_nearest_vertex_on_screen() {
     let view = view2d(ViewKind::Top, DVec2::ZERO, 1.0);
     let targets = [DVec3::new(0.0, 0.0, 0.0), DVec3::new(64.0, 0.0, 32.0)];

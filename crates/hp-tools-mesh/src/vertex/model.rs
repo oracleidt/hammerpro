@@ -619,6 +619,22 @@ pub(crate) fn vertex_group(solids: &[EditSolid], view: &ViewInfo, solid: usize, 
     out
 }
 
+pub(crate) fn cycle_group(group: &[(usize, usize)], selected: &[(usize, usize)]) -> Vec<(usize, usize)> {
+    if group.len() < 2 {
+        return group.to_vec();
+    }
+    let all = selected.len() == group.len() && group.iter().all(|g| selected.contains(g));
+    if all {
+        return vec![group[0]];
+    }
+    if let [one] = selected
+        && let Some(i) = group.iter().position(|g| g == one)
+    {
+        return if i + 1 < group.len() { vec![group[i + 1]] } else { group.to_vec() };
+    }
+    group.to_vec()
+}
+
 pub(crate) fn edge_group(solids: &[EditSolid], view: &ViewInfo, solid: usize, edge: usize) -> Vec<(usize, usize)> {
     let Some(m) = solids.get(solid).and_then(|s| s.midpoint(edge)) else { return Vec::new() };
     if !view.is_2d() {

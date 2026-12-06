@@ -368,8 +368,12 @@ impl VertexTool {
                 if ctrl {
                     cache.toggle_group(&group);
                 } else {
+                    let selected: Vec<(usize, usize)> =
+                        group.iter().copied().filter(|&(s, i)| cache.is_selected(s, i)).collect();
+                    let only_group = selected.len() == cache.selected_count();
+                    let pick = if only_group { model::cycle_group(&group, &selected) } else { group };
                     cache.clear_selection();
-                    cache.set_selected(&group, true);
+                    cache.set_selected(&pick, true);
                 }
                 return;
             }
@@ -430,8 +434,8 @@ impl VertexTool {
             }
             Some(HoverTarget::Handle(HandleRef::Vertex { solid, index })) => {
                 let group = vertex_group(&cache.solids, view, solid, index);
-                let all_selected = group.iter().all(|&(s, i)| cache.is_selected(s, i));
-                if !all_selected {
+                let any_selected = group.iter().any(|&(s, i)| cache.is_selected(s, i));
+                if !any_selected {
                     if !ctrl {
                         cache.clear_selection();
                     }
