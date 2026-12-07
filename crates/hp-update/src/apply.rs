@@ -8,6 +8,57 @@ use crate::zip::Archive;
 
 pub const APPLY_ARG: &str = "--apply-update";
 const MAX_PROGRAM_SIZE: u64 = 2 * 1024 * 1024 * 1024;
+pub const COMPANIONS: [&str; 4] = ["dxcompiler.dll", "dxil.dll", "LICENSE-DXC-MS.txt", "LICENSE-DXC-LLVM.txt"];
+const MAX_COMPANION_SIZE: u64 = 256 * 1024 * 1024;
+
+pub fn extract_companions(zip: &Path, dir: &Path, log: &mut dyn FnMut(String)) -> usize {
+    let Ok(file) = std::fs::File::open(zip) else { return 0 };
+    let Ok(mut archive) = Archive::open(std::io::BufReader::new(file)) else { return 0 };
+    let mut done = 0;
+    for name in COMPANIONS {
+        let Some(entry) = archive.find_file(name).cloned() else { continue };
+        let dest = dir.join(name);
+        let staged = dir.join(format!("{name}.new"));
+        let result = archive
+            .extract_to(&entry, &staged, MAX_COMPANION_SIZE)
+            .and_then(|_| std::fs::rename(&staged, &dest).map_err(UpdateError::from));
+        match result {
+            Ok(()) => {
+                log(format!("installed {name}"));
+                done += 1;
+            }
+            Err(e) => {
+                let _ = std::fs::remove_file(&staged);
+                log(format!("could not install {name}: {e}"));
+            }
+        }
+    }
+    done
+}
+
+pub fn install_missing_companions(log: &mut dyn FnMut(String)) -> usize {
+    let Some(dir) = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)) else { return 0 };
+    if COMPANIONS.iter().take(2).all(|n| dir.join(n).exists()) {
+        return 0;
+    }
+    let Ok(read) = std::fs::read_dir(std::env::temp_dir()) else { return 0 };
+    let mut zips: Vec<(std::time::SystemTime, PathBuf)> = Vec::new();
+    for entry in read.flatten() {
+        if !entry.file_name().to_string_lossy().starts_with("HammerPro-update-") {
+            continue;
+        }
+        let Ok(inner) = std::fs::read_dir(entry.path()) else { continue };
+        for f in inner.flatten() {
+            let p = f.path();
+            if p.extension().is_some_and(|e| e.eq_ignore_ascii_case("zip")) {
+                let when = f.metadata().and_then(|m| m.modified()).unwrap_or(std::time::UNIX_EPOCH);
+                zips.push((when, p));
+            }
+        }
+    }
+    zips.sort_by_key(|z| std::cmp::Reverse(z.0));
+    zips.first().map_or(0, |(_, zip)| extract_companions(zip, &dir, log))
+}
 const HELPER_NAME: &str = "hammerpro-updater.exe";
 
 #[cfg(windows)]
@@ -212,6 +263,9 @@ pub fn apply(job: &ApplyJob, log: &mut dyn FnMut(String)) -> Result<(), UpdateEr
         match swap(&job.target, &staged, &backup) {
             Ok(()) => {
                 log(format!("replaced {} (attempt {attempt})", job.target.display()));
+                if let Some(dir) = job.target.parent() {
+                    extract_companions(&job.zip, dir, log);
+                }
                 return Ok(());
             }
             Err(e) => {
@@ -388,6 +442,26 @@ mod tests {
         apply(&j, &mut |_| {}).unwrap();
         assert_eq!(std::fs::read(j.backup_path()).unwrap(), b"MZ-second-old", "the backup is renewed");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn companion_files_are_installed_next_to_the_program() {
+        let tmp = std::env::temp_dir().join(format!("hp-companions-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        std::fs::create_dir_all(&tmp).expect("dir");
+        let zip = build(&[
+            Item { name: "hammerpro.exe", data: b"MZ-new", deflate: false },
+            Item { name: "dxcompiler.dll", data: b"MZ-dxc", deflate: true },
+            Item { name: "dxil.dll", data: b"MZ-dxil", deflate: false },
+        ]);
+        let zip_path = tmp.join("update.zip");
+        std::fs::write(&zip_path, zip).expect("zip");
+        let mut log = Vec::new();
+        let n = extract_companions(&zip_path, &tmp, &mut |l| log.push(l));
+        assert_eq!(n, 2, "{log:?}");
+        assert_eq!(std::fs::read(tmp.join("dxcompiler.dll")).expect("dxc"), b"MZ-dxc");
+        assert_eq!(std::fs::read(tmp.join("dxil.dll")).expect("dxil"), b"MZ-dxil");
+        let _ = std::fs::remove_dir_all(&tmp);
     }
 
     #[test]

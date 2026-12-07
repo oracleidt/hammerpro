@@ -1293,7 +1293,22 @@ pub(crate) fn parse_rad_args(args: &[String]) -> Result<RadArgs, String> {
             "-nodispshadows" => opts.no_disp_shadows = true,
             "-nostylebounce" => opts.no_style_bounce = true,
             "-buildcubemaps" => opts.cubemaps = Some(true),
+            "-propalpha" => opts.props.sun_alpha = true,
+            "-cubemapsize" => {
+                let v = next().ok_or_else(|| "expected a size in pixels after '-cubemapsize'".to_owned())?;
+                opts.cubemap_size = Some(v.clamp(16, 1024));
+                i += 1;
+            }
             "-nobuildcubemaps" => opts.cubemaps = Some(false),
+            "-lightmapformat" => {
+                let v = args.get(i + 1).map(|v| v.trim().to_ascii_lowercase()).unwrap_or_default();
+                if v != "rgbe" {
+                    r.notes.push(format!(
+                        "Warning: -lightmapformat {v} is not supported by the Hammer Pro compiler yet, the lightmaps are written in the standard format (ignored)"
+                    ));
+                }
+                i += 1;
+            }
             "-raytracing" => {
                 let quality = args.get(i + 1).and_then(|v| hp_bspc::rad::RtQuality::parse(v));
                 let on = rt.get_or_insert_with(hp_bspc::rad::RayTracing::default);
@@ -1648,7 +1663,7 @@ pub fn run_cubemaps(args: &[String]) -> i32 {
         }
     };
     let fine = opts.quality == hp_bspc::rad::RadQuality::Final;
-    let out = match hp_bspc::rad::build_cubemaps(data.clone(), &models, fine, &mut |l| say(l)) {
+    let out = match hp_bspc::rad::build_cubemaps(data.clone(), &models, fine, opts.cubemap_size, &mut |l| say(l)) {
         Ok(d) => d,
         Err(e) => {
             say(&format!("Error: {e}"));
@@ -2126,6 +2141,10 @@ mod tests {
         assert!(a.opts.sky_vis);
         assert!(a.mount.mount_addons && !a.mount.mount_workshop && !a.mount.mount_downloads);
         assert!(parse_bspc_args(&args("-wsaddons map")).expect("parsed").mount.mount_workshop);
+        let rad = parse_rad_args(&args("-both -propalpha -cubemapsize 256 -lightmapformat rgbeastyle3 map")).expect("parsed");
+        assert!(rad.opts.props.sun_alpha);
+        assert_eq!(rad.opts.cubemap_size, Some(256));
+        assert!(rad.notes.iter().any(|n| n.contains("-lightmapformat rgbeastyle3")), "{:?}", rad.notes);
         let merged = parse_bspc_args(&args("-mergestaticprops -mergemax 400 map")).expect("parsed");
         assert_eq!(merged.optimize.merge_max, Some(400));
         assert_eq!(parse_bspc_args(&args("-mergemax 99999 map")).expect("parsed").optimize.merge_max, Some(1024));

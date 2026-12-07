@@ -69,6 +69,7 @@ pub struct RadOptions {
     pub limits: hp_bsp::limits::LimitSet,
     pub raytracing: Option<RayTracing>,
     pub cubemaps: Option<bool>,
+    pub cubemap_size: Option<u32>,
 }
 
 impl Default for RadOptions {
@@ -98,6 +99,7 @@ impl Default for RadOptions {
             limits: hp_bsp::limits::LimitSet::Gmod,
             raytracing: None,
             cubemaps: None,
+            cubemap_size: None,
         }
     }
 }
@@ -124,9 +126,10 @@ pub fn build_cubemaps(
     bsp: Vec<u8>,
     models: &dyn crate::props::ModelSource,
     fine: bool,
+    size: Option<u32>,
     log: &mut dyn FnMut(&str),
 ) -> Result<Vec<u8>, String> {
-    raytrace::reflections::bake(bsp, models, 0, fine, log)
+    raytrace::reflections::bake(bsp, models, 0, fine, size, log)
 }
 
 pub fn light_bsp(bsp: &[u8], opts: &RadOptions, log: &mut dyn FnMut(&str)) -> Result<Vec<u8>, String> {
@@ -735,7 +738,7 @@ fn run_with(
     let out = edit.to_vec().map_err(fail)?;
     let out = if opts.builds_cubemaps() {
         let (seed, fine) = opts.cubemap_quality();
-        raytrace::reflections::bake(out, game_models, seed, fine, log)?
+        raytrace::reflections::bake(out, game_models, seed, fine, opts.cubemap_size, log)?
     } else {
         out
     };

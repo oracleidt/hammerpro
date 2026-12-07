@@ -1210,8 +1210,8 @@ pub(crate) const TR: TrTable = &[
     ),
     ("shell.render.graphics_api_now", "In use: {0}", "Utilisée : {0}"),
     ("shell.render.dx12_compiler", "DirectX 12 shader compiler", "Compilateur de shaders DirectX 12"),
-    ("shell.render.dx12_compiler_fxc", "FXC (built into Windows)", "FXC (inclus dans Windows)"),
-    ("shell.render.dx12_compiler_dxc", "DXC (experimental)", "DXC (expérimental)"),
+    ("shell.render.dx12_compiler_fxc", "FXC (built into Windows, slow)", "FXC (inclus dans Windows, lent)"),
+    ("shell.render.dx12_compiler_dxc", "DXC (shipped with Hammer Pro, fast)", "DXC (fourni avec Hammer Pro, rapide)"),
     (
         "shell.render.dx12_compiler_tip",
         "Only used with DirectX 12, applied at the next start. FXC (default) comes with Windows and is slow on the first start only: the compiled shaders are kept for the next starts. DXC compiles about 5 times faster but is experimental and needs dxcompiler.dll (1.8.2502 or newer) next to hammerpro.exe; without the DLL, FXC is used.",

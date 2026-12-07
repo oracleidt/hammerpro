@@ -105,15 +105,19 @@ fn sizes_follow_the_cubemap_lump() {
     assert_eq!(super::pixels(9), 256);
     assert_eq!(super::pixels(1), 4);
     assert_eq!(super::pixels(30), 1024);
-    let (jobs, shrunk) = super::plan("gm_x", &[([0, 0, 64], 0), ([0, 0, 64], 6), ([512, 0, 64], 11)], [true, true]);
+    let (jobs, shrunk) =
+        super::plan("gm_x", &[([0, 0, 64], 0), ([0, 0, 64], 6), ([512, 0, 64], 11)], [true, true], None);
     assert_eq!(jobs.len(), 3, "one job per origin and the default cubemap");
     assert!(
         jobs.iter().any(|j| j.name == "materials/maps/gm_x/c0_0_64" && (j.size == 32 || j.size == super::DEFAULT_SIZE))
     );
     assert!(jobs.iter().any(|j| j.name == "materials/maps/gm_x/cubemapdefault" && j.origin.is_none()));
     assert!(!shrunk);
+    let (forced, _) = super::plan("gm_x", &[([0, 0, 64], 0), ([512, 0, 64], 7)], [true, true], Some(256));
+    assert!(forced.iter().filter(|j| j.origin.is_some()).all(|j| j.size == 256), "the forced size wins");
+    assert_eq!(super::forced_pixels(200), 256);
     let many: Vec<([i32; 3], i32)> = (0..64).map(|i| ([i * 64, 0, 0], 11)).collect();
-    let (jobs, shrunk) = super::plan("gm_x", &many, [true, true]);
+    let (jobs, shrunk) = super::plan("gm_x", &many, [true, true], None);
     assert!(shrunk && jobs.iter().all(|j| j.size < 1024), "the pakfile budget shrinks the largest");
 }
 
@@ -318,7 +322,7 @@ fn classic_lighting_builds_cubemaps_without_ray_tracing() {
     let pak = bsp.pakfile().expect("pak");
     let data = pak.read_name("materials/maps/gm_classic/c128_128_96.vtf").ok().flatten().expect("cubemap").into_owned();
     assert!(face_mean(&data, 5).max_element() > 4.0, "the lit floor shows in the bottom face");
-    let again = crate::rad::build_cubemaps(out, &Files, false, &mut |_| {}).expect("post step");
+    let again = crate::rad::build_cubemaps(out, &Files, false, None, &mut |_| {}).expect("post step");
     assert!(crate::validate::validate(&again).is_empty());
 }
 
@@ -475,8 +479,8 @@ fn spent_budget_skips_cubemaps_by_name_and_keeps_placeholders() {
         total_hard: Duration::ZERO,
     };
     let mut lines = Vec::new();
-    let out =
-        super::bake_within(lit.clone(), &Files, 0, false, spent, &mut |l| lines.push(l.to_owned())).expect("bake");
+    let out = super::bake_within(lit.clone(), &Files, 0, false, None, spent, &mut |l| lines.push(l.to_owned()))
+        .expect("bake");
     assert!(
         lines.iter().any(|l| l.contains("env_cubemap 1 of 1 at (128 128 96) (8 px) skipped")),
         "the skipped cubemap is named: {lines:?}"
@@ -492,7 +496,7 @@ fn spent_budget_skips_cubemaps_by_name_and_keeps_placeholders() {
     assert!(pak.read_name("materials/maps/gm_budget/cubemapdefault.vtf").ok().flatten().is_some());
     let quick = super::Budget { cube_soft: Duration::ZERO, ..super::Budget::default() };
     let mut lines = Vec::new();
-    let out = super::bake_within(lit, &Files, 0, false, quick, &mut |l| lines.push(l.to_owned())).expect("bake");
+    let out = super::bake_within(lit, &Files, 0, false, None, quick, &mut |l| lines.push(l.to_owned())).expect("bake");
     assert!(lines.iter().any(|l| l.contains("stopped refining")), "{lines:?}");
     let bsp = hp_bsp::Bsp::from_vec(out).expect("bsp");
     let data = bsp

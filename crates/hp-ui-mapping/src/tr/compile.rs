@@ -1664,6 +1664,16 @@ pub const TR: TrTable = &[
         "Ray tracing : pas de cubemaps ray tracées (les cubemaps restent des textures provisoires jusqu'à buildcubemaps en jeu).",
     ),
     (
+        "compile.flag.propalpha",
+        "Like VRAD++: write in the alpha channel of the static prop vertex lighting how much of each vertex's light comes from the sun (0 to 255), for cascaded shadow map (CSM) addons that replace the baked sun with real time shadows. Needs -StaticPropLighting.",
+        "Comme VRAD++ : écrit dans le canal alpha de l'éclairage par sommet des props statiques la part de lumière de chaque sommet qui vient du soleil (0 à 255), pour les addons d'ombres en cascade (CSM) qui remplacent le soleil précalculé par des ombres en temps réel. Nécessite -StaticPropLighting.",
+    ),
+    (
+        "compile.flag.cubemapsize",
+        "Size in pixels of every built cubemap (16 to 1024, rounded up to a power of two), for example 256. Without it each env_cubemap keeps its own size, 128 when left at the default.",
+        "Taille en pixels de chaque cubemap construite (de 16 à 1024, arrondie à la puissance de deux supérieure), par exemple 256. Sans elle, chaque env_cubemap garde sa propre taille, 128 si elle est laissée par défaut.",
+    ),
+    (
         "compile.flag.buildcubemaps",
         "Build cubemaps on compile: render every env_cubemap and the default cubemap from the lit map and write them into the BSP, so buildcubemaps is not needed in game.",
         "Construire les cubemaps : rend chaque env_cubemap et la cubemap par défaut depuis la map éclairée et les écrit dans le BSP, buildcubemaps n'est plus nécessaire en jeu.",

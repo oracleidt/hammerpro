@@ -434,3 +434,22 @@ fn ray_traced_contact_shadows_keep_prop_vertices_at_the_brightness_of_the_walls(
     assert!(with <= without * 1.001, "contact shadows never brighten");
     assert!(with > without * 0.999, "contact shadows darkened the direct light of the prop: {with} vs {without}");
 }
+
+#[test]
+fn prop_alpha_holds_the_share_of_sunlight_like_vrad_plus_plus() {
+    let models = BoxModel { files: box_files() };
+    let ents = "entity\n{\n\t\"id\" \"500\"\n\t\"classname\" \"light\"\n\t\"origin\" \"64 128 128\"\n\t\"_light\" \"255 255 255 60\"\n\t\"_quadratic_attn\" \"1\"\n}\n\
+         entity\n{\n\t\"id\" \"502\"\n\t\"classname\" \"light_environment\"\n\t\"origin\" \"64 64 64\"\n\t\"angles\" \"-90 0 0\"\n\t\"pitch\" \"-90\"\n\t\"_light\" \"255 255 255 400\"\n\t\"_ambient\" \"0 0 0 0\"\n}\n\
+         entity\n{\n\t\"id\" \"501\"\n\t\"classname\" \"prop_static\"\n\t\"model\" \"models/test/box.mdl\"\n\t\"origin\" \"128 128 0\"\n\t\"angles\" \"0 0 0\"\n\t\"solid\" \"6\"\n}\n";
+    let bsp = compile_vmf(&room_with("DEV/DEV_MEASUREGENERIC01B", "TOOLS/TOOLSSKYBOX", ents));
+    let mut o = opts(true);
+    o.props.sun_alpha = true;
+    let lit = light_bsp_with(&bsp, &o, &models, &mut |_| {}).expect("light");
+    let f = pak_file(&lit, "sp_0.vhv").expect("vhv");
+    let alpha: Vec<u8> = (0..24).map(|v| f[512 + v * 4 + 3]).collect();
+    assert!(alpha.iter().any(|a| *a > 128), "the sunlit top is mostly sun: {alpha:?}");
+    assert!(alpha.iter().any(|a| *a < 64), "the sides and bottom get little sun: {alpha:?}");
+    let plain = light_bsp_with(&bsp, &opts(true), &models, &mut |_| {}).expect("light");
+    let g = pak_file(&plain, "sp_0.vhv").expect("vhv");
+    assert!((0..24).all(|v| g[512 + v * 4 + 3] == 255), "without -propalpha the alpha stays opaque");
+}

@@ -233,7 +233,7 @@ impl Default for Settings {
     }
 }
 
-pub const SETTINGS_REVISION: u32 = 3;
+pub const SETTINGS_REVISION: u32 = 4;
 
 impl Settings {
     pub fn migrate(&mut self) {
@@ -246,6 +246,9 @@ impl Settings {
         }
         if self.revision < 3 {
             self.content.pack_mounted = true;
+        }
+        if self.revision < 4 {
+            self.render.dx12_compiler = render::Dx12Compiler::Dxc;
         }
         self.compile.merge_legacy_reflections();
         self.revision = self.revision.max(SETTINGS_REVISION);

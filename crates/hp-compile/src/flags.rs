@@ -461,6 +461,18 @@ pub const FLAGS: &[FlagInfo] = &[
     ),
     info(
         StepKind::Rad,
+        "-propalpha",
+        false,
+        "Like VRAD++: write in the alpha channel of the static prop vertex lighting how much of each vertex's light comes from the sun (0 to 255), for cascaded shadow map (CSM) addons that replace the baked sun with real time shadows. Needs -StaticPropLighting.",
+    ),
+    info(
+        StepKind::Rad,
+        "-cubemapsize",
+        true,
+        "Size in pixels of every built cubemap (16 to 1024, rounded up to a power of two), for example 256. Without it each env_cubemap keeps its own size, 128 when left at the default.",
+    ),
+    info(
+        StepKind::Rad,
         "-nobuildcubemaps",
         false,
         "Do not build the cubemaps on compile (they stay placeholders until buildcubemaps runs in game).",
@@ -711,9 +723,8 @@ pub fn managed_by(step: StepKind, flag: &str) -> Option<ManagedBy> {
         (StepKind::Rad, "-nostaticpropshadows") => Some(ManagedBy::StaticPropShadows),
         (StepKind::Rad, f) if crate::raytracing::is_raytracing_flag(f) => Some(ManagedBy::RayTracing),
         (StepKind::Bsp, "-rtautocubemaps") => Some(ManagedBy::RayTracing),
-        (StepKind::Bsp, "-parallaxcubemaps") | (StepKind::Rad, "-buildcubemaps" | "-nobuildcubemaps") => {
-            Some(ManagedBy::Cubemaps)
-        }
+        (StepKind::Bsp, "-parallaxcubemaps")
+        | (StepKind::Rad, "-buildcubemaps" | "-nobuildcubemaps" | "-cubemapsize") => Some(ManagedBy::Cubemaps),
         _ => None,
     })
 }
@@ -754,7 +765,10 @@ pub fn flag_group(step: StepKind, flag: &str) -> FlagGroup {
         (StepKind::Rad, "-ao" | "-ambientocclusion" | "-noao" | "-aoradius" | "-aoscale" | "-aostrength")
         | (StepKind::Rad, "-aofacesamples" | "-aopropsamples" | "-aosamples" | "-aodebug") => FlagGroup::Occlusion,
         (StepKind::Rad, "-fast" | "-fastambient" | "-luxeldensity") => FlagGroup::Speed,
-        (StepKind::Rad, "-staticproplighting" | "-staticproppolys" | "-textureshadows" | "-nossprops")
+        (
+            StepKind::Rad,
+            "-staticproplighting" | "-staticproppolys" | "-textureshadows" | "-nossprops" | "-propalpha",
+        )
         | (StepKind::Rad, "-staticpropsamplescale") => FlagGroup::Props,
         (StepKind::Rad, "-lights" | "-chop" | "-maxchop" | "-dispchop" | "-noskyboxrecurse") => FlagGroup::Lights,
         _ => FlagGroup::Debug,

@@ -187,8 +187,8 @@ impl GraphicsBackend {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Dx12Compiler {
-    #[default]
     Fxc,
+    #[default]
     Dxc,
 }
 
@@ -464,7 +464,7 @@ impl Default for RenderSettings {
             perf_hud: false,
             primitive_stats: false,
             graphics_backend: GraphicsBackend::Auto,
-            dx12_compiler: Dx12Compiler::Fxc,
+            dx12_compiler: Dx12Compiler::Dxc,
             graphics_adapter: String::new(),
             frame_cap_refresh: true,
             adapter_notice_seen: String::new(),
@@ -630,7 +630,7 @@ frame_cap_refresh = false",
         assert_eq!(RenderSettings::default().graphics_backend, GraphicsBackend::Auto);
         let old: RenderSettings = toml::from_str("vsync = true").expect("parse");
         assert_eq!(old.graphics_backend, GraphicsBackend::Auto);
-        assert_eq!(old.dx12_compiler, Dx12Compiler::Fxc, "DXC is only used when turned on");
+        assert_eq!(old.dx12_compiler, Dx12Compiler::Dxc, "DXC is the default since it ships with Hammer Pro");
         let dxc: RenderSettings = toml::from_str("dx12_compiler = \"Dxc\"").expect("parse");
         assert_eq!(dxc.dx12_compiler, Dx12Compiler::Dxc);
         assert_eq!(Dx12Compiler::ALL.map(Dx12Compiler::id), ["Fxc", "Dxc"]);

@@ -89,6 +89,7 @@ pub struct PropOptions {
     pub fast: bool,
     pub sample_scale: f32,
     pub sky_sample_scale: f32,
+    pub sun_alpha: bool,
 }
 
 impl Default for PropOptions {
@@ -103,6 +104,7 @@ impl Default for PropOptions {
             fast: false,
             sample_scale: 1.0,
             sky_sample_scale: 1.0,
+            sun_alpha: false,
         }
     }
 }
@@ -728,7 +730,16 @@ fn vertex_bytes(v: Vec3A) -> [u8; 4] {
     [byte(rgb[2]), byte(rgb[1]), byte(rgb[0]), 255]
 }
 
-fn vhv_file(checksum: i32, meshes: &[(u32, Vec<Vec3A>)]) -> Vec<u8> {
+pub(crate) fn sun_share(sun: Vec3A, total: Vec3A) -> u8 {
+    let lum = |v: Vec3A| v.x * 0.299 + v.y * 0.587 + v.z * 0.114;
+    let (s, t) = (lum(sun).max(0.0), lum(total));
+    if !t.is_finite() || t <= 1e-6 || !s.is_finite() {
+        return 0;
+    }
+    ((s / t).clamp(0.0, 1.0) * 255.0).round() as u8
+}
+
+fn vhv_file(checksum: i32, meshes: &[(u32, Vec<[u8; 4]>)]) -> Vec<u8> {
     let align = |x: usize| (x + 511) & !511;
     let total: usize = meshes.iter().map(|m| m.1.len()).sum();
     let start = align(40 + meshes.len() * 28);
@@ -747,7 +758,7 @@ fn vhv_file(checksum: i32, meshes: &[(u32, Vec<Vec3A>)]) -> Vec<u8> {
         put(&mut out, h + 4, colors.len() as u32);
         put(&mut out, h + 8, at as u32);
         for c in colors {
-            out[at..at + 4].copy_from_slice(&vertex_bytes(*c));
+            out[at..at + 4].copy_from_slice(c);
             at += 4;
         }
     }
@@ -1002,7 +1013,7 @@ fn light_prop(
     let dict = sp.dicts.get(prop.model)?;
     let studio = dict.studio.as_ref()?;
     let np = ctx.passes;
-    let mut files: Vec<Vec<(u32, Vec<Vec3A>)>> = vec![Vec::new(); np];
+    let mut files: Vec<Vec<(u32, Vec<[u8; 4]>)>> = vec![Vec::new(); np];
     if let Some(vtx) = &dict.vtx {
         let skip = if opts.no_self_shadowing || prop.flags & NO_SELF_SHADOWING != 0 { pi as u32 } else { NO_PROP };
         let ignore = prop.flags & IGNORE_NORMALS != 0;
@@ -1020,6 +1031,11 @@ fn light_prop(
             (lo, hi) = (lo.min(pos), hi.max(pos));
         }
         let near = candidate_lights(ctx, (lo.is_finite() && hi.is_finite()).then_some((lo, hi)));
+        let suns: Vec<usize> = if opts.sun_alpha {
+            near.iter().copied().filter(|&li| ctx.lights.list.get(li).is_some_and(|l| l.kind == Kind::Sun)).collect()
+        } else {
+            Vec::new()
+        };
         let ao_radius = ctx.ao.as_ref().map_or(0.0, |a| a.radius_at(ctx.map, prop.origin));
         let all = std::sync::OnceLock::new();
         for (mi, sub) in studio.models.iter().enumerate() {
@@ -1118,6 +1134,19 @@ fn light_prop(
                 } else {
                     let own = taps.get(&i).map_or(&[][..], Vec::as_slice);
                     direct_at(ctx, (opts, sphere), &near, (pos, own), normal, skip, (ignore, Part::Direct), &mut c);
+                    let mut sun = vec![Vec3A::ZERO; np];
+                    if opts.sun_alpha {
+                        direct_at(
+                            ctx,
+                            (opts, sphere),
+                            &suns,
+                            (pos, own),
+                            normal,
+                            skip,
+                            (ignore, Part::Direct),
+                            &mut sun,
+                        );
+                    }
                     let (sky, ind) = &soft[g];
                     let mut gentle: Vec<Vec3A> = sky.iter().zip(ind).map(|(s, v)| *s + *v).collect();
                     let ao_skip = if ctx.ao.as_ref().is_some_and(|ao| ao.soft_only) { pi as u32 } else { skip };
@@ -1133,6 +1162,10 @@ fn light_prop(
                             ao.shade(t, &mut c);
                         }
                         None => c.iter_mut().zip(&gentle).for_each(|(o, s)| *o += *s),
+                    }
+                    if opts.sun_alpha {
+                        let share = sun_share(sun[0], c[0]);
+                        c.push(Vec3A::new(f32::from(share), 0.0, 0.0));
                     }
                 }
                 Some(c)
@@ -1211,7 +1244,13 @@ fn light_prop(
                                     usize::try_from(i64::from(mesh.vertex_offset) + i64::from(*o))
                                         .ok()
                                         .and_then(|i| colors.get(i))
-                                        .map_or(Vec3A::ZERO, |c| c.0[p])
+                                        .map_or([0, 0, 0, 255], |c| {
+                                            let mut b = vertex_bytes(c.0[p]);
+                                            if opts.sun_alpha {
+                                                b[3] = c.0.get(np).map_or(0, |a| a.x.clamp(0.0, 255.0) as u8);
+                                            }
+                                            b
+                                        })
                                 })
                                 .collect();
                             file.push((lod as u32, cols));
@@ -1453,7 +1492,11 @@ mod tests {
 
     #[test]
     fn vhv_layout() {
-        let f = vhv_file(7, &[(0, vec![Vec3A::ZERO; 3]), (1, vec![Vec3A::ZERO; 2])]);
+        assert_eq!(sun_share(Vec3A::splat(5.0), Vec3A::splat(10.0)), 128);
+        assert_eq!(sun_share(Vec3A::ZERO, Vec3A::splat(10.0)), 0);
+        assert_eq!(sun_share(Vec3A::splat(20.0), Vec3A::splat(10.0)), 255);
+        assert_eq!(sun_share(Vec3A::ONE, Vec3A::ZERO), 0);
+        let f = vhv_file(7, &[(0, vec![[0, 0, 0, 255]; 3]), (1, vec![[0, 0, 0, 255]; 2])]);
         assert_eq!(f.len(), 1024);
         let u = |o: usize| u32::from_le_bytes(f[o..o + 4].try_into().unwrap());
         assert_eq!((u(0), u(4), u(8), u(12), u(16), u(20)), (2, 7, 4, 4, 5, 2));

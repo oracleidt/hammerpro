@@ -240,7 +240,13 @@ fn wanted_adapter(setting: Option<&str>) -> Option<String> {
 fn dx12_shader_compiler(choice: hp_app::settings::Dx12Compiler) -> wgpu::Dx12Compiler {
     match choice {
         hp_app::settings::Dx12Compiler::Fxc => wgpu::Dx12Compiler::Fxc,
-        hp_app::settings::Dx12Compiler::Dxc => wgpu::Dx12Compiler::default_dynamic_dxc(),
+        hp_app::settings::Dx12Compiler::Dxc => {
+            let beside = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("dxcompiler.dll")));
+            match beside.filter(|p| p.exists()) {
+                Some(path) => wgpu::Dx12Compiler::DynamicDxc { dxc_path: path.to_string_lossy().into_owned() },
+                None => wgpu::Dx12Compiler::Fxc,
+            }
+        }
     }
 }
 
@@ -480,6 +486,13 @@ fn main() -> eframe::Result<()> {
     let wanted = wanted_adapter(saved.as_ref().map(|s| s.render.graphics_adapter.as_str()));
     let fallback_from = cli.graphics_fallback.clone();
     let dx12_compiler = saved.as_ref().map(|s| s.render.dx12_compiler).unwrap_or_default();
+    #[cfg(windows)]
+    {
+        let installed = hp_update::apply::install_missing_companions(&mut |line| log::info!("update: {line}"));
+        if installed > 0 {
+            log::info!("graphics: the DirectX shader compiler files were added next to the program");
+        }
+    }
     hp_render::pipeline_cache::set_dx12_shader_cache(Some(
         hp_app::settings::Settings::cache_dir().join(hp_render::pipeline_cache::DX12_SHADER_DIR),
     ));

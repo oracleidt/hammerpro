@@ -113,14 +113,14 @@ fn bytes_for(size: u32, hdr: bool) -> u64 {
     total
 }
 
-pub(crate) fn plan(map: &str, cubes: &[([i32; 3], i32)], passes: [bool; 2]) -> (Vec<Job>, bool) {
+pub(crate) fn plan(map: &str, cubes: &[([i32; 3], i32)], passes: [bool; 2], forced: Option<u32>) -> (Vec<Job>, bool) {
     let mut jobs: Vec<Job> = Vec::new();
     for (origin, size) in cubes {
         let name = texture_name(map, *origin);
         if jobs.iter().any(|j| j.name == name) {
             continue;
         }
-        jobs.push(Job { name, origin: Some(*origin), size: pixels(*size) });
+        jobs.push(Job { name, origin: Some(*origin), size: forced.map_or_else(|| pixels(*size), forced_pixels) });
     }
     jobs.push(Job { name: format!("materials/maps/{map}/cubemapdefault"), origin: None, size: SKY_DEFAULT_SIZE });
     let cost = |jobs: &[Job]| -> u64 {
@@ -135,14 +135,19 @@ pub(crate) fn plan(map: &str, cubes: &[([i32; 3], i32)], passes: [bool; 2]) -> (
     (jobs, shrunk)
 }
 
+pub(crate) fn forced_pixels(size: u32) -> u32 {
+    size.clamp(MIN_SIZE, MAX_SIZE).next_power_of_two().min(MAX_SIZE)
+}
+
 pub(crate) fn bake(
     bytes: Vec<u8>,
     models: &dyn ModelSource,
     seed: u32,
     fine: bool,
+    forced: Option<u32>,
     log: &mut dyn FnMut(&str),
 ) -> Result<Vec<u8>, String> {
-    bake_within(bytes, models, seed, fine, Budget::default(), log)
+    bake_within(bytes, models, seed, fine, forced, Budget::default(), log)
 }
 
 pub(crate) fn bake_within(
@@ -150,6 +155,7 @@ pub(crate) fn bake_within(
     models: &dyn ModelSource,
     seed: u32,
     fine: bool,
+    forced: Option<u32>,
     budget: Budget,
     log: &mut dyn FnMut(&str),
 ) -> Result<Vec<u8>, String> {
@@ -172,7 +178,7 @@ pub(crate) fn bake_within(
         log("cubemaps: the map has no lighting, cubemaps not rendered");
         return Ok(src.into_vec());
     }
-    let (jobs, shrunk) = plan(&map, &cubes, scene.passes);
+    let (jobs, shrunk) = plan(&map, &cubes, scene.passes, forced);
     if shrunk {
         log(&format!(
             "cubemaps: the largest cubemaps are rendered at a smaller size so they fit in {} MB of the pakfile",
