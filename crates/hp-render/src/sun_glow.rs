@@ -349,6 +349,13 @@ pub(crate) fn sun_glow_source(multisampled: bool) -> String {
 }
 
 impl SunGlowState {
+    pub(crate) fn warm(device: &wgpu::Device, shared: &crate::pipelines::Shared) {
+        let mut state = Self::new(device, &shared.view_bgl, &shared.material_bgl);
+        for samples in [4, 1] {
+            state.ensure_pipe(device, samples);
+        }
+    }
+
     fn new(device: &wgpu::Device, view_bgl: &wgpu::BindGroupLayout, mat_bgl: &wgpu::BindGroupLayout) -> Self {
         let fragment = wgpu::ShaderStages::FRAGMENT;
         let both = wgpu::ShaderStages::VERTEX_FRAGMENT;

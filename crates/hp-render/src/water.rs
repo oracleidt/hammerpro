@@ -245,6 +245,24 @@ fn texture_entry(binding: u32) -> wgpu::BindGroupLayoutEntry {
 }
 
 impl WaterState {
+    pub(crate) fn warm(device: &wgpu::Device, shared: &Shared) {
+        let texture = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("hp-render water warm"),
+            size: wgpu::Extent3d { width: 1, height: 1, depth_or_array_layers: 1 },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING,
+            view_formats: &[],
+        });
+        let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let mut state = Self::new(device, shared, &view);
+        for samples in [4, 1] {
+            state.ensure_pipes(device, samples);
+        }
+    }
+
     fn new(device: &wgpu::Device, shared: &Shared, white: &wgpu::TextureView) -> Self {
         let fragment = wgpu::ShaderStages::FRAGMENT;
         let mat_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {

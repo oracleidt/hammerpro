@@ -346,8 +346,10 @@ pub fn unpatched_material(name: &str) -> String {
     let lower = name.replace('\\', "/").to_ascii_lowercase();
     let Some(rest) = lower.strip_prefix("maps/") else { return name.to_owned() };
     let Some((_, mut mat)) = rest.split_once('/') else { return name.to_owned() };
+    let mut patched = false;
     if let Some(m) = mat.strip_suffix("_wvt_patch") {
         mat = m;
+        patched = true;
     }
     let int = |p: &str| {
         let digits = p.strip_prefix('-').unwrap_or(p);
@@ -356,14 +358,16 @@ pub fn unpatched_material(name: &str) -> String {
     let parts: Vec<&str> = mat.rsplitn(4, '_').collect();
     if parts.len() == 4 && parts[..3].iter().all(|p| int(p)) {
         mat = parts[3];
+        patched = true;
     }
     if let Some((m, depth)) = mat.rsplit_once("_depth_")
         && !depth.is_empty()
         && depth.bytes().all(|b| b.is_ascii_digit())
     {
         mat = m;
+        patched = true;
     }
-    mat.to_owned()
+    if patched { mat.to_owned() } else { name.to_owned() }
 }
 
 impl BspWorld {
@@ -848,7 +852,13 @@ mod tests {
         assert_eq!(unpatched_material("MAPS/gm_test/nature/blend_wvt_patch"), "nature/blend");
         assert_eq!(unpatched_material("maps/gm_test/nature/water_canals_depth_256"), "nature/water_canals");
         assert_eq!(unpatched_material("concrete/wall_1_2"), "concrete/wall_1_2");
-        assert_eq!(unpatched_material("maps/gm_test/brick/wall_a_b_c"), "brick/wall_a_b_c");
+        assert_eq!(unpatched_material("maps/decals/crack01"), "maps/decals/crack01", "a real material under maps/");
+        assert_eq!(unpatched_material("maps/ceiling"), "maps/ceiling");
+        assert_eq!(
+            unpatched_material("maps/gm_test/brick/wall_a_b_c"),
+            "maps/gm_test/brick/wall_a_b_c",
+            "no patch marker"
+        );
     }
 
     #[test]

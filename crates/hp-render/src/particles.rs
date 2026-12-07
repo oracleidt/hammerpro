@@ -6,7 +6,7 @@ use crate::pipelines::{self, Blend, Desc, Shared, vertex_layout};
 use crate::types::MaterialId;
 use crate::{FrameCounter, Renderer, ViewParams};
 
-mod refract;
+pub(crate) mod refract;
 
 pub(crate) const PARTICLE_WGSL: &str = concat!(
     include_str!("shaders/common.wgsl"),

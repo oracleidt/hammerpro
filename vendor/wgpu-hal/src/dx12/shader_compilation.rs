@@ -251,6 +251,7 @@ fn compile_fxc(
 
     let mut shader_data = None;
     let mut error = None;
+    let started = std::time::Instant::now();
     let hr = fxc.compile(
         source,
         source_name,
@@ -261,6 +262,14 @@ fn compile_fxc(
         &mut error,
     )?;
 
+    let took = started.elapsed();
+    if took.as_millis() >= 1000 {
+        log::warn!(
+            "FXC took {} ms for the {full_stage} shader {raw_ep} ({} bytes of HLSL)",
+            took.as_millis(),
+            source.len()
+        );
+    }
     match hr {
         Ok(()) => {
             let shader_data = shader_data.unwrap();

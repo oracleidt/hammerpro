@@ -570,33 +570,7 @@ impl CompiledLight {
     }
 
     fn bind_layout(&self, device: &wgpu::Device) -> &wgpu::BindGroupLayout {
-        self.layout.get_or_init(|| {
-            device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-                label: Some("hp-render compiled light"),
-                entries: &[
-                    wgpu::BindGroupLayoutEntry {
-                        binding: 0,
-                        visibility: wgpu::ShaderStages::FRAGMENT,
-                        ty: wgpu::BindingType::Texture {
-                            sample_type: wgpu::TextureSampleType::Float { filterable: true },
-                            view_dimension: wgpu::TextureViewDimension::D2Array,
-                            multisampled: false,
-                        },
-                        count: None,
-                    },
-                    wgpu::BindGroupLayoutEntry {
-                        binding: 1,
-                        visibility: wgpu::ShaderStages::FRAGMENT,
-                        ty: wgpu::BindingType::Buffer {
-                            ty: wgpu::BufferBindingType::Uniform,
-                            has_dynamic_offset: false,
-                            min_binding_size: None,
-                        },
-                        count: None,
-                    },
-                ],
-            })
-        })
+        self.layout.get_or_init(|| new_bind_layout(device))
     }
 
     pub(crate) fn mode(&self) -> Option<CompiledLightMode> {
@@ -1250,6 +1224,63 @@ impl Renderer {
         if changed {
             self.scene_gen += 1;
             self.pack_instances();
+        }
+    }
+}
+
+fn new_bind_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
+    device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+        label: Some("hp-render compiled light"),
+        entries: &[
+            wgpu::BindGroupLayoutEntry {
+                binding: 0,
+                visibility: wgpu::ShaderStages::FRAGMENT,
+                ty: wgpu::BindingType::Texture {
+                    sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                    view_dimension: wgpu::TextureViewDimension::D2Array,
+                    multisampled: false,
+                },
+                count: None,
+            },
+            wgpu::BindGroupLayoutEntry {
+                binding: 1,
+                visibility: wgpu::ShaderStages::FRAGMENT,
+                ty: wgpu::BindingType::Buffer {
+                    ty: wgpu::BufferBindingType::Uniform,
+                    has_dynamic_offset: false,
+                    min_binding_size: None,
+                },
+                count: None,
+            },
+        ],
+    })
+}
+
+pub(crate) fn warm(device: &wgpu::Device, shared: &crate::pipelines::Shared) {
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("hp-render compiled light"),
+        source: wgpu::ShaderSource::Wgsl(SHADER.into()),
+    });
+    let bind = new_bind_layout(device);
+    let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some("hp-render compiled light"),
+        bind_group_layouts: &[Some(&shared.view_bgl), Some(&shared.material_bgl), Some(&bind)],
+        immediate_size: 0,
+    });
+    for samples in [4, 1] {
+        for two in [false, true] {
+            for alpha in [false, true] {
+                let _ = opaque_pipeline(device, &module, &layout, samples, alpha, two, None, false);
+                let _ = opaque_pipeline(device, &module, &layout, samples, alpha, two, Some(false), true);
+            }
+            for add in [false, true] {
+                let _ = opaque_pipeline(device, &module, &layout, samples, false, two, Some(add), false);
+            }
+        }
+    }
+    for alpha in [false, true] {
+        for two in [false, true] {
+            let _ = surface_pipeline(device, &module, &layout, alpha, two);
         }
     }
 }

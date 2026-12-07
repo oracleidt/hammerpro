@@ -105,6 +105,13 @@ pub(crate) fn fog_volume_source(multisampled: bool) -> String {
 }
 
 impl FogVolumeState {
+    pub(crate) fn warm(device: &wgpu::Device, view_bgl: &wgpu::BindGroupLayout) {
+        let mut state = Self::new(device, view_bgl);
+        for samples in [4, 1] {
+            state.ensure_pipe(device, samples);
+        }
+    }
+
     fn new(device: &wgpu::Device, view_bgl: &wgpu::BindGroupLayout) -> Self {
         let fragment = wgpu::ShaderStages::FRAGMENT;
         let bgl = [false, true].map(|multisampled| {

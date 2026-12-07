@@ -350,7 +350,11 @@ fn not_a_file(value: &str) -> bool {
 }
 
 fn generated_name(name: &str) -> bool {
-    name.starts_with("maps/") || name.starts_with("_rt_") || name.starts_with("__")
+    name.starts_with("_rt_") || name.starts_with("__")
+}
+
+fn maybe_generated(name: &str) -> bool {
+    name.starts_with("maps/")
 }
 
 fn workshop_id(source: &Source) -> Option<u64> {
@@ -445,7 +449,7 @@ impl<'a> Ctx<'a> {
         }
         let vpath = format!("materials/{name}.vmt");
         let Some(source) = self.find(&vpath) else {
-            if required {
+            if required && !maybe_generated(name) {
                 e.missing.push((DepKind::Material, vpath));
             }
             return e;
@@ -477,7 +481,9 @@ impl<'a> Ctx<'a> {
                 let size = std::fs::metadata(index.root().join(&*image.rel)).map(|m| m.len()).unwrap_or(0);
                 e.hits.push(Hit { vpath: format!("materials/{name}.vtf"), kind: DepKind::Texture, source, size });
             }
-            None if required => e.missing.push((DepKind::Texture, format!("materials/{name}.vtf"))),
+            None if required && !maybe_generated(name) => {
+                e.missing.push((DepKind::Texture, format!("materials/{name}.vtf")))
+            }
             None => {}
         }
         e
@@ -1131,6 +1137,26 @@ mod tests {
         tmp.write("gmod/garrysmod/particles/custom.pcf", &pcf::tests::build_pcf(&[("custom_fire", "custom/brick")]));
         let opts = MountOptions { mount_workshop: false, mount_cfg: false, ..MountOptions::default() };
         GameFs::for_gmod(&tmp.path().join("gmod"), &opts).unwrap()
+    }
+
+    #[test]
+    fn real_materials_under_maps_are_found_and_compile_patches_are_not_missing() {
+        let tmp = TempDir::new("deps_maps");
+        tmp.write(
+            "gmod/garrysmod/materials/maps/decals/crack.vmt",
+            b"\"LightmappedGeneric\" { \"$basetexture\" \"maps/decals/crack\" }",
+        );
+        tmp.write("gmod/garrysmod/materials/maps/decals/crack.vtf", &vtf(4, 4, [5, 5, 5, 255]));
+        let fs = setup(&tmp);
+        let roots =
+            vec![root(RootKind::Material, "maps/decals/crack"), root(RootKind::Material, "maps/gm_t/base/wall_0_0_64")];
+        let cache = DepsCache::new();
+        let opts = ResolveOptions { map_name: "gm_t", ..ResolveOptions::default() };
+        let g = fs.resolve_dependencies(&roots, &opts, &cache);
+        let paths: Vec<&str> = g.nodes.iter().map(|n| n.vpath.as_str()).collect();
+        assert!(paths.contains(&"materials/maps/decals/crack.vmt"), "{paths:?}");
+        assert!(paths.contains(&"materials/maps/decals/crack.vtf"), "{paths:?}");
+        assert!(g.missing.iter().all(|m| !m.name.contains("wall_0_0_64")), "a compile patch is not reported missing");
     }
 
     #[test]

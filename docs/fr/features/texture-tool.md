@@ -146,3 +146,7 @@ Les verrouillages de texture sont décrits dans [Opérations sur les brushes](br
 
 ---
 [Retour à l'index de la documentation](../README.md)
+
+## Surbrillance de la sélection
+
+**Surbrillance de la sélection** en haut du panneau de l'outil Texture règle l'intensité de la teinte rouge des faces sélectionnées dans la vue 3D, de 0 (contour seul, pour juger la texture telle quelle) à 100 %. C'est le même réglage que **Paramètres > Vue > Remplissage de la sélection en 3D** (`view.selection_fill_3d`). Le panneau Displacement garde sa propre **Opacité de la sélection** pour peindre l'alpha.

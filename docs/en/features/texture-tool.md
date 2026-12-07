@@ -146,3 +146,7 @@ The texture locks are described in [Brush operations](brush-operations.md).
 
 ---
 [Back to the documentation index](../README.md)
+
+## Selection highlight
+
+**Selection highlight** at the top of the Texture tool panel sets how strong the red tint of the selected faces is in the 3D view, from 0 (outline only, to judge the texture as it is) to 100 %. It is the same setting as **Settings > Viewport > Selection fill in 3D** (`view.selection_fill_3d`). The Displacement panel keeps its own **Selection opacity** for painting alpha.

@@ -4043,6 +4043,7 @@ impl Renderer {
         let shared = self.shared.clone();
         let (tx, rx) = std::sync::mpsc::channel();
         let order: [(usize, u32); 2] = if msaa_first { [(1, 4), (0, 1)] } else { [(0, 1), (1, 4)] };
+        let warm = pipeline_cache::dx12_compiler().is_some();
         let spawned = std::thread::Builder::new().name("hp-render-pipelines".to_owned()).spawn(move || {
             for (slot, samples) in order {
                 let started = std::time::Instant::now();
@@ -4055,12 +4056,33 @@ impl Renderer {
                     return;
                 }
             }
+            if warm {
+                Self::warm_features(&device, &shared);
+            }
         });
         match spawned {
             Ok(_) => self.prewarm = Some(Prewarm { rx: std::sync::Mutex::new(rx), started: std::time::Instant::now() }),
             Err(e) => log::warn!("hp-render: cannot start the pipeline thread: {e}"),
         }
         self.prewarm_light_cull();
+        if pipeline_cache::dx12_compiler().is_some() {
+            self.prewarm_lightmap_pipelines();
+        }
+    }
+
+    fn warm_features(device: &wgpu::Device, shared: &Shared) {
+        let started = std::time::Instant::now();
+        compiled_light::warm(device, shared);
+        fog_volume::FogVolumeState::warm(device, &shared.view_bgl);
+        water::WaterState::warm(device, shared);
+        sun_glow::SunGlowState::warm(device, shared);
+        let _ = outline::OutlinePipelines::new(device, shared);
+        hdr::Gpu::warm(device);
+        particles::refract::Refraction::warm(device, shared);
+        log::info!(
+            "hp-render: feature shaders prepared on a background thread in {:.0} ms",
+            started.elapsed().as_secs_f64() * 1000.0
+        );
     }
 
     fn prewarm_light_cull(&self) {

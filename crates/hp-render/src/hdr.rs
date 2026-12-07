@@ -183,7 +183,7 @@ struct PresentParams {
     fade: [f32; 4],
 }
 
-struct Gpu {
+pub(crate) struct Gpu {
     present: wgpu::RenderPipeline,
     present_bgl: wgpu::BindGroupLayout,
     sampler: wgpu::Sampler,
@@ -332,6 +332,10 @@ fn fullscreen_pipeline(
 }
 
 impl Gpu {
+    pub(crate) fn warm(device: &wgpu::Device) {
+        let _ = Self::new(device);
+    }
+
     fn new(device: &wgpu::Device) -> Self {
         let frag = wgpu::ShaderStages::FRAGMENT;
         let present_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {

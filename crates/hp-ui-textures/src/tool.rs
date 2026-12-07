@@ -12,7 +12,12 @@ use crate::faces::{self, FaceSummary, Multi};
 use crate::mask::{MaskCache, MaskStyle};
 use crate::util::{material_sizes, normalize_material, size_lookup};
 
-const SELECT_STYLE: MaskStyle = MaskStyle { fill: [1.0, 0.22, 0.18, 0.28], line: [1.0, 0.35, 0.3, 1.0] };
+const SELECT_FILL_SCALE: f32 = 0.7;
+
+fn select_style(state: &AppState) -> MaskStyle {
+    let fill = (state.settings.view.selection_fill() * SELECT_FILL_SCALE).clamp(0.0, 1.0);
+    MaskStyle { fill: [1.0, 0.22, 0.18, fill], line: [1.0, 0.35, 0.3, 1.0] }
+}
 const HOVER_LINE: [f32; 4] = [1.0, 0.85, 0.25, 1.0];
 const SOURCE_LINE: [f32; 4] = [0.2, 0.85, 1.0, 1.0];
 
@@ -260,7 +265,7 @@ impl TextureTool {
 
     fn highlight_version(&self, state: &AppState, kind: hp_app::ViewKind) -> u64 {
         const TAG: u64 = 0x7E70_0000_0000_0000;
-        let generation = if self.shows_highlight(state) { self.mask.generation(state, SELECT_STYLE) } else { 0 };
+        let generation = if self.shows_highlight(state) { self.mask.generation(state, select_style(state)) } else { 0 };
         TAG ^ ((generation << 2) | crate::mask::slot(kind) as u64)
     }
 
@@ -851,13 +856,26 @@ impl hp_app::Tool for TextureTool {
 
     fn retained_overlay(&self, state: &AppState, view: &ViewInfo, out: &mut Overlay) {
         if self.shows_highlight(state) {
-            self.mask.get(state, view.kind, SELECT_STYLE).emit(out);
+            self.mask.get(state, view.kind, select_style(state)).emit(out);
         }
     }
 
     fn options_ui(&mut self, ui: &mut egui::Ui, state: &mut AppState) {
         self.refresh(state);
         self.uv_window(ui.ctx(), state);
+        let (label, (changed, fill)) = hp_app::widgets::slider_row(ui, t!("tex.highlight"), |ui| {
+            let mut fill = state.settings.view.selection_fill() * 100.0;
+            let changed = ui
+                .add(egui::Slider::new(&mut fill, 0.0..=100.0).suffix(" %").max_decimals(0))
+                .on_hover_text(t!("tex.highlight_tip"))
+                .changed();
+            (changed, fill)
+        });
+        label.on_hover_text(t!("tex.highlight_tip"));
+        if changed {
+            state.settings.view.selection_fill_3d = fill / 100.0;
+            state.settings_dirty = true;
+        }
         let count = self.cache.summary.count;
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -1708,5 +1726,18 @@ mod tests {
         let t = std::time::Instant::now();
         hp_app::testing::run_ui(&mut state, |ui, s| hp_app::Tool::options_ui(&mut tool, ui, s));
         eprintln!("panel (3 frames, cached): {:?}", t.elapsed());
+    }
+}
+
+#[cfg(test)]
+mod highlight_tests {
+    #[test]
+    fn the_face_highlight_follows_the_selection_highlight_setting() {
+        let mut state = hp_app::testing::test_state();
+        state.settings.view.selection_fill_3d = 0.0;
+        assert_eq!(super::select_style(&state).fill[3], 0.0, "0 keeps only the outline");
+        state.settings.view.selection_fill_3d = 1.0;
+        assert!(super::select_style(&state).fill[3] > 0.5);
+        assert_eq!(super::select_style(&state).line[3], 1.0, "the outline stays visible");
     }
 }

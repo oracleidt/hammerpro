@@ -8,7 +8,7 @@ struct Target {
     bind: wgpu::BindGroup,
 }
 
-pub(super) struct Refraction {
+pub(crate) struct Refraction {
     layouts: [wgpu::BindGroupLayout; 2],
     pipes: [wgpu::RenderPipeline; 2],
     targets: HashMap<u32, Target>,
@@ -30,6 +30,10 @@ fn source(msaa: bool) -> String {
 }
 
 impl Refraction {
+    pub(crate) fn warm(device: &wgpu::Device, shared: &Shared) {
+        let _ = Self::new(device, shared);
+    }
+
     fn new(device: &wgpu::Device, shared: &Shared) -> Self {
         let layouts = std::array::from_fn(|i| {
             device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
