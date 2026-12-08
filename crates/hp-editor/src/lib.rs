@@ -13,6 +13,7 @@ mod grids;
 mod history;
 mod ids;
 mod ops;
+pub use ops::bridge::DEFAULT_BRIDGE_THICKNESS;
 pub use ops::skybox::{DEFAULT_SKY_SCALE, SkyboxResult};
 mod pick;
 pub mod placement_fix;

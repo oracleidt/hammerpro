@@ -176,3 +176,7 @@ Pour les assistants IA : `carve`, `hollow`, `merge_brushes` (`convex_hull` à tr
 ## Créer une skybox 3D depuis la sélection
 
 **Outils > Créer une skybox 3D depuis la sélection** (`make_3d_skybox`) copie la partie sélectionnée de la map à l'échelle 1/16, textures comprises, sous la map, la ferme avec des murs `tools/toolsskybox` et ajoute la `sky_camera` (échelle 16) au point qui correspond à l'origine du monde, pour que la copie s'affiche autour de la map en jeu. Les props de la copie reçoivent `modelscale` 0,0625. Une seule étape d'annulation.
+
+## Relier deux arêtes
+
+**Outils > Relier deux arêtes** (`Ctrl+Alt+B`, `bridge_edges`) relie deux brushes : choisissez une arête sur chacun avec l'outil Sélection (**Choisir : Arête**, Ctrl+clic pour la seconde), puis reliez-les. Le nouveau brush va de la première arête à la seconde, sur 16 unités d'épaisseur, sous les faces auxquelles appartiennent les arêtes, avec le matériau du premier brush. Cela marche entre des arêtes à des hauteurs différentes (une rampe) et des arêtes qui ne sont pas parallèles.

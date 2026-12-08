@@ -2141,7 +2141,8 @@ mod tests {
         assert!(a.opts.sky_vis);
         assert!(a.mount.mount_addons && !a.mount.mount_workshop && !a.mount.mount_downloads);
         assert!(parse_bspc_args(&args("-wsaddons map")).expect("parsed").mount.mount_workshop);
-        let rad = parse_rad_args(&args("-both -propalpha -cubemapsize 256 -lightmapformat rgbeastyle3 map")).expect("parsed");
+        let rad =
+            parse_rad_args(&args("-both -propalpha -cubemapsize 256 -lightmapformat rgbeastyle3 map")).expect("parsed");
         assert!(rad.opts.props.sun_alpha);
         assert_eq!(rad.opts.cubemap_size, Some(256));
         assert!(rad.notes.iter().any(|n| n.contains("-lightmapformat rgbeastyle3")), "{:?}", rad.notes);

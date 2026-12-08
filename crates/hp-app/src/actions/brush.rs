@@ -15,6 +15,7 @@ action_list! { brush_actions {
     NodrawUnderDisplacements => "nodraw_under_displacements", Tools, ToolsBrushMisc, sc(CTRL_ALT, Key::C), Ready;
     FillWithWater => "fill_with_water", Tools, ToolsBrushMisc, sc(CTRL_ALT, Key::W), Ready;
     Make3dSkybox => "make_3d_skybox", Tools, ToolsBrushMisc, None, Ready;
+    BridgeEdges => "bridge_edges", Tools, ToolsBrushMisc, sc(CTRL_ALT, Key::B), Ready;
     TieEachToEntity => "tie_each_to_entity", Tools, ToolsBrushMisc, sc(CTRL_SHIFT, Key::T), Ready;
     ConvertToDetail => "convert_to_detail", Tools, ToolsBrushMisc, sc(CTRL_ALT, Key::D), Ready;
     SelectDetailCandidates => "select_detail_candidates", Tools, ToolsBrushMisc, None, Ready;
@@ -54,6 +55,7 @@ pub(super) fn enabled(state: &AppState, action: Action) -> Option<bool> {
         | Action::FillWithWater
         | Action::Make3dSkybox => !sel.objects.is_empty(),
         Action::MakeHintBrush | Action::InsetFace => !sel.faces.is_empty(),
+        Action::BridgeEdges => state.runtime.selection.fresh_edges(state.doc.revision()).len() == 2,
         Action::RoadsideEdit => state.doc.selected_roadside_piece().is_some(),
         Action::SplineEdit | Action::SplineBake => !sel.objects.is_empty(),
         _ => return None,
@@ -97,6 +99,13 @@ pub(super) const TR: TrTable = &[
     ),
     ("action.fill_with_water", "Fill with water", "Remplir d'eau"),
     ("action.make_3d_skybox", "Make a 3D skybox from the selection", "Créer une skybox 3D depuis la sélection"),
+    ("action.bridge_edges", "Bridge two edges", "Relier deux arêtes"),
+    ("shell.undo.bridge_edges", "Bridge edges", "Pont entre arêtes"),
+    (
+        "brush.bridge_need",
+        "Pick two edges with the Select tool (Pick: Edge, Ctrl to add the second), then bridge them",
+        "Choisissez deux arêtes avec l'outil Sélection (Choisir : Arête, Ctrl pour ajouter la seconde), puis reliez-les",
+    ),
     ("shell.undo.make_3d_skybox", "Make 3D skybox", "Création de skybox 3D"),
     (
         "brush.skybox_done",

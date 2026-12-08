@@ -65,6 +65,7 @@ const HANDLED: &[Action] = &[
     Action::NodrawUnderDisplacements,
     Action::FillWithWater,
     Action::Make3dSkybox,
+    Action::BridgeEdges,
     Action::InsetFace,
     Action::InsetInteractive,
     Action::ExtrudeInteractive,
@@ -184,6 +185,16 @@ impl Package for Brush {
                 } else {
                     let cell = app.state.settings.mesh.disp_fill_cell;
                     app.nodraw_prompt = Some(crate::prompts::NodrawPrompt::new(solids, cell));
+                }
+            }
+            Action::BridgeEdges => {
+                let edges = app.state.runtime.selection.fresh_edges(app.state.doc.revision()).to_vec();
+                if let [e1, e2] = edges.as_slice() {
+                    let material = app.state.current_material.clone();
+                    let result = app.state.doc.bridge_edges(e1, e2, hp_editor::DEFAULT_BRIDGE_THICKNESS, &material);
+                    app.report(action, result);
+                } else {
+                    app.state.notify(Severity::Info, t!("brush.bridge_need"));
                 }
             }
             Action::Make3dSkybox => {

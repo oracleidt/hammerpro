@@ -176,3 +176,7 @@ For AI assistants: `carve`, `hollow`, `merge_brushes` (`convex_hull` true for Me
 ## Make a 3D skybox from the selection
 
 **Tools > Make a 3D skybox from the selection** (`make_3d_skybox`) copies the selected part of the map at 1/16 scale, textures included, under the map, closes it with `tools/toolsskybox` walls and adds the `sky_camera` (scale 16) at the point that matches the world origin, so the copy shows around the map in game. Props in the copy get `modelscale` 0.0625. One undo step.
+
+## Bridge two edges
+
+**Tools > Bridge two edges** (`Ctrl+Alt+B`, `bridge_edges`) connects two brushes: pick one edge on each with the Select tool (**Pick: Edge**, Ctrl+click for the second), then bridge them. The new brush spans from the first edge to the second, 16 units thick, below the faces the edges belong to, with the material of the first brush. It works between edges at different heights (a ramp) and edges that are not parallel.

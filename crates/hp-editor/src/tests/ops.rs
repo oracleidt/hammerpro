@@ -809,3 +809,32 @@ fn a_3d_skybox_is_a_sixteenth_copy_in_sky_walls_with_a_sky_camera() {
         );
     }
 }
+
+#[test]
+fn bridging_two_edges_of_two_brushes_makes_a_brush_between_them() {
+    let mut doc = crate::Document::new_empty();
+    let mut ids = Vec::new();
+    for (x0, top) in [(0.0, 64.0), (256.0, 32.0)] {
+        let params = PrimitiveParams {
+            kind: Primitive::Block,
+            bounds: Aabb::new(DVec3::new(x0, 0.0, 0.0), DVec3::new(x0 + 128.0, 128.0, top)),
+            material: "BRICK/BRICKWALL001A".to_owned(),
+            ..PrimitiveParams::default()
+        };
+        ids.push(doc.create_primitive(&params, crate::Owner::World).expect("block")[0]);
+    }
+    let e1 = crate::EdgeRef { solid: ids[0], a: DVec3::new(128.0, 0.0, 64.0), b: DVec3::new(128.0, 128.0, 64.0) };
+    let e2 = crate::EdgeRef { solid: ids[1], a: DVec3::new(256.0, 0.0, 32.0), b: DVec3::new(256.0, 128.0, 32.0) };
+    let id =
+        check_undo_redo(&mut doc, |d| d.bridge_edges(&e1, &e2, 16.0, "DEV/DEV_MEASUREGENERIC01B").expect("bridge"));
+    let n = doc.scene().solid(id).expect("bridge solid");
+    let verts: Vec<DVec3> = n.geom.vertices().collect();
+    for p in [e1.a, e1.b, e2.a, e2.b] {
+        assert!(verts.iter().any(|v| v.distance(p) < 0.01), "{p} is a corner of the bridge: {verts:?}");
+    }
+    assert!(
+        n.solid.sides.iter().any(|s| s.material == "BRICK/BRICKWALL001A"),
+        "the bridge takes the material of the brush"
+    );
+    assert!(doc.selection().objects.contains(&ObjRef::Solid(id)) && doc.selection().objects.len() == 1);
+}

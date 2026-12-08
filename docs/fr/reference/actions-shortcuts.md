@@ -301,6 +301,7 @@ Les touches qui ne sont pas des actions (voler dans la vue 3D avec `Z Q S D`, le
 | Blocs nodraw sous les displacements | `nodraw_under_displacements` | `Ctrl+Alt+C` |  |  |
 | Remplir d'eau | `fill_with_water` | `Ctrl+Alt+W` |  |  |
 | Créer une skybox 3D depuis la sélection | `make_3d_skybox` |  |  |  |
+| Relier deux arêtes | `bridge_edges` | `Ctrl+Alt+B` |  |  |
 | Triangles compilés | `toggle_compiled_triangles` |  |  |  |
 | Rogner les faces de l'overlay | `trim_overlay_faces` |  |  |  |
 | Lier chacun à sa propre entité | `tie_each_to_entity` | `Ctrl+Maj+T` |  |  |

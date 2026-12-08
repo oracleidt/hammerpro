@@ -309,6 +309,7 @@
 | Блоки nodraw под дисплейсментами | `nodraw_under_displacements` | `Ctrl+Alt+C` |  |  |
 | Заполнить водой | `fill_with_water` | `Ctrl+Alt+W` |  |  |
 | Создать 3D-скайбокс из выделения | `make_3d_skybox` |  |  |  |
+| Соединить два ребра | `bridge_edges` | `Ctrl+Alt+B` |  |  |
 | Скомпилированные треугольники | `toggle_compiled_triangles` |  |  |  |
 | Обрезать грани наложения | `trim_overlay_faces` |  |  |  |
 | Привяжите каждого к своей сущности | `tie_each_to_entity` | `Ctrl+Shift+T` |  |  |
