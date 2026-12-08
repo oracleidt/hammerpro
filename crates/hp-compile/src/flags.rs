@@ -196,6 +196,12 @@ pub const FLAGS: &[FlagInfo] = &[
     ),
     info(
         StepKind::Bsp,
+        "-parallaxdepth",
+        false,
+        "Depth corrected parallax cubemaps (turns on -parallaxcubemaps): each env_cubemap also gets a distance map rendered when the cubemaps are built, and the shader follows it, so furniture, pillars, static and dynamic props in the room reflect at their real place instead of being flattened on the walls of the box.",
+    ),
+    info(
+        StepKind::Bsp,
         "-autocubemaps",
         false,
         "Pick the size of each env_cubemap left at the default size from the area it reflects, and remove the cubemaps no face or prop uses.",
@@ -723,7 +729,7 @@ pub fn managed_by(step: StepKind, flag: &str) -> Option<ManagedBy> {
         (StepKind::Rad, "-nostaticpropshadows") => Some(ManagedBy::StaticPropShadows),
         (StepKind::Rad, f) if crate::raytracing::is_raytracing_flag(f) => Some(ManagedBy::RayTracing),
         (StepKind::Bsp, "-rtautocubemaps") => Some(ManagedBy::RayTracing),
-        (StepKind::Bsp, "-parallaxcubemaps")
+        (StepKind::Bsp, "-parallaxcubemaps" | "-parallaxdepth")
         | (StepKind::Rad, "-buildcubemaps" | "-nobuildcubemaps" | "-cubemapsize") => Some(ManagedBy::Cubemaps),
         _ => None,
     })

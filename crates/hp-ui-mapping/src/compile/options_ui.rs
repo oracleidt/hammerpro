@@ -250,6 +250,28 @@ pub(crate) fn cubemap_toggles(ui: &mut Ui, s: &mut CompileSettings, builtin: boo
                 .on_disabled_hover_text(tip);
         });
     });
+    ui.add_enabled_ui(builtin && s.parallax_cubemaps != CubemapBuildSetting::Off, |ui| {
+        ui.checkbox(&mut s.parallax_depth, t!("compile.parallax_depth"))
+            .on_hover_text(t!("compile.parallax_depth_tip"))
+            .on_disabled_hover_text(t!("compile.parallax_depth_tip"));
+    });
+    let size_label = |v: u32| match hp_compile::forced_cubemap_size(v) {
+        None => t!("compile.cubemap_size.own").to_owned(),
+        Some(px) => format!("{px} x {px}"),
+    };
+    ui.horizontal_wrapped(|ui| {
+        ui.label(t!("compile.cubemap_size")).on_hover_text(t!("compile.cubemap_size_tip"));
+        egui::ComboBox::from_id_salt("hp_compile_cubemap_size")
+            .selected_text(size_label(s.cubemap_size))
+            .show_ui(ui, |ui| {
+                ui.selectable_value(&mut s.cubemap_size, 0, size_label(0));
+                for px in hp_compile::CUBEMAP_SIZES {
+                    ui.selectable_value(&mut s.cubemap_size, px, size_label(px));
+                }
+            })
+            .response
+            .on_hover_text(t!("compile.cubemap_size_tip"));
+    });
 }
 
 pub fn compile_options_ui(ui: &mut Ui, s: &mut CompileSettings) {

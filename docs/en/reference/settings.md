@@ -228,6 +228,7 @@ Texture, model, sound and particle browsers, and **Settings > Entities and brows
 | `live_transform` | `true` | Like Hammer++, the real objects are drawn at their new place in every view while they are dragged, rotated or scaled (the original as a faint outline). `false`: outline preview only. |
 | `live_transform_limit` | `1500` | Selections with more objects keep the outline preview (1 to 100000). A live preview too slow for a smooth frame also falls back to the outline. |
 | `click_cycles_gizmo` | `true` | In the 3D view, a click on the selection or a right click on the gizmo cycles the gizmo mode move, rotate, scale, like Hammer++. `false`: a click on the same spot digs to the object behind. |
+| `middle_click_selects` | `true` | A middle click without dragging selects the object under the cursor with the Selection tool. `false`: the middle button only pans. |
 | `box_confirm` | `false` | Adjustable box selection: a box drawn in a 2D view waits for `Enter` (Hammer++ style), its handles resize it, a drag inside moves it, `Esc` drops it. `false` (the default since 2.0.3) selects on release. Settings saved by 2.0.2 are switched to `false` once on upgrade. |
 | `random_yaw_min` | `0.0` | **Random Z rotation**: smallest turn, degrees (-360 to 360). |
 | `random_yaw_max` | `360.0` | **Random Z rotation**: largest turn, degrees (at most 360 above the smallest). |

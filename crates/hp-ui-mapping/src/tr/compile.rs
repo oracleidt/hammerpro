@@ -1689,6 +1689,11 @@ pub const TR: TrTable = &[
         "Cubemaps à correction de parallaxe : les faces réfléchissantes reçoivent des reflets projetés sur la boîte de la pièce, par un shader intégré à la map (compilateur Hammer Pro seulement).",
     ),
     (
+        "compile.flag.parallaxdepth",
+        "Depth corrected parallax cubemaps (turns on -parallaxcubemaps): each env_cubemap also gets a distance map rendered with the cubemaps, so props and furniture reflect at their real place (Hammer Pro compiler only).",
+        "Cubemaps à parallaxe corrigée en profondeur (active -parallaxcubemaps) : chaque env_cubemap reçoit aussi une carte de distance rendue avec les cubemaps, pour que props et meubles se reflètent à leur vraie place (compilateur Hammer Pro seulement).",
+    ),
+    (
         "compile.flag.rtnotonemap",
         "Ray tracing: no automatic tonemap hints (by default an env_tonemap_controller with sensible bloom and exposure for HDR is added when the map has none).",
         "Ray tracing : pas de réglages de tonemap automatiques (par défaut un env_tonemap_controller avec un bloom et une exposition adaptés au HDR est ajouté quand la map n'en a pas).",
@@ -1722,4 +1727,17 @@ pub const TR: TrTable = &[
         "Les cubemaps à correction de parallaxe demandent le compilateur Hammer Pro (les faces sont préparées par son étape de géométrie).",
     ),
     ("compile.managed.cubemaps", "set by the Cubemaps options", "réglée par les options Cubemaps"),
+    ("compile.parallax_depth", "Depth correction", "Correction de profondeur"),
+    (
+        "compile.parallax_depth_tip",
+        "Depth corrected parallax cubemaps: each env_cubemap also gets a distance map rendered when the cubemaps are built, and the reflection follows it, so furniture, pillars, static and dynamic props reflect at their real place instead of being flattened on the walls of the room box (-parallaxdepth). Dynamic props are captured where they are placed in the map.",
+        "Cubemaps à parallaxe corrigée en profondeur : chaque env_cubemap reçoit aussi une carte de distance rendue avec les cubemaps, et le reflet la suit, ce qui place les meubles, piliers, props statiques et dynamiques à leur vraie place au lieu de les aplatir sur les murs de la boîte de la pièce (-parallaxdepth). Les props dynamiques sont pris là où ils sont placés dans la map.",
+    ),
+    ("compile.cubemap_size", "Cubemap size", "Taille des cubemaps"),
+    ("compile.cubemap_size.own", "Each cubemap's own size", "Taille de chaque cubemap"),
+    (
+        "compile.cubemap_size_tip",
+        "Forces every built cubemap to this size (-cubemapsize), for example 256 x 256. Each cubemap's own size keeps the size set on every env_cubemap, 128 x 128 when left at the default. Used when Build cubemaps is on.",
+        "Force la taille de toutes les cubemaps construites (-cubemapsize), par exemple 256 x 256. Taille de chaque cubemap garde la taille réglée sur chaque env_cubemap, 128 x 128 par défaut. Utilisé quand Construire les cubemaps est actif.",
+    ),
 ];

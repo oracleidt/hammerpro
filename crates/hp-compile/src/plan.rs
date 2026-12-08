@@ -284,6 +284,8 @@ pub struct PlanOptions {
     pub raytracing: Option<crate::raytracing::RayTracingOptions>,
     pub cubemaps: CubemapMode,
     pub parallax_cubemaps: CubemapMode,
+    pub cubemap_size: Option<u32>,
+    pub parallax_depth: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
@@ -297,6 +299,22 @@ pub enum CubemapMode {
 pub const BUILD_CUBEMAPS_FLAG: &str = "-buildcubemaps";
 pub const NO_BUILD_CUBEMAPS_FLAG: &str = "-nobuildcubemaps";
 pub const PARALLAX_CUBEMAPS_FLAG: &str = "-parallaxcubemaps";
+pub const PARALLAX_DEPTH_FLAG: &str = "-parallaxdepth";
+pub const CUBEMAP_SIZE_FLAG: &str = "-cubemapsize";
+pub const CUBEMAP_SIZES: [u32; 6] = [32, 64, 128, 256, 512, 1024];
+
+pub fn forced_cubemap_size(size: u32) -> Option<u32> {
+    (size > 0).then(|| size.clamp(16, 1024).next_power_of_two())
+}
+
+fn typed_cubemap_size(args: &[String]) -> Option<u32> {
+    let at = args.iter().rposition(|a| a.eq_ignore_ascii_case(CUBEMAP_SIZE_FLAG))?;
+    forced_cubemap_size(args.get(at + 1)?.parse().ok()?)
+}
+
+pub fn cubemap_size_of(opts: &PlanOptions) -> Option<u32> {
+    opts.cubemap_size.or_else(|| typed_cubemap_size(&split_args(&opts.extra_rad_args)))
+}
 const RT_REFLECTIONS: [&str; 2] = ["-rtreflections", "-rtnoreflections"];
 
 impl CubemapMode {
@@ -371,6 +389,8 @@ impl Default for PlanOptions {
             raytracing: None,
             cubemaps: CubemapMode::Auto,
             parallax_cubemaps: CubemapMode::Off,
+            cubemap_size: None,
+            parallax_depth: false,
         }
     }
 }
@@ -457,10 +477,13 @@ impl CompilePlan {
             );
             args.extend(flags);
             args.extend(crate::raytracing::bsp_args(opts.raytracing.as_ref()));
-            if opts.parallax_cubemaps.resolve_parallax(opts.raytracing.as_ref())
-                && !args.iter().chain(extra.iter()).any(|a| a.eq_ignore_ascii_case(PARALLAX_CUBEMAPS_FLAG))
-            {
-                args.push(PARALLAX_CUBEMAPS_FLAG.to_owned());
+            if opts.parallax_cubemaps.resolve_parallax(opts.raytracing.as_ref()) {
+                let has = |f: &str| args.iter().chain(extra.iter()).any(|a| a.eq_ignore_ascii_case(f));
+                let wanted = [PARALLAX_CUBEMAPS_FLAG, PARALLAX_DEPTH_FLAG]
+                    .into_iter()
+                    .filter(|f| (opts.parallax_depth || *f == PARALLAX_CUBEMAPS_FLAG) && !has(f))
+                    .collect::<Vec<_>>();
+                args.extend(wanted.into_iter().map(str::to_owned));
             }
             args.extend(threads.iter().cloned());
             args.extend(extra);
@@ -498,6 +521,10 @@ impl CompilePlan {
             let mut args = vec![crate::tools::CUBEMAPS_ARG.to_owned()];
             if cubemap_quality_final(modes.rad, opts.raytracing.as_ref()) {
                 args.push("-final".to_owned());
+            }
+            if let Some(size) = cubemap_size_of(opts) {
+                args.push(CUBEMAP_SIZE_FLAG.to_owned());
+                args.push(size.to_string());
             }
             push_content_args(&mut args, &opts.content_args);
             if let Some(t) = target {
@@ -671,11 +698,23 @@ pub fn rad_step_flags(mode: RadMode, opts: &PlanOptions) -> (Vec<String>, Vec<St
             if build != rt_fine(rt) {
                 flags.push(RT_REFLECTIONS[usize::from(!build)].to_owned());
             }
+            if let Some(size) = opts.cubemap_size.filter(|_| build) {
+                drop_flag_with_value(&mut extra, CUBEMAP_SIZE_FLAG);
+                flags.push(CUBEMAP_SIZE_FLAG.to_owned());
+                flags.push(size.to_string());
+            }
         }
         None if build => flags.push(BUILD_CUBEMAPS_FLAG.to_owned()),
         None => {}
     }
     (flags, extra)
+}
+
+fn drop_flag_with_value(args: &mut Vec<String>, flag: &str) {
+    while let Some(at) = args.iter().position(|a| a.eq_ignore_ascii_case(flag)) {
+        let end = (at + 2).min(args.len());
+        args.drain(at..end);
+    }
 }
 
 fn drop_lights(args: &mut Vec<String>) {

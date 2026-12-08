@@ -2075,6 +2075,7 @@ impl Tool for SelectTool {
         sync_options(state);
         let mut flow = ToolFlow::Ignored;
         if !input.navigating
+            && state.settings.selection.middle_click_selects
             && input.response.middle_clicked()
             && let Some(p) = input.pointer.or_else(|| input.response.hover_pos())
         {

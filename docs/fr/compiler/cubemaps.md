@@ -30,6 +30,10 @@ Quatre façons :
 2. **Pendant une sortie** : dans la fenêtre [Construire et enregistrer en contenu](../features/build-content-release.md), **Construire les cubemaps et la navigation en jeu** lance Garry's Mod (après confirmation), construit les cubemaps (LDR et HDR) et le maillage de navigation, puis le ferme. La liste de vérification indique combien sont construites. Désactivé par défaut.
 3. **Depuis l'éditeur** : ouvrez la [vue joueur](../features/player-view.md) (`F6`) sur la map compilée avec son éclairage compilé (`L`), laissez les cubemaps se dessiner, puis **Map > Éclairage > Écrire les cubemaps dans la map compilée**. Les cubemaps dessinées par l'éditeur sont écrites dans le pakfile de ce BSP sous les noms qu'utilise `buildcubemaps`, la map est donc livrée avec elles sans lancer le jeu. Elles comptent alors comme construites.
 
+**Taille des cubemaps** (ligne **Cubemaps** de la fenêtre de compilation) force toutes les cubemaps construites à une taille : 32, 64, 128, 256, 512 ou 1024 texels (`-cubemapsize` sur l'étape des cubemaps). **Taille de chaque cubemap** (par défaut) garde la taille réglée sur chaque `env_cubemap`, 128 x 128 par défaut. Une taille tapée en `-cubemapsize 256` dans les arguments supplémentaires de l'éclairage marche aussi.
+
+Les props statiques et les props placés en entités (`prop_dynamic`, `prop_physics` et les autres classes `prop_`) sont rendus dans les cubemaps construites là où ils sont dans la map. Un prop qui bouge en jeu reste à sa place d'origine dans le reflet.
+
 ## Les cubemaps construites survivent aux recompilations
 
 Une compilation réécrit les cubemaps provisoires. Pour garder les vôtres :
@@ -66,6 +70,10 @@ Ce que ça peut et ne peut pas faire (honnêtement) :
 - Seulement les faces de brushes du monde : displacements, mélanges `WorldVertexTransition`, modèles et props, eau et verre translucide gardent le reflet d'origine.
 - Il faut le compilateur Hammer Pro (les faces sont préparées par son étape de géométrie) ; avec le `vbsp.exe` de Valve seule **Construire les cubemaps à la compilation** s'applique.
 - Il faut un Garry's Mod qui charge les shaders de la map (le Garry's Mod actuel le fait). Là où un shader personnalisé ne peut pas tourner (mode DirectX 8), ces faces n'ont pas de reflet.
+
+### Correction de profondeur
+
+**Correction de profondeur** (à côté de **Correction de parallaxe**, activée par défaut, `-parallaxdepth` sur l'étape de géométrie) corrige ce que la boîte ne peut pas : à la construction des cubemaps, chaque `env_cubemap` qui a une boîte reçoit aussi une carte de distance (`materials/maps/<map>/hpdepth<x>_<y>_<z>.vtf`) qui donne la distance de la première surface dans chaque direction. Le shader la suit, ce qui place les meubles, piliers, props statiques et props dynamiques de la pièce à leur vraie place dans le reflet au lieu de les aplatir sur les murs de la boîte. Tant que les cubemaps ne sont pas construites, la carte de distance est un remplacement et le reflet est la simple projection de boîte. Les objets qui bougent en jeu ne sont pas dans la carte de distance : le moteur de Garry's Mod ne peut pas refléter les objets en mouvement.
 
 ### Mapbase et autres shaders capables de parallaxe
 

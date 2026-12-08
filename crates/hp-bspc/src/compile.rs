@@ -47,6 +47,7 @@ pub struct CompileOptions {
     pub auto_lightmap_scale: bool,
     pub auto_cubemaps: bool,
     pub parallax_cubemaps: bool,
+    pub parallax_depth: bool,
 }
 
 pub const RELAXED_NOTE: &str = "the game would refuse this map; this compile goes on";
@@ -99,6 +100,7 @@ impl Default for CompileOptions {
             auto_lightmap_scale: false,
             auto_cubemaps: false,
             parallax_cubemaps: false,
+            parallax_depth: false,
         }
     }
 }
@@ -484,6 +486,7 @@ fn compile_once(
     let mut cubemaps = crate::cubemap::Cubemaps::new(&entities, opts.map_name.as_deref(), materials);
     cubemaps.set_auto(opts.auto_cubemaps);
     cubemaps.set_box_projection(opts.parallax_cubemaps);
+    cubemaps.set_depth_correction(opts.parallax_cubemaps && opts.parallax_depth);
     cubemaps.resolve_parallax(&parallax_obbs(&entities, materials));
     let mut world_brushes: Vec<usize> = Vec::new();
     let mut disps: Vec<crate::disp::DispFace> = Vec::new();
@@ -3034,9 +3037,14 @@ fn box_overlays(
         ));
     }
     log(&format!(
-        "Parallax corrected cubemaps: {} faces get a box projected reflection through {} overlays",
+        "Parallax corrected cubemaps: {} faces get a box projected reflection through {} overlays{}",
         planned.faces,
-        planned.entities.len()
+        planned.entities.len(),
+        if cubemaps.depth_correction() {
+            ", depth corrected (each cubemap gets a distance map when the cubemaps are built)"
+        } else {
+            ""
+        }
     ));
     planned.entities
 }

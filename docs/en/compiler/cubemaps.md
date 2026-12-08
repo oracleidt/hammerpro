@@ -28,6 +28,10 @@ There are four ways:
 2. **During a release**: in the [Build and save as content](../features/build-content-release.md) window, **Build cubemaps and navigation in game** starts Garry's Mod (after a confirmation), builds the cubemaps (LDR and HDR) and the navigation mesh, then closes it. The checklist shows how many are built. Off by default.
 3. **From the editor**: open the [player view](../features/player-view.md) (`F6`) on the compiled map with its compiled lighting (`L`), let the cubemaps draw, then **Map > Lighting > Write cubemaps into the compiled map**. The cubemaps the editor drew are written into the pakfile of that BSP under the names `buildcubemaps` uses, so the map ships with them without starting the game. They then count as built.
 
+**Cubemap size** (row **Cubemaps** of the compile window) forces every built cubemap to one size: 32, 64, 128, 256, 512 or 1024 texels (`-cubemapsize` on the cubemap step). **Each cubemap's own size** (the default) keeps the size set on every `env_cubemap`, 128 x 128 when left at the default. A size typed as `-cubemapsize 256` in the extra lighting arguments works too.
+
+Static props and the props placed as entities (`prop_dynamic`, `prop_physics` and the other `prop_` classes) are rendered into the built cubemaps where they stand in the map. A prop that moves in game stays at its placed position in the reflection.
+
 ## Built cubemaps survive recompiles
 
 A compile writes placeholders again. To keep your built cubemaps:
@@ -64,6 +68,10 @@ What it can and cannot do (honestly):
 - Only world brush faces: displacements, `WorldVertexTransition` blends, models and props, water and translucent glass keep the stock reflection.
 - It needs the Hammer Pro compiler (the faces are prepared by its geometry step); with Valve's `vbsp.exe` only **Build cubemaps on compile** applies.
 - It needs a Garry's Mod that loads shaders from the map (current Garry's Mod does). Where a custom shader cannot run (DirectX 8 mode), those faces show no reflection.
+
+### Depth correction
+
+**Depth correction** (next to **Parallax corrected cubemaps**, on by default, `-parallaxdepth` on the geometry step) fixes what the box cannot: when the cubemaps are built, every `env_cubemap` with a box also gets a distance map (`materials/maps/<map>/hpdepth<x>_<y>_<z>.vtf`) that tells how far the first surface is in every direction. The shader follows it, so furniture, pillars, static props and dynamic props inside the room reflect at their real place instead of being flattened on the walls of the box. Until the cubemaps are built the distance map is a placeholder and the reflection is the plain box projection. Objects that move in game are not in the distance map: the engine cannot render reflections of moving objects in Garry's Mod.
 
 ### Mapbase and other parallax capable shaders
 

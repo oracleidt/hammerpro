@@ -82,6 +82,10 @@ impl SettingsPage for SelectionPage {
             .checkbox(&mut s.click_cycles_gizmo, t!("shell.selection.click_cycles_gizmo"))
             .on_hover_text(t!("shell.selection.click_cycles_gizmo_tip"))
             .changed();
+        changed |= ui
+            .checkbox(&mut s.middle_click_selects, t!("shell.selection.middle_click_selects"))
+            .on_hover_text(t!("shell.selection.middle_click_selects_tip"))
+            .changed();
         heading(ui, t!("shell.selection.live"));
         changed |= ui
             .checkbox(&mut s.live_transform, t!("shell.selection.live_transform"))
@@ -194,6 +198,12 @@ pub(crate) const TR: TrTable = &[
         "shell.selection.gizmo_local_tip",
         "The 3D gizmo of a single point entity follows its angles",
         "Le gizmo 3D d'une seule entité ponctuelle suit ses angles",
+    ),
+    ("shell.selection.middle_click_selects", "Middle click selects", "Le clic du milieu sélectionne"),
+    (
+        "shell.selection.middle_click_selects_tip",
+        "A middle click without dragging selects the object under the cursor with the Selection tool. Turn it off so the middle button only pans the views",
+        "Un clic du milieu sans glisser sélectionne l'objet sous le curseur avec l'outil Sélection. Désactivez pour que le bouton du milieu serve seulement à déplacer les vues",
     ),
     ("shell.selection.click_to_zoom", "Camera tool: click to zoom", "Outil caméra : cliquer pour zoomer"),
     (

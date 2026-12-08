@@ -552,3 +552,38 @@ fn cubemaps_are_built_on_compile_by_the_right_switch() {
     assert!(has(&p, StepKind::Bsp, PARALLAX_CUBEMAPS_FLAG));
     assert_eq!(CubemapMode::parse("Always"), Some(CubemapMode::On));
 }
+
+#[test]
+#[cfg(windows)]
+fn the_cubemap_size_reaches_the_cubemap_step() {
+    let size_of = |plan: &CompilePlan| {
+        let post = plan.cubemap_args.clone().expect("cubemaps are built");
+        let at = post.iter().position(|a| a == CUBEMAP_SIZE_FLAG)?;
+        post.get(at + 1).cloned()
+    };
+    let on = PlanOptions { cubemaps: CubemapMode::On, ..PlanOptions::default() };
+    let plain = CompilePlan::preset(Preset::Normal, &tools(), &vmf(), &on).unwrap();
+    assert_eq!(size_of(&plain), None, "each cubemap keeps its own size by default");
+    let forced = PlanOptions { cubemap_size: forced_cubemap_size(256), ..on.clone() };
+    let p = CompilePlan::preset(Preset::Normal, &tools(), &vmf(), &forced).unwrap();
+    assert_eq!(size_of(&p).as_deref(), Some("256"));
+    let typed = PlanOptions { extra_rad_args: "-cubemapsize 200".to_owned(), ..on.clone() };
+    let p = CompilePlan::preset(Preset::Normal, &tools(), &vmf(), &typed).unwrap();
+    assert_eq!(size_of(&p).as_deref(), Some("256"), "a size typed in the lighting arguments reaches the cubemap step");
+    assert_eq!((forced_cubemap_size(0), forced_cubemap_size(100), forced_cubemap_size(5000)), (None, Some(128), Some(1024)));
+}
+
+#[test]
+#[cfg(windows)]
+fn depth_correction_follows_the_parallax_cubemaps() {
+    let has = |plan: &CompilePlan, flag: &str| args(plan, StepKind::Bsp).iter().any(|a| a == flag);
+    let deep = PlanOptions { parallax_cubemaps: CubemapMode::On, parallax_depth: true, ..PlanOptions::default() };
+    let p = CompilePlan::preset(Preset::Normal, &tools(), &vmf(), &deep).unwrap();
+    assert!(has(&p, PARALLAX_CUBEMAPS_FLAG) && has(&p, PARALLAX_DEPTH_FLAG));
+    let flat = PlanOptions { parallax_depth: false, ..deep.clone() };
+    let p = CompilePlan::preset(Preset::Normal, &tools(), &vmf(), &flat).unwrap();
+    assert!(has(&p, PARALLAX_CUBEMAPS_FLAG) && !has(&p, PARALLAX_DEPTH_FLAG));
+    let off = PlanOptions { parallax_cubemaps: CubemapMode::Off, ..deep };
+    let p = CompilePlan::preset(Preset::Normal, &tools(), &vmf(), &off).unwrap();
+    assert!(!has(&p, PARALLAX_CUBEMAPS_FLAG) && !has(&p, PARALLAX_DEPTH_FLAG));
+}

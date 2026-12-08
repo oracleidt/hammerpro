@@ -537,6 +537,10 @@ pub(crate) fn parse_bspc_args(args: &[String]) -> Result<BspcArgs, String> {
             "-autolightmapscale" => a.opts.auto_lightmap_scale = true,
             "-autocubemaps" => a.opts.auto_cubemaps = true,
             "-parallaxcubemaps" => a.opts.parallax_cubemaps = true,
+            "-parallaxdepth" => {
+                a.opts.parallax_cubemaps = true;
+                a.opts.parallax_depth = true;
+            }
             "-rtautocubemaps" => {
                 a.opts.auto_cubemaps = true;
                 a.rt_auto_cubemaps = true;

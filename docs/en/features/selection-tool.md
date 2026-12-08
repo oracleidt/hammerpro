@@ -26,7 +26,7 @@ Toggle **View > Display options > Show brush centers in 2D**, or **Settings > He
 | `Ctrl+click` | Adds the object to the selection, or removes it when it is already selected | Same; `Ctrl+click` also picks through the gizmo |
 | Click on empty space | Clears the selection (a click inside the selection box switches the handle mode instead) | Clears the selection (not with `Ctrl`) |
 | Click an object that is already the whole selection | Switches the handle mode (Scale, Rotate, Skew, then Scale again), like Hammer | Switches the gizmo mode (Move, Rotate, Scale, then Move again), like Hammer++. A double click keeps the mode it had |
-| Middle click | The next object at the spot of the last click, or the first one under the pointer | Same |
+| Middle click | The next object at the spot of the last click, or the first one under the pointer | Same Turn off **Middle click selects** in **Settings > Selection** so the middle button only pans the views. |
 | Double click | Selects the object; for an entity (or a brush entity) it also opens its properties | Same |
 | `Page Down` / `Page Up` | For 2 seconds after a click: the object behind / in front | Same |
 

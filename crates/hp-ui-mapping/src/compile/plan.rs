@@ -210,6 +210,8 @@ pub(crate) fn plan_options(
         raytracing: super::raytrace_ui::plan_options(s),
         cubemaps: cubemap_mode_of(s.build_cubemaps),
         parallax_cubemaps: cubemap_mode_of(s.parallax_cubemaps),
+        cubemap_size: hp_compile::forced_cubemap_size(s.cubemap_size),
+        parallax_depth: s.parallax_depth,
     }
 }
 

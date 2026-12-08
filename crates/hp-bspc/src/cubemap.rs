@@ -49,6 +49,7 @@ pub struct Cubemaps<'a> {
     served: Vec<Served>,
     boxes: Vec<Option<(DVec3, DVec3)>>,
     box_on: bool,
+    depth_on: bool,
     box_patches: AHashMap<String, (usize, String)>,
     shaders_added: bool,
 }
@@ -228,6 +229,7 @@ impl<'a> Cubemaps<'a> {
             served: Vec::new(),
             boxes: Vec::new(),
             box_on: false,
+            depth_on: false,
             box_patches: AHashMap::new(),
             shaders_added: false,
         };
@@ -284,6 +286,14 @@ impl<'a> Cubemaps<'a> {
 
     pub fn set_box_projection(&mut self, on: bool) {
         self.box_on = on;
+    }
+
+    pub fn set_depth_correction(&mut self, on: bool) {
+        self.depth_on = on;
+    }
+
+    pub fn depth_correction(&self) -> bool {
+        self.depth_on
     }
 
     pub fn box_patch(&self, patched: &str) -> Option<(usize, &str)> {
@@ -355,7 +365,11 @@ impl<'a> Cubemaps<'a> {
         let text = text.replace("\r\n", "\n").replace('\n', "\r\n");
         self.add_file(&format!("materials/{patched}.vmt"), text.into_bytes(), true);
         let (look, mask) = boxproj::look_of(&resolved);
-        let vmt = boxproj::overlay_vmt(&look, mask.as_deref(), &cubemap, b, origin);
+        let depth = self.depth_on.then(|| boxproj::depth_name(&self.map, origin));
+        if let Some(d) = &depth {
+            self.add_file(&format!("materials/{d}.vtf"), boxproj::depth_placeholder(), false);
+        }
+        let vmt = boxproj::overlay_vmt(&look, mask.as_deref(), &cubemap, depth.as_deref(), b, origin);
         self.add_file(&format!("materials/{overlay}.vmt"), vmt.into_bytes(), true);
         if !self.shaders_added {
             for (path, data) in boxproj::SHADER_FILES {
@@ -1695,6 +1709,108 @@ mod tests {
         let mut big = crate::cubemap::Cubemaps::new(&[], Some("x"), &files);
         big.set_box_projection(true);
         assert_eq!(big.box_count(), 0);
+    }
+
+    #[test]
+    fn depth_corrected_cubemaps_get_a_distance_map_that_sees_the_room() {
+        let files = Files(
+            vec![
+                (
+                    "materials/tile/floor.vmt",
+                    "\"LightmappedGeneric\" { \"$basetexture\" \"tile/floor\" \"$envmap\" \"env_cubemap\" }",
+                ),
+                ("materials/dev/wall.vmt", "\"LightmappedGeneric\" { \"$basetexture\" \"dev/wall\" }"),
+            ],
+            sky("sky_day01_01", 3, 0x34c),
+        );
+        let mut id = 1;
+        let t = 16.0;
+        let (lo, hi) = (DVec3::ZERO, DVec3::new(512.0, 256.0, 256.0));
+        let mut solids = String::new();
+        let boxes = [
+            (DVec3::new(lo.x - t, lo.y - t, lo.z - t), DVec3::new(hi.x + t, hi.y + t, lo.z), "tile/floor"),
+            (DVec3::new(lo.x - t, lo.y - t, hi.z), DVec3::new(hi.x + t, hi.y + t, hi.z + t), "dev/wall"),
+            (DVec3::new(lo.x - t, lo.y - t, lo.z), DVec3::new(lo.x, hi.y + t, hi.z), "dev/wall"),
+            (DVec3::new(hi.x, lo.y - t, lo.z), DVec3::new(hi.x + t, hi.y + t, hi.z), "dev/wall"),
+            (DVec3::new(lo.x, lo.y - t, lo.z), DVec3::new(hi.x, lo.y, hi.z), "dev/wall"),
+            (DVec3::new(lo.x, hi.y, lo.z), DVec3::new(hi.x, hi.y + t, hi.z), "dev/wall"),
+            (DVec3::new(352.0, 96.0, 0.0), DVec3::new(416.0, 160.0, 256.0), "dev/wall"),
+        ];
+        for (a, b, m) in boxes {
+            solids += &block(&mut id, a, b, m);
+        }
+        let text = format!(
+            "world
+{{
+	\"id\" \"1\"
+	\"classname\" \"worldspawn\"
+	\"skyname\" \"sky_day01_01\"
+{solids}}}
+entity
+{{
+	\"id\" \"9001\"
+	\"classname\" \"env_cubemap\"
+	\"origin\" \"128 128 64\"
+	\"hp_pcbox\" \"0 0 0 512 256 256\"
+}}
+entity
+{{
+	\"id\" \"9002\"
+	\"classname\" \"light\"
+	\"origin\" \"256 128 200\"
+	\"_light\" \"255 255 255 400\"
+}}
+entity
+{{
+	\"id\" \"9000\"
+	\"classname\" \"info_player_start\"
+	\"origin\" \"32 32 16\"
+}}
+"
+        );
+        let map = hp_vmf::parse(&text).unwrap();
+        let opts = crate::CompileOptions {
+            map_name: Some("pc_deep".to_owned()),
+            parallax_cubemaps: true,
+            parallax_depth: true,
+            ..Default::default()
+        };
+        let mut lines = Vec::new();
+        let out =
+            crate::compile(&map, &files, &crate::props::NoModels, &opts, &mut |l| lines.push(l.to_owned())).unwrap();
+        assert!(lines.iter().any(|l| l.contains("depth corrected")), "{lines:?}");
+        let name = "materials/maps/pc_deep/hpdepth128_128_64.vtf";
+        {
+            let bsp = hp_bsp::Bsp::from_vec(out.bsp.clone()).unwrap();
+            let pak = bsp.pakfile().unwrap();
+            let overlay = pak
+                .read_name("materials/maps/pc_deep/hpbox/tile/floor_128_128_64.vmt")
+                .ok()
+                .flatten()
+                .map(|d| String::from_utf8_lossy(&d).into_owned())
+                .expect("overlay material");
+            assert!(overlay.contains("hp_boxcube_depth_ps20") && overlay.contains("maps/pc_deep/hpdepth128_128_64"));
+            assert!(pak.read_name("shaders/fxc/hp_boxcube_depth_ps20b.vcs").ok().flatten().is_some());
+            let placeholder = pak.read_name(name).ok().flatten().expect("placeholder distance map");
+            assert_eq!(hp_vtf::read_info(&placeholder).unwrap().width, boxproj::DEPTH_PLACEHOLDER_SIZE);
+        }
+        let lit = crate::rad::light_bsp(&out.bsp, &crate::rad::RadOptions::default(), &mut |_| {}).unwrap();
+        let mut log = Vec::new();
+        let built = crate::rad::build_cubemaps(lit, &crate::props::NoModels, false, Some(16), &mut |l| {
+            log.push(l.to_owned())
+        })
+        .unwrap();
+        assert!(log.iter().any(|l| l.contains("1 distance maps rendered")), "{log:?}");
+        let bsp = hp_bsp::Bsp::from_vec(built).unwrap();
+        let data = bsp.pakfile().unwrap().read_name(name).ok().flatten().expect("distance map").into_owned();
+        let info = hp_vtf::read_info(&data).unwrap();
+        assert_eq!(info.width, 16);
+        let px = hp_vtf::decode_slice_rgba8(&data, 0, 0, 0, 0).unwrap();
+        let center = px.pixels[((8 * 16) + 8) * 4];
+        assert!(center < 160, "the pillar in front of the +X wall is closer than the box: {center}");
+        let back = hp_vtf::decode_slice_rgba8(&data, 0, 0, 1, 0).unwrap();
+        let wall = back.pixels[((8 * 16) + 8) * 4];
+        assert!(wall > 240, "the -X wall is the box itself: {wall}");
     }
 
     #[test]

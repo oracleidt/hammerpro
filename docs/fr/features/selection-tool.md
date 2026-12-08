@@ -26,7 +26,7 @@ Utilisez **Affichage > Options d’affichage > Afficher le centre des brushes en
 | `Ctrl+clic` | Ajoute l'objet à la sélection, ou le retire s'il y est déjà | Pareil ; `Ctrl+clic` traverse aussi le gizmo |
 | Clic dans le vide | Vide la sélection (un clic à l'intérieur du cadre de sélection change plutôt le mode des poignées) | Vide la sélection (pas avec `Ctrl`) |
 | Clic sur un objet qui forme déjà toute la sélection | Change le mode des poignées (Échelle, Rotation, Inclinaison, puis Échelle), comme dans Hammer | Change le mode du gizmo (Déplacer, Pivoter, Échelle, puis Déplacer), comme dans Hammer++. Un double-clic garde le mode d'avant |
-| Clic du milieu | L'objet suivant à l'endroit du dernier clic, ou le premier sous le pointeur | Pareil |
+| Clic du milieu | L'objet suivant à l'endroit du dernier clic, ou le premier sous le pointeur | Pareil Désactivez **Le clic du milieu sélectionne** dans **Paramètres > Sélection** pour que le bouton du milieu serve seulement à déplacer les vues. |
 | Double-clic | Sélectionne l'objet ; pour une entité (ou une entité de brush), ouvre aussi ses propriétés | Pareil |
 | `Page suiv.` / `Page préc.` | Pendant 2 secondes après un clic : l'objet derrière / devant | Pareil |
 

@@ -530,7 +530,34 @@ impl Scene {
     }
 }
 
+pub(crate) fn box_exit(o: Vec3A, d: Vec3A, lo: Vec3A, hi: Vec3A) -> f32 {
+    let safe = Vec3A::select(d.abs().cmplt(Vec3A::splat(1e-5)), Vec3A::splat(1e-5), d);
+    let inv = Vec3A::ONE / safe;
+    let far = ((hi - o) * inv).max((lo - o) * inv);
+    far.min_element().max(0.0)
+}
+
 impl Scene {
+    pub(crate) fn render_depth(&self, origin: Vec3A, size: u32, lo: Vec3A, hi: Vec3A) -> [Vec<u8>; 6] {
+        let size = size.max(1) as usize;
+        std::array::from_fn(|face| {
+            (0..size * size)
+                .into_par_iter()
+                .map(|i| {
+                    let s = 2.0 * ((i % size) as f32 + 0.5) / size as f32 - 1.0;
+                    let t = 2.0 * ((i / size) as f32 + 0.5) / size as f32 - 1.0;
+                    let d = face_dir(face, s, t).normalize();
+                    let wall = box_exit(origin, d, lo, hi);
+                    if wall <= 1.0 || !self.usable() {
+                        return 255;
+                    }
+                    let hit = self.closest(origin, d, 0.0, false).map_or(f32::INFINITY, |h| h.t);
+                    ((hit / wall).clamp(0.0, 1.0) * 255.0 + 0.5) as u8
+                })
+                .collect()
+        })
+    }
+
     pub(crate) fn render_sky(&self, size: u32) -> [[Vec<Vec3A>; 6]; 2] {
         let size = size.max(1) as usize;
         let grid = 4usize;

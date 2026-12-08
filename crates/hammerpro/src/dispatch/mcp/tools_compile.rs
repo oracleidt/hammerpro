@@ -61,6 +61,8 @@ domain! { "compile and play";
                 projected cubemap shader packed in the map (shaders/fxc/hp_boxcube_*.vcs on screenspace_general, no addon \
                 needed): the reflection is bent by the room box so it stays where the room really is, like CS:GO. Combine \
                 with build_cubemaps so the cubemaps are real. parallax_cubemaps_on in the result tells whether the next compile uses it.", &["auto", "on", "off"]),
+            "parallax_depth": boolean("Depth correction of the parallax cubemaps (-parallaxdepth, on by default, used when                 parallax_cubemaps is on): every env_cubemap also gets a distance map (materials/maps/<map>/hpdepth<x>_<y>_<z>.vtf)                 rendered with the cubemaps, and the shader (hp_boxcube_depth_ps20b.vcs) refines the box projection with it, so                 furniture, pillars, static and dynamic props (captured where they are placed) reflect at their real place.                 Until the cubemaps are built the distance map is a placeholder that gives the plain box projection."),
+            "cubemap_size": integer("Size in pixels of every built cubemap (-cubemapsize on the cubemap step): 32, 64, 128, 256,                 512 or 1024 (rounded up to a power of two); 0 (default) keeps the size of each env_cubemap, 128 when left                 at the default.", 0, 1024),
             "rad_file_enabled": boolean("Use the rad_file .rad file in the lighting (-lights, Hammer Pro's compiler and \
                 Valve's vrad.exe) and in the Baked, Player view, Ray traced and Lit previews. false (default): the game \
                 lights.rad and <map>.rad only."),
@@ -178,6 +180,8 @@ domain! { "compile and play";
                 projected cubemap shader packed in the map (shaders/fxc/hp_boxcube_*.vcs on screenspace_general, no addon \
                 needed): the reflection is bent by the room box so it stays where the room really is, like CS:GO. Combine \
                 with build_cubemaps so the cubemaps are real. parallax_cubemaps_on in the result tells whether the next compile uses it.", &["auto", "on", "off"]),
+            "parallax_depth": boolean("Depth correction of the parallax cubemaps (-parallaxdepth, on by default, used when                 parallax_cubemaps is on): every env_cubemap also gets a distance map (materials/maps/<map>/hpdepth<x>_<y>_<z>.vtf)                 rendered with the cubemaps, and the shader (hp_boxcube_depth_ps20b.vcs) refines the box projection with it, so                 furniture, pillars, static and dynamic props (captured where they are placed) reflect at their real place.                 Until the cubemaps are built the distance map is a placeholder that gives the plain box projection."),
+            "cubemap_size": integer("Size in pixels of every built cubemap (-cubemapsize on the cubemap step): 32, 64, 128, 256,                 512 or 1024 (rounded up to a power of two); 0 (default) keeps the size of each env_cubemap, 128 when left                 at the default.", 0, 1024),
             "rad_file_enabled": boolean("Use the rad_file .rad file in the lighting (-lights, Hammer Pro's compiler and \
                 Valve's vrad.exe) and in the Baked, Player view, Ray traced and Lit previews. false (default): the game \
                 lights.rad and <map>.rad only."),
@@ -618,6 +622,8 @@ fn compile_options_json(state: &AppState) -> Value {
         "builds_cubemaps": hp_ui_mapping::CompileDialog::mcp_builds_cubemaps(s),
         "parallax_cubemaps": s.parallax_cubemaps.name(),
         "parallax_cubemaps_on": hp_ui_mapping::CompileDialog::mcp_parallax_cubemaps(s),
+        "parallax_depth": s.parallax_depth,
+        "cubemap_size": s.cubemap_size,
         "rad_file_enabled": s.rad_file_enabled,
         "rad_file": s.rad_file,
         "rad_files": super::tools_rad::rad_files_json(state),
@@ -749,6 +755,12 @@ fn apply_options(state: &AppState, s: &mut CompileSettings, a: &Args<'_>, like_w
             }
         }
         None => {}
+    }
+    if let Some(v) = a.opt_bool("parallax_depth")? {
+        s.parallax_depth = v;
+    }
+    if let Some(v) = a.opt_u64("cubemap_size", 0, 1024)? {
+        s.cubemap_size = hp_compile::forced_cubemap_size(v as u32).unwrap_or(0);
     }
     super::tools_rad::apply_rad_options(state, s, a)?;
     if let Some(v) = a.opt_bool("cordon_only")? {

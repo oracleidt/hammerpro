@@ -70,6 +70,31 @@ fn samples_for(size: u32, fine: bool) -> u32 {
     (budget / (size * size).max(1)).clamp(4, 256)
 }
 
+const DEPTH_MAX: u32 = 128;
+const DEPTH_MIN: u32 = 16;
+
+pub(crate) fn depth_probes(src: &hp_bsp::Bsp, map: &str) -> Vec<crate::cubemap::boxproj::DepthProbe> {
+    let Ok(pak) = src.pakfile() else { return Vec::new() };
+    let folder = format!("materials/maps/{}/hpbox/", map.to_ascii_lowercase());
+    let mut out: Vec<crate::cubemap::boxproj::DepthProbe> = Vec::new();
+    for e in pak.entries() {
+        let name = e.name.replace('\\', "/").to_ascii_lowercase();
+        if !name.starts_with(&folder) || !name.ends_with(".vmt") {
+            continue;
+        }
+        let Ok(bytes) = pak.read(e) else { continue };
+        let Some(p) = crate::cubemap::boxproj::depth_probe_of(&String::from_utf8_lossy(&bytes)) else { continue };
+        if !out.iter().any(|q| q.origin == p.origin) {
+            out.push(p);
+        }
+    }
+    out
+}
+
+pub(crate) fn depth_size(cube: u32) -> u32 {
+    cube.clamp(DEPTH_MIN, DEPTH_MAX).next_power_of_two().min(DEPTH_MAX)
+}
+
 pub(crate) fn texture_name(map: &str, origin: [i32; 3]) -> String {
     format!("materials/maps/{map}/c{}_{}_{}", origin[0], origin[1], origin[2])
 }
@@ -282,6 +307,19 @@ pub(crate) fn bake_within(
                 .collect::<Vec<_>>()
         })
         .collect();
+    let mut files = files;
+    let probes = depth_probes(&src, &map);
+    for p in &probes {
+        let cube = jobs.iter().find(|j| j.origin == Some(p.origin)).map_or(DEFAULT_SIZE, |j| j.size);
+        let size = depth_size(cube);
+        let o = Vec3A::new(p.origin[0] as f32, p.origin[1] as f32, p.origin[2] as f32);
+        let faces = scene.render_depth(o, size, p.lo.as_vec3a(), p.hi.as_vec3a());
+        let name = crate::cubemap::boxproj::depth_name(&map, p.origin);
+        files.push((format!("materials/{name}.vtf"), crate::cubemap::boxproj::depth_vtf(&faces, size)));
+    }
+    if !probes.is_empty() {
+        log(&format!("cubemaps: {} distance maps rendered for the depth corrected parallax cubemaps", probes.len()));
+    }
     let added: usize = files.iter().map(|(_, d)| d.len()).sum();
     let count = files.len();
     let pak = crate::rad::props::add_to_pak(&src, files)?;

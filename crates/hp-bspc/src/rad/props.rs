@@ -191,6 +191,40 @@ fn read_sprp(src: &hp_bsp::Bsp) -> Result<(Vec<String>, Vec<Prop>), String> {
     Ok((lump.names, props))
 }
 
+fn vec3_of(text: &str) -> Option<[f32; 3]> {
+    let v: Vec<f32> = text.split_ascii_whitespace().filter_map(|x| x.parse().ok()).collect();
+    (v.len() == 3 && v.iter().all(|x| x.is_finite())).then(|| [v[0], v[1], v[2]])
+}
+
+pub(crate) fn is_entity_prop(class: &str) -> bool {
+    let class = class.to_ascii_lowercase();
+    class.starts_with("prop_") && class != "prop_static" && !class.starts_with("prop_detail")
+}
+
+fn add_entity_props(src: &hp_bsp::Bsp, names: &mut Vec<String>, props: &mut Vec<Prop>) {
+    let Ok(entities) = src.entities() else { return };
+    for e in &entities {
+        if !e.get("classname").is_some_and(is_entity_prop) {
+            continue;
+        }
+        let Some(model) = e.get("model").map(str::trim).filter(|m| m.to_ascii_lowercase().ends_with(".mdl")) else {
+            continue;
+        };
+        let Some(origin) = e.get("origin").and_then(vec3_of) else { continue };
+        let angles = e.get("angles").and_then(vec3_of).unwrap_or([0.0; 3]);
+        let model = model.replace('\\', "/");
+        let index = match names.iter().position(|n| n.eq_ignore_ascii_case(&model)) {
+            Some(i) => i,
+            None => {
+                names.push(model);
+                names.len() - 1
+            }
+        };
+        let origin = Vec3A::from_array(origin);
+        props.push(Prop { origin, angles, model: index, flags: 0, lighting_origin: origin });
+    }
+}
+
 #[derive(Default)]
 struct Dict {
     studio: Option<model::Studio>,
@@ -600,7 +634,8 @@ impl StaticProps {
     ) -> Result<(StaticProps, Vec<String>), String> {
         let what = ReadWhat { collision: false, texture_shadows: false, lighting: true, every_model: false };
         let rules = ShadowRules { no_shadow: &|_| false, forced: &|_| false };
-        let (names, props) = read_sprp(src)?;
+        let (mut names, mut props) = read_sprp(src)?;
+        add_entity_props(src, &mut names, &mut props);
         let mut used = vec![false; names.len()];
         for p in &props {
             if let Some(u) = used.get_mut(p.model) {
@@ -1346,6 +1381,22 @@ pub(crate) fn map_flags(old: &[u8], lighting: bool, passes: &[bool]) -> Vec<u8> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dynamic_and_physics_props_reflect_but_static_and_detail_props_come_from_their_lumps() {
+        for (class, wanted) in [
+            ("prop_dynamic", true),
+            ("prop_physics_multiplayer", true),
+            ("Prop_Door_Rotating", true),
+            ("prop_static", false),
+            ("prop_detail", false),
+            ("func_brush", false),
+        ] {
+            assert_eq!(is_entity_prop(class), wanted, "{class}");
+        }
+        assert_eq!(vec3_of("1 2.5 -3"), Some([1.0, 2.5, -3.0]));
+        assert_eq!(vec3_of("1 2"), None);
+    }
 
     #[test]
     fn sky_only_through_sky_faces() {
