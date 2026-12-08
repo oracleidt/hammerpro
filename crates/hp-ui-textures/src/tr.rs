@@ -904,12 +904,6 @@ pub const TR: TrTable = &[
     ("tex.me.backup_made", "Backup created: {0}", "Sauvegarde créée : {0}"),
     ("tex.face.title", "Face edit", "Édition des faces"),
     ("tex.face.count", "{0} face(s)", "{0} face(s)"),
-    ("tex.highlight", "Selection highlight", "Surbrillance de la sélection"),
-    (
-        "tex.highlight_tip",
-        "How strong the red tint of the selected faces and objects is in the 3D view, from 0 (outline only, to see the texture as it is) to 100 %. Also in Settings > Viewport.",
-        "Intensité de la teinte rouge des faces et objets sélectionnés dans la vue 3D, de 0 (contour seul, pour voir la texture telle quelle) à 100 %. Aussi dans Paramètres > Vue.",
-    ),
     ("tex.face.count_disp", "{0} face(s) ({1} displacement(s))", "{0} face(s) ({1} displacement(s))"),
     ("tex.face.none", "No face selected", "Aucune face sélectionnée"),
     ("tex.face.materials_count", "{0} materials", "{0} matériaux"),

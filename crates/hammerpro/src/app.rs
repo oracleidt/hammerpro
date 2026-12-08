@@ -43,6 +43,8 @@ pub(crate) struct RecoverPrompt {
 }
 
 const OPTIONS_ROW_HEIGHT: f32 = 30.0;
+const DOCK_SELECTION: &str = "selection";
+const DOCK_TABS: &str = "tabs";
 
 const OPTIONS_FIRST_ROW: f32 = 24.0;
 const MAX_DROPPED_MAPS: usize = 16;
@@ -954,6 +956,19 @@ impl HammerProApp {
         tabs
     }
 
+    fn dock_divider(&mut self, ui: &mut egui::Ui, key: &str) {
+        let collapsed = self.state.settings.ui.collapsed_dock.contains(key);
+        if hp_app::widgets::section_divider(ui, collapsed, t!("dock.collapse"), t!("dock.expand")).clicked() {
+            let set = &mut self.state.settings.ui.collapsed_dock;
+            if collapsed {
+                set.remove(key);
+            } else {
+                set.insert(key.to_owned());
+            }
+            self.state.settings_dirty = true;
+        }
+    }
+
     fn dock(&mut self, ui: &mut egui::Ui) {
         let available = self.dock_tabs();
         let tabs: Vec<_> = available
@@ -972,35 +987,40 @@ impl HammerProApp {
         let max = pl::dock_max(ui.available_width());
         let wanted = self.state.settings.ui.dock_width;
         let r = pl::sized_panel(ui, pl::Side::Right, "hp_dock", wanted, (pl::DOCK_MIN, max), |ui| {
-            self.shell.selection_bar(ui, &mut self.state);
-            ui.separator();
-            ui.horizontal_wrapped(|ui| {
-                ui.spacing_mut().item_spacing.x = 2.0;
-                for (tab, label) in &tabs {
-                    let selected = self.state.ui.right_tab == *tab;
-                    let response = hp_app::widgets::tab(ui, selected, label.as_str());
-                    if response.clicked() {
-                        self.state.ui.right_tab = *tab;
-                    }
-                    response.context_menu(|ui| {
-                        if ui.button(t!("dock.detach")).on_hover_text(t!("dock.detach_tip")).clicked() {
-                            self.state.settings.ui.floating_panels.insert(panel_key(*tab));
-                            self.state.settings_dirty = true;
-                            ui.close();
+            if !self.state.settings.ui.collapsed_dock.contains(DOCK_SELECTION) {
+                self.shell.selection_bar(ui, &mut self.state);
+            }
+            self.dock_divider(ui, DOCK_SELECTION);
+            let tabs_open = !self.state.settings.ui.collapsed_dock.contains(DOCK_TABS);
+            if tabs_open {
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing.x = 2.0;
+                    for (tab, label) in &tabs {
+                        let selected = self.state.ui.right_tab == *tab;
+                        let response = hp_app::widgets::tab(ui, selected, label.as_str());
+                        if response.clicked() {
+                            self.state.ui.right_tab = *tab;
                         }
-                    });
-                }
-                let float = ui.add(egui::Button::new("\u{29c9}").frame(false)).on_hover_text(format!(
-                    "{}\n{}",
-                    t!("dock.detach"),
-                    t!("dock.detach_tip")
-                ));
-                if float.clicked() {
-                    self.state.settings.ui.floating_panels.insert(panel_key(self.state.ui.right_tab));
-                    self.state.settings_dirty = true;
-                }
-            });
-            ui.separator();
+                        response.context_menu(|ui| {
+                            if ui.button(t!("dock.detach")).on_hover_text(t!("dock.detach_tip")).clicked() {
+                                self.state.settings.ui.floating_panels.insert(panel_key(*tab));
+                                self.state.settings_dirty = true;
+                                ui.close();
+                            }
+                        });
+                    }
+                    let float = ui.add(egui::Button::new("\u{29c9}").frame(false)).on_hover_text(format!(
+                        "{}\n{}",
+                        t!("dock.detach"),
+                        t!("dock.detach_tip")
+                    ));
+                    if float.clicked() {
+                        self.state.settings.ui.floating_panels.insert(panel_key(self.state.ui.right_tab));
+                        self.state.settings_dirty = true;
+                    }
+                });
+            }
+            self.dock_divider(ui, DOCK_TABS);
             self.dock_panel_ui(ui, self.state.ui.right_tab);
         });
         self.state.ui.dock_size = r.size;
@@ -1906,6 +1926,8 @@ impl Drop for HammerProApp {
 
 pub const TR: hp_app::i18n::TrTable = &[
     ("dock.detach", "Float panel", "Détacher le panneau"),
+    ("dock.collapse", "Collapse this section", "Replier cette section"),
+    ("dock.expand", "Expand this section", "Déplier cette section"),
     ("dock.detach_tip", "Show this panel in its own movable, resizable window inside the editor. Other panels remain available. You can also right-click a tab.", "Afficher ce panneau dans sa propre fenêtre déplaçable et redimensionnable dans l'éditeur. Les autres panneaux restent disponibles. Vous pouvez aussi faire un clic droit sur un onglet."),
     ("dock.redock", "Dock panel", "Rattacher le panneau"),
     ("dock.redock_tip", "Return this panel to the side tabs. Closing the floating window also docks it.", "Remettre ce panneau dans les onglets latéraux. Fermer la fenêtre flottante le rattache également."),

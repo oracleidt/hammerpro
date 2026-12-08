@@ -47,6 +47,7 @@ Mostly on **Settings > Viewports**; the `show_*` toggles are also in the **View*
 | `background_2d` | `[20, 20, 22]` | Background color of the 2D views (RGB). |
 | `background_3d` | `[36, 38, 44]` | Background color of the 3D view (RGB). |
 | `selection_color` | `[255, 70, 70]` | Color of the selection (RGB). |
+| `face_fill_3d` | `0.4` | Red fill of the faces selected with the Texture tool in the 3D view, 0 to 1. |
 | `zoom_to_cursor` | `true` | The mouse wheel zooms toward the cursor (off: toward the view center). |
 | `hover_outline` | `false` | The selection tool outlines the objects under the mouse in the 3D view. |
 | `label_max_px_2d` | `14.0` | Largest size in pixels of the entity names and notes in the 2D views (6 to 64); they grow with the zoom up to it. |
@@ -99,6 +100,7 @@ Mostly on **Settings > Viewports**; the `show_*` toggles are also in the **View*
 | `dock_width` | `380.0` | Width of the right dock in points (drag its left edge; at least 220). |
 | `console_height` | `150.0` | Height of the console in points (drag its top edge; at least 60). |
 | `floating_panels` | `[]` | Side panels shown in separate movable windows inside the editor. Use **Float panel** or **Dock panel** to manage them. |
+| `collapsed_dock` | `[]` | Right sidebar sections collapsed with their divider arrow (`selection`, `tabs`). |
 | `thumbnail_size` | `96.0` | Size of the texture browser thumbnails. |
 | `split_x`, `split_y` | `0.5`, `0.5` | Position of the splitters of the 2x2 views (0 to 1). |
 | `quadrants` | `[0, 1, 2, 3]` | View of each quadrant: 0 = 3D, 1 = Top, 2 = Front, 3 = Side, 4 = 2D logical. |
@@ -244,6 +246,8 @@ Texture, model, sound and particle browsers, and **Settings > Entities and brows
 | `block_draw.snap_contact` | `true` | Block tool in 3D: the height stops flush with the first surface hit by rays from the footprint. |
 | `block_draw.limit_to_face` | `false` | Block tool in 3D: the footprint stays inside the face it started on. |
 | `block_draw.no_overlap` | `false` | Block tool in 3D: the height stops at the first brush the box would intersect; an overlapping box cannot be created. |
+| `block_draw.hover_ignores_depth` | `true` | Block tool in 3D: the hover highlight is drawn over everything; off, objects in front hide it. |
+| `block_draw.hover_opacity` | `0.16` | Block tool in 3D: fill opacity of the hover highlight, 0 to 1. |
 | `clip_measurements` | `true` | The clipping tool shows the length and angle of the clip line. |
 | `clip_current_material` | `false` | Cut faces get the current material (off: they copy the most similar face). |
 | `detail.split` | `"selection"` | **Make func_detail**: one func_detail per selection (`"selection"`) or per group of touching brushes (`"cluster"`). |

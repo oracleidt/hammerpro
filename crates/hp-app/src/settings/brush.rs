@@ -29,18 +29,33 @@ pub struct BrushSettings {
     pub block_draw: BlockDrawSettings,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct BlockDrawSettings {
     pub snap_contact: bool,
     pub limit_to_face: bool,
     pub no_overlap: bool,
     pub direction_preview: bool,
+    pub hover_ignores_depth: bool,
+    pub hover_opacity: f32,
 }
 
 impl Default for BlockDrawSettings {
     fn default() -> Self {
-        Self { snap_contact: true, limit_to_face: false, no_overlap: false, direction_preview: true }
+        Self {
+            snap_contact: true,
+            limit_to_face: false,
+            no_overlap: false,
+            direction_preview: true,
+            hover_ignores_depth: true,
+            hover_opacity: 0.16,
+        }
+    }
+}
+
+impl BlockDrawSettings {
+    pub fn hover_alpha(&self) -> f32 {
+        if self.hover_opacity.is_finite() { self.hover_opacity.clamp(0.0, 1.0) } else { 0.16 }
     }
 }
 

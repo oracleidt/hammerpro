@@ -43,9 +43,22 @@ impl SettingsPage for BrushPage {
             (&mut b.snap_contact, "create.block.snap_contact", "create.block.snap_contact_tip"),
             (&mut b.limit_to_face, "create.block.limit_face", "create.block.limit_face_tip"),
             (&mut b.no_overlap, "create.block.no_overlap", "create.block.no_overlap_tip"),
+            (&mut b.hover_ignores_depth, "shell.brush.hover_depth", "shell.brush.hover_depth_tip"),
         ] {
             changed |= ui.checkbox(value, t!(key)).on_hover_text(t!(tip)).changed();
         }
+        ui.horizontal(|ui| {
+            ui.label(t!("shell.brush.hover_opacity")).on_hover_text(t!("shell.brush.hover_opacity_tip"));
+            let mut opacity = b.hover_alpha() * 100.0;
+            if ui
+                .add(egui::Slider::new(&mut opacity, 0.0..=100.0).suffix(" %").max_decimals(0))
+                .on_hover_text(t!("shell.brush.hover_opacity_tip"))
+                .changed()
+            {
+                b.hover_opacity = opacity / 100.0;
+                changed = true;
+            }
+        });
         heading(ui, t!("shell.brush.clipping"));
         changed |= ui
             .checkbox(&mut s.clip_measurements, t!("shell.brush.clip_measurements"))
@@ -102,6 +115,18 @@ pub(crate) const TR: TrTable = &[
         "Un cylindre, une arche ou une pointe tracés dans la vue de face ou de côté (ou sur un mur en 3D) s'alignent sur l'axe de profondeur de la vue, comme l'option de Hammer « Réorienter les primitives à la création dans la vue 2D active »",
     ),
     ("shell.brush.block_draw", "Block tool in the 3D view", "Outil bloc dans la vue 3D"),
+    ("shell.brush.hover_depth", "Hover highlight ignores depth", "La surbrillance de survol ignore la profondeur"),
+    (
+        "shell.brush.hover_depth_tip",
+        "On (default): the yellow highlight of the hovered face is drawn over everything. Off: brushes, props and entities in front of the face hide it.",
+        "Activé (par défaut) : la surbrillance jaune de la face survolée est dessinée par-dessus tout. Désactivé : les brushes, props et entités devant la face la cachent.",
+    ),
+    ("shell.brush.hover_opacity", "Hover highlight opacity", "Opacité de la surbrillance de survol"),
+    (
+        "shell.brush.hover_opacity_tip",
+        "How strong the yellow fill of the face hovered by the 3D block tool is, from 0 (outline only) to 100 %.",
+        "Intensité du remplissage jaune de la face survolée par l'outil bloc en 3D, de 0 (contour seul) à 100 %.",
+    ),
     ("shell.brush.clipping", "Clipping tool", "Outil de découpe"),
     (
         "shell.brush.clip_measurements",

@@ -45,6 +45,13 @@ Four toggles in the options bar (**3D draw:**) and in Settings > **Brushes** > *
 
 Snap to contact and Direction are on because they are safety limits most mappers expect (a slip can no longer push a box through the floor). Limit to face and No overlap change what you can draw, so they are opt in. Turn every toggle off for the plain Hammer and Hammer++ behavior.
 
+Two more settings in the same section change the hover highlight of the face under the cursor:
+
+| Setting | What it does | Default |
+|---|---|---|
+| **Hover highlight ignores depth** | The highlight is drawn over everything, so you see the face even behind other objects. Turn it off to depth test it: brushes, props and entities in front hide it. Only the hover highlight changes. | on |
+| **Hover highlight opacity** | How strong the fill of the hover highlight is, from 0 (outline only) to 100 %. | 16 % |
+
 Direction keys, in a 3D view:
 
 - `R` flips the growth direction (the box grows into the brush instead of out of it), before or while drawing. **Flip** in the options bar does the same.

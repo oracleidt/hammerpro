@@ -45,6 +45,13 @@ Quatre bascules dans la barre d'options (**Tracé 3D :**) et dans Paramètres > 
 
 Coller au contact et Direction sont actifs car ce sont des garde-fous attendus (un faux mouvement ne fait plus traverser le sol). Limiter à la face et Sans chevauchement changent ce que l'on peut tracer : ils sont à activer soi-même. Désactivez toutes les bascules pour retrouver le comportement de Hammer et Hammer++.
 
+Deux autres réglages de la même section changent la surbrillance de la face sous le curseur :
+
+| Réglage | Effet | Par défaut |
+|---|---|---|
+| **La surbrillance de survol ignore la profondeur** | La surbrillance est dessinée par dessus tout : on voit la face même derrière d'autres objets. Désactivez la pour la tester en profondeur : les brushes, props et entités devant la cachent. Seule la surbrillance au survol change. | activé |
+| **Opacité de la surbrillance de survol** | Intensité du remplissage de la surbrillance, de 0 (contour seul) à 100 %. | 16 % |
+
 Touches de direction, dans une vue 3D :
 
 - `R` inverse le sens de croissance (la boîte entre dans le brush au lieu d'en sortir), avant ou pendant le tracé. **Inverser** dans la barre d'options fait de même.

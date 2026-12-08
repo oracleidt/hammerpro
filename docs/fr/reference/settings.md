@@ -47,6 +47,7 @@ Surtout sur **Paramètres > Vues** ; les clés `show_*` sont aussi dans le menu 
 | `background_2d` | `[20, 20, 22]` | Couleur de fond des vues 2D (RVB). |
 | `background_3d` | `[36, 38, 44]` | Couleur de fond de la vue 3D (RVB). |
 | `selection_color` | `[255, 70, 70]` | Couleur de la sélection (RVB). |
+| `face_fill_3d` | `0.4` | Remplissage rouge des faces sélectionnées avec l'outil Texture dans la vue 3D, de 0 à 1. |
 | `zoom_to_cursor` | `true` | La molette zoome vers le curseur (désactivé : vers le centre de la vue). |
 | `hover_outline` | `false` | L'outil de sélection entoure les objets sous la souris dans la vue 3D. |
 | `label_max_px_2d` | `14.0` | Taille la plus grande en pixels des noms d'entités et des notes dans les vues 2D (6 à 64) ; ils grandissent avec le zoom jusqu'à elle. |
@@ -99,6 +100,7 @@ Surtout sur **Paramètres > Vues** ; les clés `show_*` sont aussi dans le menu 
 | `dock_width` | `380.0` | Largeur du panneau de droite en points (tirez son bord gauche ; au moins 220). |
 | `console_height` | `150.0` | Hauteur de la console en points (tirez son bord supérieur ; au moins 60). |
 | `floating_panels` | `[]` | Panneaux latéraux ouverts dans des fenêtres séparées à l'intérieur de l'éditeur. Utilisez **Détacher le panneau** ou **Rattacher le panneau**. |
+| `collapsed_dock` | `[]` | Sections du panneau de droite repliées avec la flèche de leur séparateur (`selection`, `tabs`). |
 | `thumbnail_size` | `96.0` | Taille des vignettes du navigateur de textures. |
 | `split_x`, `split_y` | `0.5`, `0.5` | Position des séparateurs de la grille 2x2 des vues (0 à 1). |
 | `quadrants` | `[0, 1, 2, 3]` | Vue de chaque quart : 0 = 3D, 1 = Dessus, 2 = Face, 3 = Côté, 4 = logique 2D. |
@@ -244,6 +246,8 @@ Navigateurs de textures, de modèles, de sons et de particules, et **Paramètres
 | `block_draw.snap_contact` | `true` | Outil bloc en 3D : la hauteur s'arrête au ras de la première surface touchée par les rayons de l'empreinte. |
 | `block_draw.limit_to_face` | `false` | Outil bloc en 3D : l'empreinte reste dans la face de départ. |
 | `block_draw.no_overlap` | `false` | Outil bloc en 3D : la hauteur s'arrête au premier brush coupé ; une boîte qui chevauche ne peut pas être créée. |
+| `block_draw.hover_ignores_depth` | `true` | Outil bloc en 3D : la surbrillance au survol passe par dessus tout ; désactivé, les objets devant la cachent. |
+| `block_draw.hover_opacity` | `0.16` | Outil bloc en 3D : opacité du remplissage de la surbrillance au survol, de 0 à 1. |
 | `clip_measurements` | `true` | L'outil de découpe affiche la longueur et l'angle de la ligne de coupe. |
 | `clip_current_material` | `false` | Les faces coupées reçoivent le matériau actuel (désactivé : elles copient la face la plus proche). |
 | `detail.split` | `"selection"` | **Transformer en func_detail** : un func_detail par sélection (`"selection"`) ou par ensemble de brushes qui se touchent (`"cluster"`). |

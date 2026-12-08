@@ -272,6 +272,17 @@ pub(super) fn page(ui: &mut Ui, state: &mut AppState) {
                 changed = true;
             }
             ui.end_row();
+            ui.label(t!("shell.view.face_fill")).on_hover_text(t!("shell.view.face_fill_tip"));
+            let mut face = v.face_fill() * 100.0;
+            if ui
+                .add(egui::Slider::new(&mut face, 0.0..=100.0).suffix(" %").max_decimals(0))
+                .on_hover_text(t!("shell.view.face_fill_tip"))
+                .changed()
+            {
+                v.face_fill_3d = face / 100.0;
+                changed = true;
+            }
+            ui.end_row();
         });
     if changed {
         state.settings_dirty = true;
@@ -372,6 +383,12 @@ pub(crate) const TR: TrTable = &[
     ("shell.view.background_2d", "2D background", "Fond 2D"),
     ("shell.view.background_3d", "3D background", "Fond 3D"),
     ("shell.view.selection_color", "Selection", "Sélection"),
+    ("shell.view.face_fill", "Face selection fill in 3D", "Remplissage des faces sélectionnées en 3D"),
+    (
+        "shell.view.face_fill_tip",
+        "How strong the red tint of the faces selected with the Texture tool is in the 3D view, from 0 (outline only, to judge the texture as it is) to 100 %.",
+        "Intensité de la teinte rouge des faces sélectionnées avec l'outil Texture dans la vue 3D, de 0 (contour seul, pour juger la texture telle quelle) à 100 %.",
+    ),
     ("shell.view.selection_fill", "Selection fill in 3D", "Remplissage de la sélection en 3D"),
     (
         "shell.view.selection_fill_tip",

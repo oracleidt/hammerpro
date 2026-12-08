@@ -254,3 +254,20 @@ fn the_limits_are_tool_options_and_settings() {
     assert!(!tool.set_option(&mut state, "draw_axis", "w"));
     hp_app::testing::run_ui(&mut state, |ui, state| tool.options_ui(ui, state));
 }
+
+#[test]
+fn the_hover_highlight_can_respect_depth_and_follows_its_opacity() {
+    let mut state = settle();
+    brush(&mut state, [100.0, -64.0, 0.0], [116.0, 64.0, 128.0]);
+    let mut tool = BlockTool::new();
+    let view = info_3d(DVec3::new(0.0, 0.0, 64.0), 0.0, 0.0);
+    let p = view.world_to_screen(DVec3::new(100.0, 10.0, 70.0)).expect("wall");
+    state.settings.brush.block_draw.hover_ignores_depth = false;
+    state.settings.brush.block_draw.hover_opacity = 0.5;
+    tool.handle_mouse(&mut state, &view, &Mouse::hover(p));
+    let mut out = Overlay::default();
+    tool.overlay(&state, &view, &mut out);
+    assert!(out.triangles_on_top.is_empty(), "nothing is drawn over the scene");
+    assert!(!out.triangles.is_empty(), "the highlight is depth tested");
+    assert!(out.triangles.iter().all(|t| (t.color[3] - 0.5).abs() < 1e-6), "the opacity setting is used");
+}

@@ -15,7 +15,7 @@ use crate::util::{material_sizes, normalize_material, size_lookup};
 const SELECT_FILL_SCALE: f32 = 0.7;
 
 fn select_style(state: &AppState) -> MaskStyle {
-    let fill = (state.settings.view.selection_fill() * SELECT_FILL_SCALE).clamp(0.0, 1.0);
+    let fill = (state.settings.view.face_fill() * SELECT_FILL_SCALE).clamp(0.0, 1.0);
     MaskStyle { fill: [1.0, 0.22, 0.18, fill], line: [1.0, 0.35, 0.3, 1.0] }
 }
 const HOVER_LINE: [f32; 4] = [1.0, 0.85, 0.25, 1.0];
@@ -863,19 +863,6 @@ impl hp_app::Tool for TextureTool {
     fn options_ui(&mut self, ui: &mut egui::Ui, state: &mut AppState) {
         self.refresh(state);
         self.uv_window(ui.ctx(), state);
-        let (label, (changed, fill)) = hp_app::widgets::slider_row(ui, t!("tex.highlight"), |ui| {
-            let mut fill = state.settings.view.selection_fill() * 100.0;
-            let changed = ui
-                .add(egui::Slider::new(&mut fill, 0.0..=100.0).suffix(" %").max_decimals(0))
-                .on_hover_text(t!("tex.highlight_tip"))
-                .changed();
-            (changed, fill)
-        });
-        label.on_hover_text(t!("tex.highlight_tip"));
-        if changed {
-            state.settings.view.selection_fill_3d = fill / 100.0;
-            state.settings_dirty = true;
-        }
         let count = self.cache.summary.count;
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -1734,9 +1721,9 @@ mod highlight_tests {
     #[test]
     fn the_face_highlight_follows_the_selection_highlight_setting() {
         let mut state = hp_app::testing::test_state();
-        state.settings.view.selection_fill_3d = 0.0;
+        state.settings.view.face_fill_3d = 0.0;
         assert_eq!(super::select_style(&state).fill[3], 0.0, "0 keeps only the outline");
-        state.settings.view.selection_fill_3d = 1.0;
+        state.settings.view.face_fill_3d = 1.0;
         assert!(super::select_style(&state).fill[3] > 0.5);
         assert_eq!(super::select_style(&state).line[3], 1.0, "the outline stays visible");
     }

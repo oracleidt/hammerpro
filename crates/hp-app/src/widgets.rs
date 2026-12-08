@@ -562,6 +562,27 @@ pub fn tab(ui: &mut Ui, selected: bool, label: &str) -> egui::Response {
     r
 }
 
+pub fn section_divider(ui: &mut Ui, collapsed: bool, collapse_tip: &str, expand_tip: &str) -> egui::Response {
+    let height = 12.0;
+    let (rect, r) = ui.allocate_exact_size(egui::vec2(ui.available_width(), height), egui::Sense::click());
+    let button = egui::Rect::from_min_size(egui::pos2(rect.right() - 18.0, rect.top()), egui::vec2(18.0, height));
+    let hovered = r.hover_pos().is_some_and(|p| button.expand(2.0).contains(p)) || r.hovered();
+    if ui.is_rect_visible(rect) {
+        let painter = ui.painter();
+        let stroke = ui.visuals().widgets.noninteractive.bg_stroke;
+        let y = painter.round_to_pixel_center(rect.center().y);
+        painter.hline(rect.left()..=button.left() - 4.0, y, stroke);
+        let t = ui.ctx().animate_bool_with_time(r.id.with("hover"), hovered, 0.12);
+        if t > 0.0 {
+            painter.rect_filled(button, 3.0, ui.visuals().widgets.hovered.weak_bg_fill.gamma_multiply(t));
+        }
+        let color = if hovered { ui.visuals().strong_text_color() } else { ui.visuals().weak_text_color() };
+        let glyph = if collapsed { "\u{25b8}" } else { "\u{25be}" };
+        painter.text(button.center(), egui::Align2::CENTER_CENTER, glyph, egui::FontId::proportional(12.0), color);
+    }
+    r.on_hover_text(if collapsed { expand_tip } else { collapse_tip })
+}
+
 pub fn menu_heading(ui: &mut Ui, text: &str) {
     ui.label(
         egui::RichText::new(text.trim_end_matches([':', ' '])).small().strong().color(ui.visuals().weak_text_color()),

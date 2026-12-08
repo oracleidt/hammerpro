@@ -1124,8 +1124,16 @@ impl BlockTool {
         let Some((solid, side)) = face else { return };
         let Some(poly) = block_limits::face_polygon(state, solid, side) else { return };
         if hovered && cfg.direction_preview {
-            ov.polygon_fill(&poly, rgba(COLOR_PENDING, 0.16));
-            ov.polygon_outline(&poly, rgba(COLOR_PENDING, 0.9), true);
+            let alpha = cfg.hover_alpha();
+            if cfg.hover_ignores_depth {
+                ov.polygon_fill(&poly, rgba(COLOR_PENDING, alpha));
+                ov.polygon_outline(&poly, rgba(COLOR_PENDING, 0.9), true);
+            } else {
+                let lift = hover_lift(&poly);
+                let raised: Vec<DVec3> = poly.iter().map(|p| *p + lift).collect();
+                ov.depth_polygon_fill(&raised, rgba(COLOR_PENDING, alpha));
+                ov.polygon_outline(&raised, rgba(COLOR_PENDING, 0.9), false);
+            }
         }
         if cfg.limit_to_face && !self.bypass {
             ov.polygon_outline(&poly, rgba(COLOR_FACE_LIMIT, 1.0), true);
@@ -1134,6 +1142,15 @@ impl BlockTool {
 }
 
 const COLOR_FACE_LIMIT: egui::Color32 = hp_app::theme::VIEW_INFO;
+const HOVER_LIFT: f64 = 0.25;
+
+fn hover_lift(poly: &[DVec3]) -> DVec3 {
+    let mut n = DVec3::ZERO;
+    for i in 0..poly.len() {
+        n += poly[i].cross(poly[(i + 1) % poly.len()]);
+    }
+    n.try_normalize().map_or(DVec3::ZERO, |n| n * HOVER_LIFT)
+}
 pub const FLIP_KEY: egui::Key = egui::Key::R;
 
 fn paint_direction_arrow(view: &ViewInfo, painter: &egui::Painter, p: DVec3, axis: usize, sign: f64) {

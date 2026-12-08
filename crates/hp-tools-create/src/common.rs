@@ -686,6 +686,18 @@ impl<'a> Ov<'a> {
         }
     }
 
+    pub(crate) fn depth_polygon_fill(&mut self, pts: &[DVec3], color: [f32; 4]) {
+        let Some(&first) = pts.first() else { return };
+        if self.is_2d {
+            return;
+        }
+        for w in pts.get(1..).unwrap_or(&[]).windows(2) {
+            if let [b, c] = w {
+                self.out.triangles.push(OverlayTri { p: [f3(first), f3(*b), f3(*c)], color });
+            }
+        }
+    }
+
     pub(crate) fn polygon_fill(&mut self, pts: &[DVec3], color: [f32; 4]) {
         let Some(&first) = pts.first() else { return };
         for w in pts.get(1..).unwrap_or(&[]).windows(2) {

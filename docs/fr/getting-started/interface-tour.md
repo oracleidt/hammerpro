@@ -94,6 +94,8 @@ Tirez le bord gauche du panneau pour le rendre plus étroit (jusqu'à 220 pixels
 
 Les onglets présents dépendent de **Affichage > Panneaux**. Par défaut, le navigateur de textures, les propriétés de l'entité, les visgroups et la console sont affichés ; l'arborescence et le navigateur de modèles ne le sont pas.
 
+La barre de sélection et la ligne d'onglets se terminent chacune par un fin séparateur. La petite flèche à son extrémité droite replie cette section en une fine barre, un second clic la déplie. Chaque section garde son état d'une session à l'autre, et replier l'une ne change pas les autres.
+
 ## Barre d'état
 
 La barre du bas (masquable avec **Affichage > Panneaux > Barre d'état**) est composée de segments. Les segments ne se chevauchent jamais : la position du curseur garde la place de sa plus longue valeur jusque là (coordonnées à 5 chiffres, négatives et décimales comprises), et quand la fenêtre est étroite l'indication de l'outil et la sélection se raccourcissent (terminées par ...) puis, si cela ne suffit pas, les dimensions réelles, puis l'indication de l'outil, puis la sélection sont retirées, la position du curseur en dernier.

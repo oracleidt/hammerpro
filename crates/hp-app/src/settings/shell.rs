@@ -59,6 +59,7 @@ pub struct ViewSettings {
     pub background_3d: [u8; 3],
     pub selection_color: [u8; 3],
     pub selection_fill_3d: f32,
+    pub face_fill_3d: f32,
     pub zoom_to_cursor: bool,
     pub hover_outline: bool,
     pub keyboard_layout: KeyboardLayout,
@@ -71,6 +72,10 @@ impl ViewSettings {
 
     pub fn selection_fill(&self) -> f32 {
         if self.selection_fill_3d.is_finite() { self.selection_fill_3d.clamp(0.0, 1.0) } else { 0.4 }
+    }
+
+    pub fn face_fill(&self) -> f32 {
+        if self.face_fill_3d.is_finite() { self.face_fill_3d.clamp(0.0, 1.0) } else { 0.4 }
     }
 
     pub fn label_px_2d(&self, base: f32, zoom: f64) -> Option<f32> {
@@ -112,6 +117,7 @@ impl Default for ViewSettings {
             background_3d: [36, 38, 44],
             selection_color: [255, 70, 70],
             selection_fill_3d: 0.4,
+            face_fill_3d: 0.4,
             zoom_to_cursor: true,
             hover_outline: false,
             keyboard_layout: KeyboardLayout::Auto,
@@ -204,6 +210,7 @@ pub struct UiSettings {
     pub uv_window: Option<super::WindowPlacement>,
     pub portals_window: Option<super::WindowPlacement>,
     pub floating_panels: std::collections::BTreeSet<String>,
+    pub collapsed_dock: std::collections::BTreeSet<String>,
 }
 
 impl Default for UiSettings {
@@ -235,6 +242,7 @@ impl Default for UiSettings {
             uv_window: None,
             portals_window: None,
             floating_panels: std::collections::BTreeSet::new(),
+            collapsed_dock: std::collections::BTreeSet::new(),
         }
     }
 }

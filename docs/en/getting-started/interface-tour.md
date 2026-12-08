@@ -94,6 +94,8 @@ Drag the left edge of the dock to make it narrower (down to 220 pixels) or wider
 
 Which tabs are present depends on **View > Panels**. By default the texture browser, entity properties, visgroups and console are shown; the outliner and model browser are not.
 
+The selection bar and the tabs row each end with a thin divider. The small arrow at its right end collapses that section to a thin bar, and a second click expands it again. Each section keeps its own state between sessions, and collapsing one leaves the others as they are.
+
 ## Status bar
 
 The bar at the bottom (hide it with **View > Panels > Status bar**) is made of segments. The segments never overlap: the cursor position keeps room for its widest value so far (5 digit, negative and decimal coordinates included), and when the window is narrow the tool hint and the selection shorten (ending with ...) and, if that is not enough, the real dimensions, then the tool hint, then the selection are left out, the cursor position last.
