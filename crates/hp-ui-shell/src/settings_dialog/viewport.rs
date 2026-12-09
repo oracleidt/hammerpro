@@ -174,6 +174,12 @@ pub(super) fn page(ui: &mut Ui, state: &mut AppState) {
                 .add(egui::DragValue::new(&mut v.camera_speed).range(50.0..=20000.0).speed(10.0).suffix(" u/s"))
                 .changed();
             ui.end_row();
+            ui.label(t!("shell.view.wheel_camera_speed")).on_hover_text(t!("shell.view.wheel_camera_speed_tip"));
+            changed |= ui
+                .checkbox(&mut v.wheel_camera_speed, "")
+                .on_hover_text(t!("shell.view.wheel_camera_speed_tip"))
+                .changed();
+            ui.end_row();
             ui.label(t!("shell.view.fast_multiplier"))
                 .on_hover_text(tf!("shell.view.fast_multiplier_tip", hp_app::i18n::tr("key.shift")));
             changed |= ui
@@ -336,6 +342,12 @@ pub(crate) const TR: TrTable = &[
     ("shell.view.camera", "Camera", "Caméra"),
     ("shell.view.fov", "Field of view", "Champ de vision"),
     ("shell.view.camera_speed", "Camera speed", "Vitesse de la caméra"),
+    ("shell.view.wheel_camera_speed", "Mouse wheel sets the speed while flying", "La molette règle la vitesse en vol"),
+    (
+        "shell.view.wheel_camera_speed_tip",
+        "While you fly in the 3D view (right mouse button held, or mouselook), each notch of the mouse wheel makes the camera 25 % faster or slower and the new speed is kept. Turn it off so the camera speed only changes here",
+        "Pendant le vol dans la vue 3D (bouton droit maintenu, ou vue souris), chaque cran de molette rend la caméra 25 % plus rapide ou plus lente et la nouvelle vitesse est gardée. Désactivez pour que la vitesse ne change qu'ici",
+    ),
     ("shell.view.fast_multiplier", "Fast speed multiplier", "Multiplicateur de vitesse rapide"),
     ("shell.view.fast_multiplier_tip", "Applied while {0} is held", "Appliqué tant que {0} est enfoncée"),
     ("shell.view.mouse_sensitivity", "Mouse sensitivity", "Sensibilité de la souris"),

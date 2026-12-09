@@ -33,6 +33,7 @@ Surtout sur **Paramètres > Vues** ; les clés `show_*` sont aussi dans le menu 
 | `fov_deg` | `75.0` | Champ de vision de la vue 3D, en degrés. |
 | `camera_speed` | `1000.0` | Vitesse de vol de la caméra 3D, en unités par seconde. |
 | `camera_fast_multiplier` | `3.0` | Multiplicateur de vitesse quand `Maj` est enfoncée. |
+| `wheel_camera_speed` | `true` | La molette change et garde la vitesse de la caméra pendant le vol dans la vue 3D. `false` : la vitesse ne change que dans les paramètres. |
 | `mouse_sensitivity` | `0.15` | Sensibilité de la souris pour regarder autour. |
 | `invert_mouse_y` | `false` | Inverse l'axe vertical de la souris. |
 | `far_plane` | `32768.0` | Distance d'affichage de la vue 3D. **Affichage > Zoom et distance d'affichage > Distance d'affichage plus courte / plus longue** la modifient aussi. |

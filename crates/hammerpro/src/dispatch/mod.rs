@@ -195,13 +195,13 @@ impl HammerProApp {
         if self.state.runtime.collaboration.active_map && self.collaboration.history(&mut self.state, action) {
             return;
         }
+        if action == Action::ToolBevel && self.bevel_shortcut(ctx) {
+            return;
+        }
         if let Some(tool) = action.tool()
             && self.has_tool(tool)
         {
             self.switch_tool(tool);
-            return;
-        }
-        if action == Action::SnapToGrid && self.bevel_shortcut(ctx) {
             return;
         }
         if action == Action::InsetInteractive && self.inset_shortcut(ctx) {

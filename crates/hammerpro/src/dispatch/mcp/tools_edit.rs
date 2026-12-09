@@ -154,7 +154,7 @@ domain! { "editing";
         "The edges of a solid as numbered [a, b] point pairs (the edge indices bevel_edges takes), with their length.",
         { "solid": integer("Solid id.", 1, i64::from(u32::MAX)) }, ["solid"];
     bevel_edges: Destructive, "Bevel edges",
-        "Round or chamfer brush edges (the bevel tool, Shift+J, or Ctrl+B on an edge in the 3D view). Each edge is \
+        "Round or chamfer brush edges (the bevel tool: Shift+J, also on the edge under the cursor from the Selection tool). Each edge is \
         an index from get_brush_edges or two points [[x, y, z], [x, y, z]] at its ends, on solid; several edges \
         (up to 64, on one or several solids as {solid, edge} or {solid, a, b} objects) get the same radius. The \
         outward bevel cuts the edge with segments planes and keeps one convex brush (segments 1: a flat \

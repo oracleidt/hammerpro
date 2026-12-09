@@ -84,7 +84,7 @@ The set does not touch the shortcuts you changed yourself: they stay on top of a
 
 ### Ctrl+B: snap to grid and bevel
 
-`Ctrl+B` is **Snap selection to grid** in every set. It also bevels: in the [bevel tool](bevel-tool.md), and in the Selection and Vertex tools when the cursor is on a brush edge in the 3D view, it starts bevelling that edge. Anywhere else it snaps to the grid as before. Rebinding **Snap selection to grid** moves both.
+`Ctrl+B` is **Snap selection to grid** in every set, in the Selection and Vertex tools too. In the [bevel tool](bevel-tool.md) it starts the bevel on the edge under the cursor. To bevel from the Selection or Vertex tool, point at the edge in the 3D view and press `Shift+J` (Bevel tool): the bevel starts on that edge at once.
 
 ## Where shortcuts are stored
 

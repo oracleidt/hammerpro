@@ -2,14 +2,14 @@
 
 # Outil biseau
 
-L'outil biseau arrondit ou chanfreine les arêtes des brushes directement dans la vue 3D, ce que Hammer++ ne sait pas faire. Pointez une arête, appuyez sur `Ctrl+B`, bougez la souris pour régler la taille et tournez la molette pour régler la finesse de l'arrondi. Appuyez sur `B` pendant l'opération pour le biseau inversé (concave) : une gorge creusée dans l'arête, ou un arrondi concave qui remplit un coin intérieur, ce qui transforme le haut d'une porte en arche.
+L'outil biseau arrondit ou chanfreine les arêtes des brushes directement dans la vue 3D, ce que Hammer++ ne sait pas faire. Pointez une arête, appuyez sur `Maj+J`, bougez la souris pour régler la taille et tournez la molette pour régler la finesse de l'arrondi. Appuyez sur `B` pendant l'opération pour le biseau inversé (concave) : une gorge creusée dans l'arête, ou un arrondi concave qui remplit un coin intérieur, ce qui transforme le haut d'une porte en arche.
 
 Chaque résultat est fait de brushes convexes valides, la map se compile comme n'importe quelle autre.
 
 ## L'ouvrir
 
 - **Outils > Outil actif > Outil biseau**, la barre d'outils (icône de cercle avec un quart plein, dans le groupe d'édition après l'outil extruder / creuser), ou `Maj+J`.
-- Depuis l'outil **Sélection** ou **Vertex** : pointez une arête de brush dans la vue 3D et appuyez sur `Ctrl+B`. L'outil biseau s'ouvre et commence tout de suite le biseau de cette arête (voir [Ctrl+B](#ctrlb-et-lalignement-sur-la-grille) plus bas).
+- Depuis l'outil **Sélection** ou **Vertex** : pointez une arête de brush dans la vue 3D et appuyez sur `Maj+J`. L'outil biseau s'ouvre et commence tout de suite le biseau de cette arête, ou des arêtes choisies avec **Arête** dans l'outil de sélection s'il y en a (voir [Ctrl+B](#ctrlb-et-lalignement-sur-la-grille) plus bas).
 
 ## Biseauter une arête
 
@@ -55,7 +55,7 @@ Le biseau inversé est concave. Ce qu'il fait dépend de l'arête :
 ### Faire une arche
 
 1. Faites un mur avec une porte rectangulaire : trois brushes (deux montants et le linteau au-dessus de l'ouverture), par exemple avec l'[outil extruder / creuser](extrude-tool.md) et **Traversant**.
-2. Pointez un coin du haut de l'ouverture dans la vue 3D (l'arête où le linteau rejoint un montant), appuyez sur `Ctrl+B`, puis sur `B` pour le biseau inversé.
+2. Pointez un coin du haut de l'ouverture dans la vue 3D (l'arête où le linteau rejoint un montant), appuyez sur `Maj+J`, puis sur `B` pour le biseau inversé.
 3. Montez la souris : le rayon s'arrête à ce que permet l'ouverture. Tournez la molette pour 8 à 12 segments et appuyez sur `Entrée`.
 4. Faites de même pour l'autre coin du haut. Avec un rayon égal à la moitié de la largeur de l'ouverture, les deux arrondis se rejoignent au milieu et forment une arche en plein cintre.
 
@@ -92,7 +92,7 @@ Pour faire les deux coins en une étape, choisissez d'abord les deux arêtes ave
 `Ctrl+B` est aussi **Aligner la sélection sur la grille** dans tous les jeux de raccourcis (Hammer Pro, Hammer et Hammer++). Les deux se partagent la touche ainsi :
 
 - Dans l'outil **Biseau**, `Ctrl+B` commence le biseau quand une arête est sous le curseur ou que des arêtes sont choisies, et passe au biseau inversé pendant l'opération. Sinon il aligne la sélection sur la grille comme d'habitude.
-- Dans les outils **Sélection** et **Vertex**, `Ctrl+B` biseaute les arêtes choisies avec **Arête** dans l'outil de sélection ([Sélectionner des faces, des arêtes ou des sommets](selection-tool.md#sélectionner-des-faces-des-arêtes-ou-des-sommets-choisir)) s'il y en a, sinon l'arête de brush sous le curseur quand le curseur est sur une arête dans la **vue 3D**. Partout ailleurs (une vue 2D, le milieu d'une face, le vide) il aligne la sélection (ou les vertex sélectionnés) sur la grille comme avant.
+- Dans les outils **Sélection** et **Vertex**, `Ctrl+B` aligne toujours la sélection (ou les vertex sélectionnés) sur la grille. Pour biseauter depuis ces outils, pointez l'arête dans la vue 3D (ou choisissez des arêtes avec **Arête**) et appuyez sur `Maj+J`, la touche de l'outil biseau.
 - Dans tous les autres outils, `Ctrl+B` aligne seulement sur la grille.
 
 Si vous changez la touche de **Aligner la sélection sur la grille** dans **Paramètres > Clavier**, le biseau suit la nouvelle touche.

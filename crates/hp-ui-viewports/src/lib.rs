@@ -1392,7 +1392,7 @@ impl Viewports {
             camera::integrate(&mut state.cameras.cam3d, self.velocity, step);
         }
 
-        if input.wheel != 0.0 && flying {
+        if input.wheel != 0.0 && flying && state.settings.view.wheel_camera_speed {
             let v = &mut state.settings.view;
             let factor = 1.25f32.powf(input.wheel.clamp(-10.0, 10.0));
             v.camera_speed = (v.camera_speed * factor).clamp(MIN_CAMERA_SPEED, MAX_CAMERA_SPEED);

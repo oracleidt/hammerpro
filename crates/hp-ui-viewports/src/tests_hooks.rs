@@ -198,6 +198,10 @@ fn the_wheel_goes_to_the_tool_first() {
     assert!(h.state.settings.view.camera_speed > speed, "the wheel sped the camera up");
     h.wheel(q, -2.0);
     assert!(h.state.settings.view.camera_speed < speed, "and back slows it down");
+    h.state.settings.view.wheel_camera_speed = false;
+    let kept = h.state.settings.view.camera_speed;
+    h.wheel(q, 3.0);
+    assert_eq!(h.state.settings.view.camera_speed, kept, "turned off, the wheel never changes the camera speed");
     h.button(q, PointerButton::Secondary, false);
 }
 

@@ -2,14 +2,14 @@
 
 # Bevel tool
 
-The bevel tool rounds or chamfers the edges of brushes straight in the 3D view, something Hammer++ does not have. Point at an edge, press `Ctrl+B`, move the mouse to set the size and turn the mouse wheel to set how smooth the round is. Press `B` during the operation for the inverse (concave) bevel: a cove carved into the edge, or a concave round that fills an inner corner, which turns the top of a doorway into an arch.
+The bevel tool rounds or chamfers the edges of brushes straight in the 3D view, something Hammer++ does not have. Point at an edge, press `Shift+J`, move the mouse to set the size and turn the mouse wheel to set how smooth the round is. Press `B` during the operation for the inverse (concave) bevel: a cove carved into the edge, or a concave round that fills an inner corner, which turns the top of a doorway into an arch.
 
 Every result is made of valid convex brushes, so the map compiles like any other.
 
 ## Opening it
 
 - **Tools > Active tool > Bevel tool**, the tool strip (quarter circle icon, in the editing group after the extrude / carve tool), or `Shift+J`.
-- From the **Selection** or **Vertex** tool: point at a brush edge in the 3D view and press `Ctrl+B`. The bevel tool opens and starts bevelling that edge at once (see [Ctrl+B](#ctrlb-and-snap-to-grid) below).
+- From the **Selection** or **Vertex** tool: point at a brush edge in the 3D view and press `Shift+J`. The bevel tool opens and starts bevelling that edge at once, or the edges picked with the selection tool's **Edge** pick when there are some (see [Ctrl+B](#ctrlb-and-snap-to-grid) below).
 
 ## Bevelling an edge
 
@@ -55,7 +55,7 @@ The inverse bevel is concave. What it does depends on the edge:
 ### Making an arch
 
 1. Make a wall with a rectangular doorway: three brushes (two jambs and the lintel above the opening), for example with the [extrude / carve tool](extrude-tool.md) and **Through**.
-2. Point at one top corner of the opening in the 3D view (the edge where the lintel meets a jamb), press `Ctrl+B`, then `B` for the inverse bevel.
+2. Point at one top corner of the opening in the 3D view (the edge where the lintel meets a jamb), press `Shift+J`, then `B` for the inverse bevel.
 3. Move the mouse up: the radius stops at what the opening allows. Turn the wheel for 8 to 12 segments and press `Enter`.
 4. Do the same for the other top corner. With a radius of half the opening width, the two rounds meet in the middle and make a round arch.
 
@@ -92,7 +92,7 @@ To do both corners in one step, pick the two edges with `Ctrl+click` first.
 `Ctrl+B` is also **Snap selection to grid** in every key preset (Hammer Pro, Hammer and Hammer++). The two share the key this way:
 
 - In the **Bevel** tool, `Ctrl+B` starts the bevel when an edge is under the cursor or edges are picked, and switches to the inverse bevel during the operation. Otherwise it snaps the selection to the grid as usual.
-- In the **Selection** and **Vertex** tools, `Ctrl+B` bevels the edges picked with the selection tool's **Edge** pick ([Selecting faces, edges or vertices](selection-tool.md#selecting-faces-edges-or-vertices-pick)) when there are some, else the brush edge under the cursor when the cursor is on an edge in the **3D view**. Anywhere else (a 2D view, the middle of a face, empty space) it snaps the selection (or the selected vertices) to the grid as before.
+- In the **Selection** and **Vertex** tools, `Ctrl+B` always snaps the selection (or the selected vertices) to the grid. To bevel from there, point at the edge in the 3D view (or pick edges with the **Edge** pick) and press `Shift+J`, the key of the bevel tool.
 - In every other tool `Ctrl+B` only snaps to grid.
 
 If you rebind **Snap selection to grid** in **Settings > Keyboard**, the bevel follows the new key.

@@ -15,7 +15,7 @@ Avec le jeu Hammer Pro, deux touches de Hammer marchent aussi en raccourcis supp
 
 Les touches qui ne sont pas des actions (voler dans la vue 3D avec `Z Q S D`, les gestes de la souris, les touches d'un outil actif, celles de la vue joueur) sont décrites sur les pages des outils : [Caméra et navigation](../features/camera-navigation.md), [Outil de sélection](../features/selection-tool.md), [Vue joueur](../features/player-view.md).
 
-`Ctrl+B` (`snap_to_grid`) lance aussi l'[outil biseau](../features/bevel-tool.md) sur l'arête de brush sous le curseur dans la vue 3D, avec les outils Sélection, Vertex et Biseau.
+`Ctrl+B` (`snap_to_grid`) commence le biseau de l'arête sous le curseur seulement dans l'[outil biseau](../features/bevel-tool.md). Depuis les outils Sélection et Vertex, `Maj+J` (`tool_bevel`) ouvre l'outil biseau sur l'arête de brush sous le curseur dans la vue 3D, ou sur les arêtes choisies.
 
 
 ## Menu Fichier

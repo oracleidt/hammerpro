@@ -15,7 +15,7 @@ With the Hammer Pro set, two Hammer keys also work as extra shortcuts because th
 
 Keys that are not actions (flying the 3D camera with `W A S D`, mouse gestures, the keys of a tool while it is active, the keys of the player view) are described on the tool pages: [Camera and navigation](../features/camera-navigation.md), [Selection tool](../features/selection-tool.md), [Player view](../features/player-view.md).
 
-`Ctrl+B` (`snap_to_grid`) also starts the [bevel tool](../features/bevel-tool.md) on the brush edge under the cursor in the 3D view, with the Selection, Vertex and Bevel tools.
+`Ctrl+B` (`snap_to_grid`) starts the bevel on the edge under the cursor only in the [bevel tool](../features/bevel-tool.md). From the Selection and Vertex tools, `Shift+J` (`tool_bevel`) opens the bevel tool on the brush edge under the cursor in the 3D view, or on the picked edges.
 
 
 ## File menu

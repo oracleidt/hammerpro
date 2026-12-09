@@ -14,7 +14,7 @@ Ces contrôles marchent avec tous les outils. Ce sont ceux des schémas **Hammer
 | Ce bouton maintenu : `W` `A` `S` `D` (`Z` `Q` `S` `D` en AZERTY) | Voler en avant, à gauche, en arrière, à droite |
 | `E` ou `Espace` / `Q` (`A` en AZERTY) | Monter / descendre (sur l'axe Z du monde) |
 | `Maj` | Voler plus vite (multiplicateur de vitesse rapide) |
-| Molette en vol | Change la vitesse de la caméra (x1,25 par cran, de 50 à 20000 unités/s) ; une notification affiche la nouvelle vitesse |
+| Molette en vol | Change la vitesse de la caméra (x1,25 par cran, de 50 à 20000 unités/s) ; une notification affiche la nouvelle vitesse et la garde. Si la vitesse semble changer toute seule, c'est la raison : désactivez **La molette règle la vitesse en vol** dans **Paramètres > Vues > Caméra** pour garder une vitesse fixe. |
 | Touche de vue souris (`W` en AZERTY, `Z` en QWERTY) | Vue souris permanente : regarder autour sans tenir de bouton. La même touche ou `Échap` en sort |
 | Glisser avec le bouton du milieu (Hammer Pro et Hammer) | Faire défiler (la scène sous le pointeur le suit) |
 | Molette | Avancer ou reculer, vers le curseur si **Zoomer vers le curseur** est activé. `Maj` : plus vite |

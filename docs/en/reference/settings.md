@@ -33,6 +33,7 @@ Mostly on **Settings > Viewports**; the `show_*` toggles are also in the **View*
 | `fov_deg` | `75.0` | Field of view of the 3D view, in degrees. |
 | `camera_speed` | `1000.0` | Fly speed of the 3D camera, units per second. |
 | `camera_fast_multiplier` | `3.0` | Speed factor while `Shift` is held. |
+| `wheel_camera_speed` | `true` | The mouse wheel changes and keeps the camera speed while flying in the 3D view. `false`: the speed only changes in the settings. |
 | `mouse_sensitivity` | `0.15` | Mouselook sensitivity. |
 | `invert_mouse_y` | `false` | Invert the vertical mouse axis when looking around. |
 | `far_plane` | `32768.0` | View distance of the 3D view. **View > Zoom and draw distance > Shorter / Longer draw distance** change it too. |

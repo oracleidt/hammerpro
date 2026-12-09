@@ -39,7 +39,7 @@ domain! { "groups and visibility";
     select_elements: Editor, "Select edges or vertices",
         "Select edges or vertices of one brush, the same selection the selection tool makes with its element option \
         set to edge or vertex (keys 2 and 1). indices are edge numbers (get_brush_edges) or vertex numbers \
-        (get_brush_vertices) of the solid. The brush itself is selected too. The bevel tool (Ctrl+B) bevels the \
+        (get_brush_vertices) of the solid. The brush itself is selected too. The bevel tool (Shift+J) bevels the \
         selected edges and the vertex tool opens with them selected. Faces are selected with select_faces. \
         get_selection answers the selected edges and vertices.",
         {

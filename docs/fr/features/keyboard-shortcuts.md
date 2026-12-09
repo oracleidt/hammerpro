@@ -84,7 +84,7 @@ Le jeu ne touche pas aux raccourcis que vous avez changés vous-même : ils rest
 
 ### Ctrl+B : alignement sur la grille et biseau
 
-`Ctrl+B` est **Aligner la sélection sur la grille** dans tous les jeux. Il sert aussi au biseau : dans l'[outil biseau](bevel-tool.md), et dans les outils Sélection et Vertex quand le curseur est sur une arête de brush dans la vue 3D, il commence le biseau de cette arête. Partout ailleurs il aligne sur la grille comme avant. Changer la touche de **Aligner la sélection sur la grille** déplace les deux.
+`Ctrl+B` est **Aligner la sélection sur la grille** dans tous les jeux, y compris dans les outils Sélection et Vertex. Dans l'[outil biseau](bevel-tool.md), il commence le biseau de l'arête sous le curseur. Pour biseauter depuis l'outil Sélection ou Vertex, pointez l'arête dans la vue 3D et appuyez sur `Maj+J` (Outil biseau) : le biseau commence tout de suite sur cette arête.
 
 ## Où sont stockés les raccourcis
 

@@ -14,7 +14,7 @@ These controls work with every tool. They are those of the **Hammer Pro** and **
 | While that button is held: `W` `A` `S` `D` | Fly forward, left, back, right |
 | `E` or `Space` / `Q` | Fly up / down (along world Z) |
 | `Shift` | Fly faster (the fast speed multiplier) |
-| Mouse wheel while flying | Changes the camera speed (x1.25 per notch, 50 to 20000 units/s); a toast shows the new speed |
+| Mouse wheel while flying | Changes the camera speed (x1.25 per notch, 50 to 20000 units/s); a toast shows the new speed and keeps it. If your speed seems to change by itself, this is why: turn off **Mouse wheel sets the speed while flying** in **Settings > Viewports > Camera** to keep the speed fixed. |
 | `Z` | Persistent mouselook: look around without holding a button. `Z` again or `Escape` leaves it |
 | Middle drag (Hammer Pro and Hammer) | Pan (the scene under the pointer follows it) |
 | Mouse wheel | Move forward or back, toward the cursor when **Zoom toward the cursor** is on. `Shift`: faster |
