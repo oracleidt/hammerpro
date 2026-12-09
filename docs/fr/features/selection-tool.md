@@ -161,6 +161,7 @@ Changer vite le mode du gizmo, comme dans Hammer++ :
 - L'action **Changer le mode du gizmo** (`cycle_gizmo_mode`, sans touche par défaut, à attribuer dans **Paramètres > Clavier**) le fait au clavier et affiche le gizmo s'il était masqué.
 - Le nouveau mode s'affiche un instant à côté du gizmo et dans la barre d'état, et le gizmo change de forme (flèches, anneaux, cubes). La barre d'état nomme le mode actuel quand le pointeur est dans la vue 3D.
 - Désactivez **Cliquer sur la sélection change le mode du gizmo** dans **Outils > Options > Sélection** pour que les clics ne fassent que sélectionner (un clic au même endroit descend alors vers l'objet derrière, comme avant).
+- Un clic sur un autre objet le sélectionne toujours en un seul clic, même là où le gizmo ou une flèche d'étirement de la sélection actuelle est dessiné devant lui. Seul un clic sur la sélection elle-même (ou sur le gizmo devant la sélection ou devant le vide) change le mode du gizmo. La même bascule est dans le menu **Gizmo** de la barre d'options (**Cliquer la sélection change le mode**).
 
 **Changer le mode d'édition 3D** (`cycle_edit_mode`, `X` avec le jeu de touches **Hammer++**, comme dans Hammer++) passe par aucun (ni gizmo ni flèches d'étirement 3D), cadre (l'ancienne méthode : poignées 2D et flèches d'étirement 3D, sans gizmo) et gizmo. Les jeux **Hammer Pro** et **Hammer** le laissent sans touche.
 

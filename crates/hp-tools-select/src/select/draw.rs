@@ -597,6 +597,15 @@ impl SelectTool {
                         state.request(hp_app::Action::ToggleGizmoLocal);
                     }
                 }
+                let mut cycles = state.settings.selection.click_cycles_gizmo;
+                if ui
+                    .checkbox(&mut cycles, t!("seltool.gizmo.click_cycles"))
+                    .on_hover_text(t!("seltool.gizmo.click_cycles_tip"))
+                    .changed()
+                {
+                    state.settings.selection.click_cycles_gizmo = cycles;
+                    state.settings_dirty = true;
+                }
             });
             hp_app::widgets::vsep(ui);
             self.filter_ui(ui, state);

@@ -230,6 +230,42 @@ fn clicking_the_selection_in_3d_cycles_the_gizmo() {
 }
 
 #[test]
+fn a_click_on_the_gizmo_selects_the_object_behind_it() {
+    let mut state = state();
+    let mut tool = SelectTool::new();
+    let v = view3d();
+    state.doc.set_selection(&[WALL]);
+    let c = state.doc.object_bounds(WALL, &|e| state.entity_bounds(e)).expect("bounds").center();
+    let g = GizmoLayout::new(&v, c).expect("gizmo");
+    let front = |state: &AppState, p: Pos2| {
+        let (o, d) = v.ray(p);
+        let hits = state.view_pick_all(&hp_geom::Ray::new(o, d), &hp_editor::PickOptions::default());
+        hits.first().map(|h| state.doc.resolve(h.obj, state.select_mode()))
+    };
+    let behind = [DVec3::X, -DVec3::X, DVec3::Y, -DVec3::Y, DVec3::Z, -DVec3::Z]
+        .into_iter()
+        .flat_map(|axis| [0.5, 0.7, 0.9].map(|f| scr(&v, g.center + axis * g.size * f)))
+        .find(|p| {
+            g.hit(&v, *p, GizmoMode::Move).is_some() && front(&state, *p).is_some_and(|o| !o.is_empty() && o != vec![WALL])
+        })
+        .expect("a gizmo arm in front of another object");
+    tool.handle_event(&mut state, &v, PointerEvent::Click(behind), Modifiers::NONE);
+    let picked = state.doc.selected_objects();
+    assert!(!picked.is_empty() && picked != vec![WALL], "one click selects the object behind the gizmo: {picked:?}");
+    assert_eq!(tool.gizmo_mode(), GizmoMode::Move, "the gizmo mode does not change");
+    state.doc.set_selection(&[WALL]);
+    tool.handle_event(&mut state, &v, PointerEvent::DragStart { origin: behind, pos: behind }, Modifiers::COMMAND);
+    tool.handle_event(&mut state, &v, PointerEvent::DragEnd(behind), Modifiers::COMMAND);
+    let added = state.doc.selected_objects();
+    assert!(added.len() > 1 && added.contains(&WALL), "a Ctrl press that drifts into a drag still adds it: {added:?}");
+    assert_eq!(state.doc.history_len().0, 0, "nothing moved");
+    state.doc.set_selection(&[WALL]);
+    tool.handle_event(&mut state, &v, PointerEvent::Click(scr(&v, g.center)), Modifiers::NONE);
+    assert_eq!(tool.gizmo_mode(), GizmoMode::Rotate, "a click on the gizmo over the selection still cycles it");
+    assert_eq!(state.doc.selected_objects(), vec![WALL]);
+}
+
+#[test]
 fn right_click_on_the_gizmo_cycles_it() {
     let mut state = state();
     let mut tool = SelectTool::new();

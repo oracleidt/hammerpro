@@ -1091,6 +1091,14 @@ impl SelectTool {
     }
 
     fn start_drag_3d(&mut self, state: &mut AppState, view: &ViewInfo, origin: Pos2, mods: Modifiers) {
+        if ctrl(mods)
+            && state.settings.selection.element == hp_app::settings::SelectElement::Object
+            && candidates_3d(state, view, origin).first().is_some_and(|front| !exactly_selected(state, front))
+        {
+            self.begin_plain(state, view, DragOp::Paint { remove: mods.shift, done: HashSet::new() }, origin, mods);
+            self.paint_at(state, view, origin, mods);
+            return;
+        }
         if let Some((entity, handle)) = self.helper_hit(state, view, origin) {
             let pos = handle.pos;
             self.begin_plain(state, view, DragOp::Helper { entity, handle, pos }, origin, mods);
@@ -1702,7 +1710,8 @@ impl SelectTool {
         self.pick_click = None;
         self.gizmo_before_click = None;
         let cycles = from_click && !ctrl && !mods.shift && self.click_cycles(state);
-        if cycles && self.gizmo_hit(state, view, pos).is_some() {
+        let over_other = candidates_3d(state, view, pos).first().is_some_and(|front| !exactly_selected(state, front));
+        if cycles && !over_other && self.gizmo_hit(state, view, pos).is_some() {
             self.gizmo_before_click = Some(self.gizmo_mode);
             self.cycle_gizmo_mode(state);
             self.pick_click = Some(PickClick { view: view.index, pos });
@@ -1710,7 +1719,7 @@ impl SelectTool {
         }
         let same_spot =
             self.cycle.as_ref().is_some_and(|c| c.view == view.index && (c.pos - pos).length() <= CYCLE_SLOP);
-        if !ctrl && !same_spot && self.on_3d_handle(state, view, pos) {
+        if !ctrl && !same_spot && !over_other && self.on_3d_handle(state, view, pos) {
             return;
         }
         self.hover.key = None;

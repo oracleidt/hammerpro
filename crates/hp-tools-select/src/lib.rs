@@ -126,6 +126,12 @@ pub const TR: hp_app::i18n::TrTable = &[
         "Click to select, click the selection again for the next gizmo mode (now {0}). Ctrl: toggle, middle click: object behind, Ctrl+drag: paint a selection, double click: properties. G, R, E: move, rotate, scale.",
         "Cliquez pour sélectionner, cliquez à nouveau sur la sélection pour le mode suivant du gizmo (actuellement {0}). Ctrl : inverser, clic milieu : objet derrière, Ctrl+glisser : peindre une sélection, double-clic : propriétés. G, R, E : déplacer, pivoter, mettre à l'échelle.",
     ),
+    ("seltool.gizmo.click_cycles", "Click the selection to switch mode", "Cliquer la sélection change le mode"),
+    (
+        "seltool.gizmo.click_cycles_tip",
+        "In the 3D view, a click on the selected object (or on the gizmo in front of it) switches the gizmo between move, rotate and scale. A click on another object always selects it. Turn it off so clicks only select",
+        "Dans la vue 3D, un clic sur l'objet sélectionné (ou sur le gizmo devant lui) fait passer le gizmo entre déplacer, pivoter et échelle. Un clic sur un autre objet le sélectionne toujours. Désactivez pour que les clics ne fassent que sélectionner",
+    ),
     (
         "seltool.gizmo.local_tip",
         "Align the gizmo with the angles of a single selected entity instead of the world axes",

@@ -161,6 +161,7 @@ Switching the gizmo mode quickly, like Hammer++:
 - The action **Cycle gizmo mode** (`cycle_gizmo_mode`, no key by default, bind one in **Settings > Keyboard**) does it from the keyboard and shows the gizmo when it was hidden.
 - The new mode shows next to the gizmo for a moment and in the status bar, and the gizmo changes shape (arrows, rings, cubes). The status bar names the current mode while the pointer is in the 3D view.
 - Turn **Click the selection to switch the gizmo mode** off in **Tools > Options > Selection** to keep clicks for selecting only (a click on the same spot then digs to the object behind, as before).
+- A click on another object always selects it with one click, even where the gizmo or a stretch arrow of the current selection is drawn in front of it. Only a click on the selection itself (or on the gizmo over the selection or over empty space) switches the gizmo mode. The same toggle is in the **Gizmo** dropdown of the options bar (**Click the selection to switch mode**).
 
 **Cycle 3D edit mode** (`cycle_edit_mode`, `X` with the **Hammer++** keyboard preset, like Hammer++) goes through none (no gizmo and no 3D stretch arrows), box (the old workflow: 2D handles and 3D stretch arrows, no gizmo) and gizmo. The **Hammer Pro** and **Hammer** presets leave it without a key.
 

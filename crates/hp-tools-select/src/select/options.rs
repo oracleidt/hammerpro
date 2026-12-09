@@ -10,8 +10,8 @@ use crate::gizmo::GizmoMode;
 use crate::math::HandleMode;
 
 thread_local! {
-    static SETTINGS_SNAPSHOT: Cell<(bool, bool, SelectElement, bool)> =
-        const { Cell::new((true, false, SelectElement::Object, false)) };
+    static SETTINGS_SNAPSHOT: Cell<(bool, bool, SelectElement, bool, bool)> =
+        const { Cell::new((true, false, SelectElement::Object, false, true)) };
     static FILTER_SNAPSHOT: RefCell<(String, String)> = const { RefCell::new((String::new(), String::new())) };
 }
 
@@ -39,7 +39,7 @@ pub(crate) fn parse_kinds(v: &str) -> Option<Vec<hp_editor::FilterKind>> {
 
 pub fn sync_options(state: &AppState) {
     let s = &state.settings.selection;
-    SETTINGS_SNAPSHOT.with(|c| c.set((s.stretch_handles, s.gizmo_local, s.element, s.box_confirm)));
+    SETTINGS_SNAPSHOT.with(|c| c.set((s.stretch_handles, s.gizmo_local, s.element, s.box_confirm, s.click_cycles_gizmo)));
     let f = &state.runtime.selection.filter;
     FILTER_SNAPSHOT.with(|c| {
         let mut c = c.borrow_mut();
@@ -135,11 +135,12 @@ impl SelectTool {
                 let Some(m) = GizmoMode::ALL.into_iter().find(|m| gizmo_mode_name(*m) == v) else { return false };
                 self.gizmo_mode = m;
             }
-            "gizmo_local" | "stretch_handles" | "box_confirm" => {
+            "gizmo_local" | "stretch_handles" | "box_confirm" | "click_cycles_gizmo" => {
                 let Some(b) = flag(&v) else { return false };
                 let s = &mut state.settings.selection;
                 match key {
                     "gizmo_local" => s.gizmo_local = b,
+                    "click_cycles_gizmo" => s.click_cycles_gizmo = b,
                     "stretch_handles" => s.stretch_handles = b,
                     _ => {
                         s.box_confirm = b;
@@ -180,7 +181,7 @@ impl SelectTool {
     }
 
     pub(super) fn named_option_values(&self) -> Vec<ToolOption> {
-        let (stretch, local, element, confirm) = SETTINGS_SNAPSHOT.with(Cell::get);
+        let (stretch, local, element, confirm, click_cycles) = SETTINGS_SNAPSHOT.with(Cell::get);
         let (filter, kinds) = FILTER_SNAPSHOT.with(|c| c.borrow().clone());
         let pending = match self.pending_box() {
             Some((kind, a, b)) => format!("{} {} {} {} {}", kind_name(kind), a.x, a.y, b.x, b.y),
@@ -251,6 +252,11 @@ impl SelectTool {
                 "gizmo_mode",
                 gizmo_mode_name(self.gizmo_mode),
                 "move, rotate or scale: what the gizmo does. Clicking the selection in the 3D view or right clicking the                  gizmo cycles it (selection.click_cycles_gizmo).",
+            ),
+            ToolOption::new(
+                "click_cycles_gizmo",
+                on_off(click_cycles),
+                "on/off: in the 3D view a click on the selection (or on the gizmo in front of it) cycles the gizmo mode; a                  click on another object always selects it, even behind the gizmo (saved with the settings).",
             ),
             ToolOption::new(
                 "gizmo_local",

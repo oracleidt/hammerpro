@@ -12,6 +12,7 @@ struct RecordingTool {
     id: ToolId,
     inputs: Vec<(usize, bool, bool)>,
     secondary_clicks: Vec<(usize, Modifiers)>,
+    primary_clicks: Vec<(usize, Modifiers)>,
     keys: usize,
     overlays: Cell<usize>,
     paints: Cell<usize>,
@@ -33,6 +34,9 @@ impl Tool for RecordingTool {
         self.last_pointer = input.pointer;
         if input.response.secondary_clicked() {
             self.secondary_clicks.push((input.view.index, input.modifiers));
+        }
+        if input.response.clicked_by(PointerButton::Primary) {
+            self.primary_clicks.push((input.view.index, input.modifiers));
         }
         ToolFlow::Handled
     }
@@ -1525,4 +1529,33 @@ fn custom_grids_are_drawn_as_lines() {
     state.settings.grid.mode = hp_app::settings::GridMode::Global;
     let cfg = RenderConfig::from_state(&state);
     assert!(params::view_params(&top, &cfg).grid.is_some(), "Hammer's grid: the shader");
+}
+
+#[test]
+fn a_quick_click_reaches_the_tool_once_in_every_view() {
+    let mut h = Harness::new();
+    for view in 0..4 {
+        let p = h.rect(view).center();
+        h.move_to(p);
+        h.move_to(p);
+        let before = h.tool.primary_clicks.len();
+        h.button(p, PointerButton::Primary, true);
+        h.button(p, PointerButton::Primary, false);
+        h.frame(vec![]);
+        assert_eq!(h.tool.primary_clicks.len(), before + 1, "a slow click in view {view}");
+        h.frame(vec![]);
+        h.frame(vec![]);
+        h.frame(vec![]);
+        h.time += 1.0;
+        let before = h.tool.primary_clicks.len();
+        let modifiers = h.modifiers;
+        h.frame(vec![
+            Event::PointerMoved(p),
+            Event::PointerButton { pos: p, button: PointerButton::Primary, pressed: true, modifiers },
+            Event::PointerButton { pos: p, button: PointerButton::Primary, pressed: false, modifiers },
+        ]);
+        h.frame(vec![]);
+        assert_eq!(h.tool.primary_clicks.len(), before + 1, "a press and release in one frame in view {view}");
+        h.time += 1.0;
+    }
 }
