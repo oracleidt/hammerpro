@@ -5,6 +5,7 @@ use egui::{FontData, FontDefinitions, FontFamily, FontTweak};
 
 const UI_FONT: &str = "hp-ui";
 const SYMBOL_FONT: &str = "hp-symbols";
+const CJK_FONT: &str = "hp-cjk";
 const ICON_FONT: &str = "hp-icons";
 const ICON_FONT_MONO: &str = "hp-icons-mono";
 const ICON_BYTES: &[u8] = include_bytes!("../../../assets/fonts/hammerpro-icons.ttf");
@@ -17,16 +18,36 @@ struct Candidate {
 const UI_CANDIDATES: Candidate = Candidate { files: &["segoeui.ttf"] };
 #[cfg(windows)]
 const SYMBOL_CANDIDATES: Candidate = Candidate { files: &["seguisym.ttf"] };
+#[cfg(windows)]
+const CJK_CANDIDATES: Candidate =
+    Candidate { files: &["msyh.ttc", "simhei.ttf", "Deng.ttf", "simsun.ttc", "NotoSansSC-VF.ttf"] };
 
 #[cfg(target_os = "macos")]
 const UI_CANDIDATES: Candidate = Candidate { files: &["SFNS.ttf", "Helvetica.ttc"] };
 #[cfg(target_os = "macos")]
 const SYMBOL_CANDIDATES: Candidate = Candidate { files: &["Apple Symbols.ttf"] };
+#[cfg(target_os = "macos")]
+const CJK_CANDIDATES: Candidate = Candidate {
+    files: &["PingFang.ttc", "Hiragino Sans GB.ttc", "STHeiti Light.ttc", "STHeiti Medium.ttc", "Arial Unicode.ttf"],
+};
 
 #[cfg(not(any(windows, target_os = "macos")))]
 const UI_CANDIDATES: Candidate = Candidate { files: &["truetype/dejavu/DejaVuSans.ttf", "TTF/DejaVuSans.ttf"] };
 #[cfg(not(any(windows, target_os = "macos")))]
 const SYMBOL_CANDIDATES: Candidate = Candidate { files: &["truetype/dejavu/DejaVuSans.ttf", "TTF/DejaVuSans.ttf"] };
+#[cfg(not(any(windows, target_os = "macos")))]
+const CJK_CANDIDATES: Candidate = Candidate {
+    files: &[
+        "opentype/noto/NotoSansCJK-Regular.ttc",
+        "noto-cjk/NotoSansCJK-Regular.ttc",
+        "google-noto-cjk/NotoSansCJK-Regular.ttc",
+        "truetype/wqy/wqy-zenhei.ttc",
+        "truetype/wqy/wqy-microhei.ttc",
+        "wqy/wqy-zenhei.ttc",
+        "wqy/wqy-microhei.ttc",
+        "opentype/source-han-sans/SourceHanSansCN-Regular.otf",
+    ],
+};
 
 fn font_dirs() -> Vec<PathBuf> {
     let mut dirs = Vec::new();
@@ -59,6 +80,10 @@ fn crisp() -> FontTweak {
 }
 
 pub fn definitions_with(ui: Option<Vec<u8>>, symbols: Option<Vec<u8>>) -> FontDefinitions {
+    definitions_with_cjk(ui, symbols, None)
+}
+
+pub fn definitions_with_cjk(ui: Option<Vec<u8>>, symbols: Option<Vec<u8>>, cjk: Option<Vec<u8>>) -> FontDefinitions {
     let mut defs = FontDefinitions::default();
     for font in defs.font_data.values_mut() {
         let tweak = FontTweak { subpixel_binning: Some(false), ..font.tweak.clone() };
@@ -80,6 +105,18 @@ pub fn definitions_with(ui: Option<Vec<u8>>, symbols: Option<Vec<u8>>) -> FontDe
             if let Some(at) = list.iter().position(|n| n == SYMBOL_FONT) {
                 let symbols = list.remove(at);
                 list.insert(1, symbols);
+            }
+        }
+    }
+    if let Some(bytes) = cjk {
+        defs.font_data.insert(CJK_FONT.to_owned(), Arc::new(FontData::from_owned(bytes).tweak(crisp())));
+        for family in [FontFamily::Proportional, FontFamily::Monospace] {
+            if let Some(list) = defs.families.get_mut(&family) {
+                let at = list
+                    .iter()
+                    .position(|n| n == "egui-icons" || n == "NotoEmoji-Regular" || n == "emoji-icon-font")
+                    .unwrap_or(list.len());
+                list.insert(at, CJK_FONT.to_owned());
             }
         }
     }
@@ -182,7 +219,8 @@ pub fn install(ctx: &egui::Context) {
     let dirs = font_dirs();
     let ui = load(&UI_CANDIDATES, &dirs);
     let symbols = load(&SYMBOL_CANDIDATES, &dirs);
-    ctx.set_fonts(definitions_with(ui, symbols));
+    let cjk = load(&CJK_CANDIDATES, &dirs);
+    ctx.set_fonts(definitions_with_cjk(ui, symbols, cjk));
 }
 
 #[cfg(test)]
@@ -220,6 +258,40 @@ mod tests {
         assert_eq!(mono[0], ICON_FONT_MONO);
         assert_eq!(mono[1], "Hack");
         assert!(mono.iter().any(|n| n == SYMBOL_FONT));
+    }
+
+    #[test]
+    fn cjk_font_follows_ui_and_symbols_in_both_families() {
+        let defs = definitions_with_cjk(Some(vec![0]), Some(vec![0]), Some(vec![0]));
+        assert!(defs.font_data.contains_key(CJK_FONT));
+        let prop = &defs.families[&FontFamily::Proportional];
+        assert_eq!(prop[0], ICON_FONT);
+        assert_eq!(prop[1], UI_FONT);
+        assert_eq!(prop[2], SYMBOL_FONT);
+        assert!(prop.iter().any(|n| n == CJK_FONT));
+        let mono = &defs.families[&FontFamily::Monospace];
+        assert_eq!(mono[0], ICON_FONT_MONO);
+        assert_eq!(mono[1], "Hack");
+        assert!(mono.iter().any(|n| n == CJK_FONT));
+    }
+
+    #[test]
+    fn system_cjk_font_renders_the_chinese_interface_when_installed() {
+        let dirs = font_dirs();
+        let Some(cjk) = load(&CJK_CANDIDATES, &dirs) else {
+            return;
+        };
+        let ctx = egui::Context::default();
+        ctx.set_fonts(definitions_with_cjk(load(&UI_CANDIDATES, &dirs), load(&SYMBOL_CANDIDATES, &dirs), Some(cjk)));
+        ctx.run_ui(egui::RawInput::default(), |ui| {
+            ui.ctx().fonts_mut(|fonts| {
+                for font in [egui::FontId::proportional(14.0), egui::FontId::monospace(13.0)] {
+                    assert!(fonts.has_glyphs(&font, "简体中文 选择 纹理 实体 编译 笔刷 置换"));
+                }
+            });
+        })
+        .textures_delta
+        .clear();
     }
 
     fn font_sets() -> Vec<(&'static str, FontDefinitions)> {

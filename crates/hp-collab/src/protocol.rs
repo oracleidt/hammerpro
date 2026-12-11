@@ -24,7 +24,7 @@ pub const INVITATION_PREFIX: &str = "hpjoin1:";
 pub const BINDING_LABEL: &[u8] = b"EXPORTER-hammerpro-team-mapping-2";
 const INVITATION_CONTEXT: &str = "hammerpro 2026-11-09 team mapping invitation proof";
 const PASSWORD_CONTEXT: &str = "hammerpro 2026-11-09 team mapping password credential";
-pub(crate) const LEGACY_REFUSAL: &str = "This session uses Hammer Pro 2.0: update Hammer Pro to join. / Cette session utilise Hammer Pro 2.0 : mets à jour Hammer Pro pour la rejoindre. / Этот сеанс использует Hammer Pro 2.0: обновите Hammer Pro, чтобы подключиться.";
+pub(crate) const LEGACY_REFUSAL: &str = "This session uses Hammer Pro 2.0: update Hammer Pro to join. / Cette session utilise Hammer Pro 2.0 : mets à jour Hammer Pro pour la rejoindre. / Этот сеанс использует Hammer Pro 2.0: обновите Hammer Pro, чтобы подключиться. / 此会话使用 Hammer Pro 2.0：请更新 Hammer Pro 后加入。";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ConnectionMode {

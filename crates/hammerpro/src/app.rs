@@ -2193,6 +2193,33 @@ mod tests {
     }
 
     #[test]
+    fn chinese_covers_the_registered_interface_and_preserves_format_arguments() {
+        super::register_all_translations();
+        let entries = hp_app::i18n::entries();
+        let arguments = |text: &str| {
+            let mut out: Vec<_> = text
+                .split('{')
+                .skip(1)
+                .filter_map(|part| part.split_once('}').and_then(|(index, _)| index.parse::<usize>().ok()))
+                .collect();
+            out.sort_unstable();
+            out
+        };
+        let mut missing = Vec::new();
+        for (key, en, _) in entries {
+            if key.starts_with("test.") {
+                continue;
+            }
+            if !hp_app::i18n::has_translation(key, hp_app::i18n::Lang::Zh) {
+                missing.push(key);
+                continue;
+            }
+            assert_eq!(arguments(en), arguments(hp_app::i18n::tr_in(key, hp_app::i18n::Lang::Zh)), "{key}");
+        }
+        assert!(missing.is_empty(), "Missing Simplified Chinese translations: {missing:?}");
+    }
+
+    #[test]
     fn every_text_is_registered_once_without_doubled_words() {
         super::register_all_translations();
         let conflicts = hp_app::i18n::conflicting_keys();
