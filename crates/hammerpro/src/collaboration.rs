@@ -22,10 +22,11 @@ use sync::{Pending, PersonalEdit};
 #[cfg(test)]
 mod tests;
 
-pub(crate) fn tr(en: &'static str, fr: &'static str, ru: &'static str) -> &'static str {
+pub(crate) fn tr(en: &'static str, fr: &'static str, ru: &'static str, zh: &'static str) -> &'static str {
     match hp_app::i18n::lang() {
         hp_app::i18n::Lang::Fr => fr,
         hp_app::i18n::Lang::Ru => ru,
+        hp_app::i18n::Lang::Zh => zh,
         _ => en,
     }
 }
@@ -411,10 +412,11 @@ impl Controller {
                     "The host restored a session snapshot",
                     "L'hôte a restauré un snapshot de la session",
                     "Хост восстановил снимок сеанса",
+                    "房主已恢复会话快照",
                 ),
             );
         } else {
-            self.status = tr("Connected", "Connecté", "Подключено").into();
+            self.status = tr("Connected", "Connecté", "Подключено", "已连接").into();
         }
         if let Some(offline) = offline {
             self.resend_offline(state, offline)?;
@@ -436,7 +438,7 @@ impl Controller {
                     self.canonical = Some(map);
                     state.runtime.collaboration.connected = true;
                     state.runtime.collaboration.local_id = participant;
-                    self.status = tr("Connected", "Connecté", "Подключено").into();
+                    self.status = tr("Connected", "Connecté", "Подключено", "已连接").into();
                 } else {
                     state.doc.set_path(None);
                     self.loading = Some(install::install(map, revision, false)?);
@@ -486,6 +488,7 @@ impl Controller {
                     "Access rotated. Previous invitations revoked and guests disconnected.",
                     "Accès renouvelés. Anciens codes révoqués et invités déconnectés.",
                     "Доступ обновлён. Старые приглашения отозваны, гости отключены.",
+                    "访问凭据已轮换。旧邀请码已失效，访客已断开连接。",
                 )
                 .into();
             }
@@ -527,6 +530,7 @@ impl Controller {
                             "Disconnected. Your local map is retained.",
                             "Déconnecté. Ta map locale est conservée.",
                             "Отключено. Локальная карта сохранена.",
+                            "已断开连接。你的本地地图已保留。",
                         )
                         .into();
                     }
@@ -733,6 +737,7 @@ impl Controller {
                             "Disconnected. Your local map is retained.",
                             "Déconnecté. Ta map locale est conservée.",
                             "Отключено. Локальная карта сохранена.",
+                            "已断开连接。你的本地地图已保留。",
                         )
                         .into();
                         Ok(())
@@ -747,6 +752,7 @@ impl Controller {
                             "Disconnected. Your local map is retained.",
                             "Déconnecté. Ta map locale est conservée.",
                             "Отключено. Локальная карта сохранена.",
+                            "已断开连接。你的本地地图已保留。",
                         )
                         .into();
                     }
@@ -818,7 +824,7 @@ impl Controller {
         self.recovery_base = None;
         self.local_only.clear();
         self.stats = CollaborationStats::default();
-        self.status = tr("Connecting...", "Connexion...", "Подключение...").into();
+        self.status = tr("Connecting...", "Connexion...", "Подключение...", "正在连接...").into();
         Ok(())
     }
 
@@ -902,6 +908,7 @@ impl Controller {
                     "Starting secure session...",
                     "Démarrage de la session sécurisée...",
                     "Запуск защищённого сеанса...",
+                    "正在启动安全会话...",
                 )
                 .into();
             }

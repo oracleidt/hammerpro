@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Troubleshooting > Live link | [Français](../../fr/troubleshooting/live-link.md) | [Русский](../../ru/troubleshooting/live-link.md)
+[Documentation](../README.md) > Troubleshooting > Live link | [Français](../../fr/troubleshooting/live-link.md) | [Русский](../../ru/troubleshooting/live-link.md) | [简体中文](../../zh/troubleshooting/live-link.md)
 
 # Live link troubleshooting
 

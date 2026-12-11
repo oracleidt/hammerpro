@@ -1,4 +1,4 @@
-[English](../../en/troubleshooting/discord-presence.md) | [Français](../../fr/troubleshooting/discord-presence.md)
+[English](../../en/troubleshooting/discord-presence.md) | [Français](../../fr/troubleshooting/discord-presence.md) | [简体中文](../../zh/troubleshooting/discord-presence.md)
 
 [Документация](../README.md) > Устранение неполадок > Не отображается наличие Discord | [Французский](../../fr/troubleshooting/discord-presence.md) | [Русский](../../ru/troubleshooting/discord-presence.md)
 

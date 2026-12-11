@@ -1,4 +1,4 @@
-[English](../../en/guides/sculpt-displacements.md) | [Français](../../fr/guides/sculpt-displacements.md)
+[English](../../en/guides/sculpt-displacements.md) | [Français](../../fr/guides/sculpt-displacements.md) | [简体中文](../../zh/guides/sculpt-displacements.md)
 
 [Документация](../README.md) > Руководства > Скульптурное перемещение | [Французский](../../fr/guides/sculpt-displacements.md) | [Русский](../../ru/guides/sculpt-displacements.md)
 

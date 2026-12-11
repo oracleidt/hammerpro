@@ -1,4 +1,4 @@
-[English](../../en/features/displacement-tool.md) | [Français](../../fr/features/displacement-tool.md)
+[English](../../en/features/displacement-tool.md) | [Français](../../fr/features/displacement-tool.md) | [简体中文](../../zh/features/displacement-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент «Дисплейсмент» | [Французский](../../fr/features/displacement-tool.md) | [Русский](../../ru/features/displacement-tool.md)
 

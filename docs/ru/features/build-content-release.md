@@ -1,4 +1,4 @@
-[English](../../en/features/build-content-release.md) | [Français](../../fr/features/build-content-release.md)
+[English](../../en/features/build-content-release.md) | [Français](../../fr/features/build-content-release.md) | [简体中文](../../zh/features/build-content-release.md)
 
 [Документация](../README.md) > Возможности > Создание и сохранение как контент | [Французский](../../fr/features/build-content-release.md) | [Русский](../../ru/features/build-content-release.md)
 

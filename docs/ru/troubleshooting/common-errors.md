@@ -1,4 +1,4 @@
-[English](../../en/troubleshooting/common-errors.md) | [Français](../../fr/troubleshooting/common-errors.md)
+[English](../../en/troubleshooting/common-errors.md) | [Français](../../fr/troubleshooting/common-errors.md) | [简体中文](../../zh/troubleshooting/common-errors.md)
 
 [Документация](../README.md) > Устранение неполадок > Распространенные ошибки | [Французский](../../fr/troubleshooting/common-errors.md) | [Русский](../../ru/troubleshooting/common-errors.md)
 

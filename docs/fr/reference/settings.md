@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Référence > Paramètres | [English](../../en/reference/settings.md) | [Русский](../../ru/reference/settings.md)
+[Documentation](../README.md) > Référence > Paramètres | [English](../../en/reference/settings.md) | [Русский](../../ru/reference/settings.md) | [简体中文](../../zh/reference/settings.md)
 
 # Référence des paramètres
 

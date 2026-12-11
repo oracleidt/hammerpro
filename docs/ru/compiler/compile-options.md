@@ -1,4 +1,4 @@
-[English](../../en/compiler/compile-options.md) | [Français](../../fr/compiler/compile-options.md)
+[English](../../en/compiler/compile-options.md) | [Français](../../fr/compiler/compile-options.md) | [简体中文](../../zh/compiler/compile-options.md)
 
 [Документация](../README.md) > Компилятор > Параметры компиляции | [Французский](../../fr/compiler/compile-options.md) | [Русский](../../ru/compiler/compile-options.md)
 

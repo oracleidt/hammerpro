@@ -1,4 +1,4 @@
-[English](../../en/compiler/performance.md) | [Français](../../fr/compiler/performance.md)
+[English](../../en/compiler/performance.md) | [Français](../../fr/compiler/performance.md) | [简体中文](../../zh/compiler/performance.md)
 
 [Документация](../README.md) > Компилятор > Компиляция производительности | [Французский](../../fr/compiler/performance.md) | [Русский](../../ru/compiler/performance.md)
 

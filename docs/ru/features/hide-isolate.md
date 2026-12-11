@@ -1,4 +1,4 @@
-[English](../../en/features/hide-isolate.md) | [Français](../../fr/features/hide-isolate.md)
+[English](../../en/features/hide-isolate.md) | [Français](../../fr/features/hide-isolate.md) | [简体中文](../../zh/features/hide-isolate.md)
 
 [Документация](../README.md) > Возможности > Скрыть и изолировать | [Французский](../../fr/features/hide-isolate.md) | [Русский](../../ru/features/hide-isolate.md)
 

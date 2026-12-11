@@ -129,7 +129,7 @@ fn long_coordinates_never_overlap_at_any_width() {
     let _g = lang_guard();
     let mut state = state();
     state.doc.select_all();
-    for lang in [Lang::En, Lang::Fr, Lang::Ru] {
+    for lang in Lang::ALL {
         state.settings.language = lang;
         hp_app::i18n::set_lang(lang);
         for scale in [1.0, 1.25, 1.5] {

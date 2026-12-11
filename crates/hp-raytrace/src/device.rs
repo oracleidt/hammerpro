@@ -1,6 +1,7 @@
 pub const NO_GPU_MESSAGE: &str = "No GPU detected, compiling with Ray Tracing will take longer.";
 pub const NO_GPU_MESSAGE_FR: &str = "Aucun GPU détecté, la compilation avec Ray Tracing prendra plus de temps.";
 pub const NO_GPU_MESSAGE_RU: &str = "GPU не обнаружен, компиляция с Ray Tracing займёт больше времени.";
+pub const NO_GPU_MESSAGE_ZH: &str = "未检测到 GPU，使用光线追踪编译将耗时更久。";
 
 pub fn no_gpu_message(lang: &str) -> &'static str {
     let lang = lang.trim().to_ascii_lowercase();
@@ -8,6 +9,8 @@ pub fn no_gpu_message(lang: &str) -> &'static str {
         NO_GPU_MESSAGE_FR
     } else if lang.starts_with("ru") {
         NO_GPU_MESSAGE_RU
+    } else if lang.starts_with("zh") {
+        NO_GPU_MESSAGE_ZH
     } else {
         NO_GPU_MESSAGE
     }
@@ -89,6 +92,8 @@ mod tests {
         assert_eq!(no_gpu_message("en"), NO_GPU_MESSAGE);
         assert_eq!(no_gpu_message("fr-FR"), NO_GPU_MESSAGE_FR);
         assert_eq!(no_gpu_message("ru"), NO_GPU_MESSAGE_RU);
+        assert_eq!(no_gpu_message("zh"), NO_GPU_MESSAGE_ZH);
+        assert_eq!(no_gpu_message("zh-CN"), NO_GPU_MESSAGE_ZH);
         assert_eq!(no_gpu_message(""), NO_GPU_MESSAGE);
     }
 }

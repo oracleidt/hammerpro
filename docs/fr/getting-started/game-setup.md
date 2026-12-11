@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Prise en main > Configuration du jeu | [English](../../en/getting-started/game-setup.md) | [Русский](../../ru/getting-started/game-setup.md)
+[Documentation](../README.md) > Prise en main > Configuration du jeu | [English](../../en/getting-started/game-setup.md) | [Русский](../../ru/getting-started/game-setup.md) | [简体中文](../../zh/getting-started/game-setup.md)
 
 # Configuration du jeu
 

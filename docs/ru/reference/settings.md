@@ -1,4 +1,4 @@
-[English](../../en/reference/settings.md) | [Français](../../fr/reference/settings.md)
+[English](../../en/reference/settings.md) | [Français](../../fr/reference/settings.md) | [简体中文](../../zh/reference/settings.md)
 
 [Документация](../README.md) > Справочник > Настройки | [Французский](../../fr/reference/settings.md) | [Русский](../../ru/reference/settings.md)
 

@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Features > Physics simulator | [Français](../../fr/features/physics-tool.md) | [Русский](../../ru/features/physics-tool.md)
+[Documentation](../README.md) > Features > Physics simulator | [Français](../../fr/features/physics-tool.md) | [Русский](../../ru/features/physics-tool.md) | [简体中文](../../zh/features/physics-tool.md)
 
 # Physics simulator
 

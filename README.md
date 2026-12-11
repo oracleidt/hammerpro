@@ -4,13 +4,13 @@
 
 **A modern, fast level editor for Source engine maps, built for Garry's Mod first.**
 
-[Lire en français](README.fr.md) | [Русский](README.ru.md) | [Documentation](docs/en/README.md) | [Documentation en français](docs/fr/README.md) | [Документация на русском](docs/ru/README.md) | [Discord](https://discord.gg/eAEWWKRNAe)
+[Lire en français](README.fr.md) | [Русский](README.ru.md) | [简体中文](README.zh.md) | [Documentation](docs/en/README.md) | [Documentation en français](docs/fr/README.md) | [Документация на русском](docs/ru/README.md) | [中文文档](docs/zh/README.md) | [Discord](https://discord.gg/eAEWWKRNAe)
 
 Hammer Pro opens and saves standard `.vmf` files, so you can use it side by side with Hammer and Hammer++. It is written in Rust, renders with the GPU through wgpu, stays smooth on huge maps and compiles maps with its own built in compiler: no VBSP, VVIS or VRAD needed.
 
 Version **2.5.0**.
 
-Russian is available for the interface and the [documentation](docs/ru/README.md). Compile settings now expose the selected external compiler's VBSP, VVIS and VRAD options. Static scenery can use physics-capable models by default; missing skies have a reported fallback and black lightmaps have a separate diagnostic.
+Russian and Simplified Chinese are available for the interface and the documentation ([Русский](docs/ru/README.md), [简体中文](docs/zh/README.md)). Compile settings now expose the selected external compiler's VBSP, VVIS and VRAD options. Static scenery can use physics-capable models by default; missing skies have a reported fallback and black lightmaps have a separate diagnostic.
 
 The [road tool](docs/en/features/road-tool.md) adds local point undo/redo, wider single lanes and editable T, four-way, Y and rounded cul-de-sac presets. Side panels can float independently inside the editor, BSP output can sit beside the VMF, and camera smoothing has a clear toggle. Predefined entity models and the startup theme are preserved.
 
@@ -36,7 +36,7 @@ Every feature has its own page in the [documentation](docs/en/README.md).
 - **Ship it.** [Map assets](docs/en/features/map-assets.md) lists and collects every file the map uses, [Build and save as content](docs/en/features/build-content-release.md) makes a ready to share addon with a release checklist and Workshop publishing, [Protect your BSP](docs/en/features/bsp-protection.md) ships a protected copy of the map.
 - **Gameplay helpers.** [Navigation mesh generation](docs/en/features/nav-mesh.md), [several 3D skyboxes and a skybox switch entity](docs/en/features/sky-cameras.md), [soundscapes](docs/en/features/soundscapes.md), [particle preview](docs/en/features/particles.md), [game launch and reload](docs/en/features/game-launch.md).
 - **AI assistants.** A built in [MCP server](docs/en/reference/mcp-server.md) lets Claude, Codex or Gemini read and edit the open map, check it, compile it and take screenshots, every edit being one undo step.
-- **Your editor.** Black and white interface (dark or light), [English, French and Russian](docs/en/features/themes-languages.md), [Hammer and Hammer++ shortcut sets](docs/en/features/keyboard-shortcuts.md), [Discord Rich Presence](docs/en/features/discord.md), [automatic updates](docs/en/features/updates.md).
+- **Your editor.** Black and white interface (dark or light), [English, French, Russian and Simplified Chinese](docs/en/features/themes-languages.md), [Hammer and Hammer++ shortcut sets](docs/en/features/keyboard-shortcuts.md), [Discord Rich Presence](docs/en/features/discord.md), [automatic updates](docs/en/features/updates.md).
 
 ## Requirements
 
@@ -86,11 +86,12 @@ The executable is `target/release/hammerpro.exe`. Rust 1.95 or newer is required
 
 ## Documentation
 
-- [Team Mapping](docs/en/features/team-mapping.md): sessions, invitations, participants, security and limitations. [Français](docs/fr/features/team-mapping.md) | [Русский](docs/ru/features/team-mapping.md).
+- [Team Mapping](docs/en/features/team-mapping.md): sessions, invitations, participants, security and limitations. [Français](docs/fr/features/team-mapping.md) | [Русский](docs/ru/features/team-mapping.md) | [简体中文](docs/zh/features/team-mapping.md).
 
 - [English documentation](docs/en/README.md): getting started, one page per feature, the compiler, references (settings, shortcuts, command line, scripts, MCP), guides, troubleshooting and development.
 - [Documentation en français](docs/fr/README.md).
 - [Документация на русском](docs/ru/README.md).
+- [简体中文文档](docs/zh/README.md).
 - [MCP tool reference](docs/MCP.md) (generated) and [developer guide to extending Hammer Pro](docs/EXTENDING.md).
 
 ## Community and contact
@@ -100,7 +101,7 @@ The executable is `target/release/hammerpro.exe`. Rust 1.95 or newer is required
 
 ## Contributing
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md). English and French translations live next to the code in each crate's `TR` table. The Russian interface catalog is bundled in `crates/hp-app/src/i18n/ru.json`; documentation is available in `docs/en`, `docs/fr` and `docs/ru`.
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md). English and French translations live next to the code in each crate's `TR` table. The Russian and Simplified Chinese interface catalogs are bundled in `crates/hp-app/src/i18n/ru.json` and `crates/hp-app/src/i18n/zh.json`; documentation is available in `docs/en`, `docs/fr`, `docs/ru` and `docs/zh`.
 
 ## License
 

@@ -1,4 +1,4 @@
-[English](../../en/troubleshooting/reporting-bugs.md) | [Français](../../fr/troubleshooting/reporting-bugs.md)
+[English](../../en/troubleshooting/reporting-bugs.md) | [Français](../../fr/troubleshooting/reporting-bugs.md) | [简体中文](../../zh/troubleshooting/reporting-bugs.md)
 
 [Документация](../README.md) > Устранение неполадок > Отчеты об ошибках | [Французский](../../fr/troubleshooting/reporting-bugs.md) | [Русский](../../ru/troubleshooting/reporting-bugs.md)
 

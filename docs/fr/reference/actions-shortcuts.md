@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Référence > Actions et raccourcis clavier | [English](../../en/reference/actions-shortcuts.md) | [Русский](../../ru/reference/actions-shortcuts.md)
+[Documentation](../README.md) > Référence > Actions et raccourcis clavier | [English](../../en/reference/actions-shortcuts.md) | [Русский](../../ru/reference/actions-shortcuts.md) | [简体中文](../../zh/reference/actions-shortcuts.md)
 
 # Actions et raccourcis clavier
 

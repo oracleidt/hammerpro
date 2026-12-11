@@ -1,4 +1,4 @@
-[English](../../en/troubleshooting/graphics-device-lost.md) | [Français](../../fr/troubleshooting/graphics-device-lost.md)
+[English](../../en/troubleshooting/graphics-device-lost.md) | [Français](../../fr/troubleshooting/graphics-device-lost.md) | [简体中文](../../zh/troubleshooting/graphics-device-lost.md)
 
 [Документация](../README.md) > Устранение неполадок > Потеряно графическое устройство | [Французский](../../fr/troubleshooting/graphics-device-lost.md) | [Русский](../../ru/troubleshooting/graphics-device-lost.md)
 

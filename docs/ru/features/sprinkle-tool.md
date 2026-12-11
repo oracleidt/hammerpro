@@ -1,4 +1,4 @@
-[English](../../en/features/sprinkle-tool.md) | [Français](../../fr/features/sprinkle-tool.md)
+[English](../../en/features/sprinkle-tool.md) | [Français](../../fr/features/sprinkle-tool.md) | [简体中文](../../zh/features/sprinkle-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент «Посыпать» | [Французский](../../fr/features/sprinkle-tool.md) | [Русский](../../ru/features/sprinkle-tool.md)
 

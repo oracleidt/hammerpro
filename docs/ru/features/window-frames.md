@@ -1,4 +1,4 @@
-[English](../../en/features/window-frames.md) | [Français](../../fr/features/window-frames.md)
+[English](../../en/features/window-frames.md) | [Français](../../fr/features/window-frames.md) | [简体中文](../../zh/features/window-frames.md)
 
 [Документация](../README.md) > Возможности > Оконные рамы | [Французский](../../fr/features/window-frames.md) | [Русский](../../ru/features/window-frames.md)
 

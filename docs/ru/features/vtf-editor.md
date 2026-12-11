@@ -1,4 +1,4 @@
-[English](../../en/features/vtf-editor.md) | [Français](../../fr/features/vtf-editor.md)
+[English](../../en/features/vtf-editor.md) | [Français](../../fr/features/vtf-editor.md) | [简体中文](../../zh/features/vtf-editor.md)
 
 [Документация](../README.md) > Возможности > Редактор VTF | [Французский](../../fr/features/vtf-editor.md) | [Русский](../../ru/features/vtf-editor.md)
 

@@ -163,7 +163,7 @@ fn decimal_megabytes(bytes: f64) -> String {
     let value = bytes / 1_000_000.0;
     let text = format!("{value:.1}");
     match crate::i18n::lang() {
-        crate::i18n::Lang::En => text,
+        crate::i18n::Lang::En | crate::i18n::Lang::Zh => text,
         _ => text.replace('.', ","),
     }
 }

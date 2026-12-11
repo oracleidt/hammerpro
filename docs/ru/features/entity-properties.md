@@ -1,4 +1,4 @@
-[English](../../en/features/entity-properties.md) | [Français](../../fr/features/entity-properties.md)
+[English](../../en/features/entity-properties.md) | [Français](../../fr/features/entity-properties.md) | [简体中文](../../zh/features/entity-properties.md)
 
 [Документация](../README.md) > Возможности > Свойства объекта | [Французский](../../fr/features/entity-properties.md) | [Русский](../../ru/features/entity-properties.md)
 

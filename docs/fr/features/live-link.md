@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Lien direct avec Garry's Mod | [English](../../en/features/live-link.md) | [Русский](../../ru/features/live-link.md)
+[Documentation](../README.md) > Fonctionnalités > Lien direct avec Garry's Mod | [English](../../en/features/live-link.md) | [Русский](../../ru/features/live-link.md) | [简体中文](../../zh/features/live-link.md)
 
 # Lien direct avec Garry's Mod
 

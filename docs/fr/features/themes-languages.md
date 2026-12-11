@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Thèmes et langues | [English](../../en/features/themes-languages.md) | [Русский](../../ru/features/themes-languages.md)
+[Documentation](../README.md) > Fonctionnalités > Thèmes et langues | [English](../../en/features/themes-languages.md) | [Русский](../../ru/features/themes-languages.md) | [简体中文](../../zh/features/themes-languages.md)
 
 # Thèmes et langues
 

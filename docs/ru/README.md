@@ -1,4 +1,4 @@
-[English](../en/README.md) | [Français](../fr/README.md)
+[English](../en/README.md) | [Français](../fr/README.md) | [简体中文](../zh/README.md)
 
 [Hammer Pro](../../README.ru.md) > Документация | [Французский](../fr/README.md) | [Русский](../ru/README.md)
 

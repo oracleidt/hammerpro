@@ -1,4 +1,4 @@
-[English](../../en/features/undo-history.md) | [Français](../../fr/features/undo-history.md)
+[English](../../en/features/undo-history.md) | [Français](../../fr/features/undo-history.md) | [简体中文](../../zh/features/undo-history.md)
 
 [Документация](../README.md) > Возможности > Отмена и история | [Французский](../../fr/features/undo-history.md) | [Русский](../../ru/features/undo-history.md)
 

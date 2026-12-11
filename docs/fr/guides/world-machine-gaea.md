@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Guides > World Machine et Gaea | [English](../../en/guides/world-machine-gaea.md) | [Русский](../../ru/guides/world-machine-gaea.md)
+[Documentation](../README.md) > Guides > World Machine et Gaea | [English](../../en/guides/world-machine-gaea.md) | [Русский](../../ru/guides/world-machine-gaea.md) | [简体中文](../../zh/guides/world-machine-gaea.md)
 
 # World Machine et Gaea : cartes de hauteur et masques de blend
 

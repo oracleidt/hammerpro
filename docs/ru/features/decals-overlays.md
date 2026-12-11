@@ -1,4 +1,4 @@
-[English](../../en/features/decals-overlays.md) | [Français](../../fr/features/decals-overlays.md)
+[English](../../en/features/decals-overlays.md) | [Français](../../fr/features/decals-overlays.md) | [简体中文](../../zh/features/decals-overlays.md)
 
 [Документация](../README.md) > Возможности > Наклейки и накладки | [Французский](../../fr/features/decals-overlays.md) | [Русский](../../ru/features/decals-overlays.md)
 

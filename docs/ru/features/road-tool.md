@@ -1,4 +1,4 @@
-[English](../../en/features/road-tool.md) | [Français](../../fr/features/road-tool.md)
+[English](../../en/features/road-tool.md) | [Français](../../fr/features/road-tool.md) | [简体中文](../../zh/features/road-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент «Дорога» | [Французский](../../fr/features/road-tool.md) | [Русский](../../ru/features/road-tool.md)
 

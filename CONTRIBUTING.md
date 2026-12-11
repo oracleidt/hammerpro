@@ -42,15 +42,18 @@ CI runs the same commands on Windows and Linux.
 
 ## Translations
 
-Each UI crate has a `TR` table of `(key, English, French)` entries. Russian
-translations are bundled by key in `crates/hp-app/src/i18n/ru.json`. Add the
-Russian entry whenever adding a UI key, preserving every numbered placeholder
-and technical identifier. The application's translation coverage test checks
-that every registered UI string has Russian text and matching arguments.
+Each UI crate has a `TR` table of `(key, English, French)` entries. Russian and
+Simplified Chinese translations are bundled by key in
+`crates/hp-app/src/i18n/ru.json` and `crates/hp-app/src/i18n/zh.json`. Add the
+Russian and Simplified Chinese entries whenever adding a UI key, preserving
+every numbered placeholder and technical identifier. The application's
+translation coverage tests check that every registered UI string has Russian
+and Simplified Chinese text and matching arguments.
 
-Documentation lives in `docs/en`, `docs/fr` and `docs/ru`. Keep code examples,
-command flags and API names unchanged when translating prose, and preserve
-links and anchors. The documentation command follows the selected UI language.
+Documentation lives in `docs/en`, `docs/fr`, `docs/ru` and `docs/zh`. Keep code
+examples, command flags and API names unchanged when translating prose, and
+preserve links and anchors. The documentation command follows the selected UI
+language.
 
 ## Reporting bugs
 

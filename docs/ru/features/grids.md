@@ -1,4 +1,4 @@
-[English](../../en/features/grids.md) | [Français](../../fr/features/grids.md)
+[English](../../en/features/grids.md) | [Français](../../fr/features/grids.md) | [简体中文](../../zh/features/grids.md)
 
 [Документация](../README.md) > Возможности > Сетки | [Французский](../../fr/features/grids.md) | [Русский](../../ru/features/grids.md)
 

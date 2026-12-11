@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Cubemaps | [English](../../en/features/cubemaps.md) | [Русский](../../ru/features/cubemaps.md)
+[Documentation](../README.md) > Fonctionnalités > Cubemaps | [English](../../en/features/cubemaps.md) | [Русский](../../ru/features/cubemaps.md) | [简体中文](../../zh/features/cubemaps.md)
 
 # Cubemaps
 

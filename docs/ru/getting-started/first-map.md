@@ -1,4 +1,4 @@
-[English](../../en/getting-started/first-map.md) | [Français](../../fr/getting-started/first-map.md)
+[English](../../en/getting-started/first-map.md) | [Français](../../fr/getting-started/first-map.md) | [简体中文](../../zh/getting-started/first-map.md)
 
 [Документация](../README.md) > Начало работы > Ваша первая карта | [Французский](../../fr/getting-started/first-map.md) | [Русский](../../ru/getting-started/first-map.md)
 
