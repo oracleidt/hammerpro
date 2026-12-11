@@ -1,4 +1,4 @@
-[English](../../en/features/sound-editor.md) | [Français](../../fr/features/sound-editor.md)
+[English](../../en/features/sound-editor.md) | [Français](../../fr/features/sound-editor.md) | [简体中文](../../zh/features/sound-editor.md)
 
 [Документация](../README.md) > Возможности > Звуковой редактор | [Французский](../../fr/features/sound-editor.md) | [Русский](../../ru/features/sound-editor.md)
 

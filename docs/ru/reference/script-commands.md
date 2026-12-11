@@ -1,4 +1,4 @@
-[English](../../en/reference/script-commands.md) | [Français](../../fr/reference/script-commands.md)
+[English](../../en/reference/script-commands.md) | [Français](../../fr/reference/script-commands.md) | [简体中文](../../zh/reference/script-commands.md)
 
 [Документация](../README.md) > Справочник > Команды сценария | [Французский](../../fr/reference/script-commands.md) | [Русский](../../ru/reference/script-commands.md)
 

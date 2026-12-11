@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > func_detail | [English](../../en/features/func-detail.md) | [Русский](../../ru/features/func-detail.md)
+[Documentation](../README.md) > Fonctionnalités > func_detail | [English](../../en/features/func-detail.md) | [Русский](../../ru/features/func-detail.md) | [简体中文](../../zh/features/func-detail.md)
 
 # func_detail
 

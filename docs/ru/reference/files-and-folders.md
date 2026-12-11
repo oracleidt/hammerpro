@@ -1,4 +1,4 @@
-[English](../../en/reference/files-and-folders.md) | [Français](../../fr/reference/files-and-folders.md)
+[English](../../en/reference/files-and-folders.md) | [Français](../../fr/reference/files-and-folders.md) | [简体中文](../../zh/reference/files-and-folders.md)
 
 [Документация](../README.md) > Справочник > Файлы и папки | [Французский](../../fr/reference/files-and-folders.md) | [Русский](../../ru/reference/files-and-folders.md)
 

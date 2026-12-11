@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Compiler > Compile options | [Français](../../fr/compiler/compile-options.md) | [Русский](../../ru/compiler/compile-options.md)
+[Documentation](../README.md) > Compiler > Compile options | [Français](../../fr/compiler/compile-options.md) | [Русский](../../ru/compiler/compile-options.md) | [简体中文](../../zh/compiler/compile-options.md)
 
 # Compile options
 

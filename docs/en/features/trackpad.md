@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Features > Trackpad | [Français](../../fr/features/trackpad.md) | [Русский](../../ru/features/trackpad.md)
+[Documentation](../README.md) > Features > Trackpad | [Français](../../fr/features/trackpad.md) | [Русский](../../ru/features/trackpad.md) | [简体中文](../../zh/features/trackpad.md)
 
 # Trackpad
 

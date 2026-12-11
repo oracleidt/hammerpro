@@ -1,4 +1,4 @@
-[English](../../en/getting-started/game-setup.md) | [Français](../../fr/getting-started/game-setup.md)
+[English](../../en/getting-started/game-setup.md) | [Français](../../fr/getting-started/game-setup.md) | [简体中文](../../zh/getting-started/game-setup.md)
 
 [Документация](../README.md) > Начало работы > Настройка игры | [Французский](../../fr/getting-started/game-setup.md) | [Русский](../../ru/getting-started/game-setup.md)
 

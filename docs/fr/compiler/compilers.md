@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Compilateur > Choisir un compilateur | [English](../../en/compiler/compilers.md) | [Русский](../../ru/compiler/compilers.md)
+[Documentation](../README.md) > Compilateur > Choisir un compilateur | [English](../../en/compiler/compilers.md) | [Русский](../../ru/compiler/compilers.md) | [简体中文](../../zh/compiler/compilers.md)
 
 # Choisir un compilateur
 

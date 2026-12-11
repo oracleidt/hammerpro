@@ -1,4 +1,4 @@
-[Hammer Pro](../../README.md) > Documentation | [Français](../fr/README.md) | [Русский](../ru/README.md)
+[Hammer Pro](../../README.md) > Documentation | [Français](../fr/README.md) | [Русский](../ru/README.md) | [简体中文](../zh/README.md)
 
 # Hammer Pro documentation
 
@@ -145,7 +145,7 @@ New to Hammer Pro? Read [Installation](getting-started/installation.md), [Game s
 | [Keyboard shortcuts](features/keyboard-shortcuts.md) | Shortcut sets, rebinding, conflicts, `F1` reference. |
 | [Command palette](features/command-palette.md) | `Ctrl+P`: every command by name. |
 | [Multiple maps](features/multiple-maps.md) | Tabs, switching maps, saved layouts. |
-| [Themes and languages](features/themes-languages.md) | Dark and light themes, accent color, scale, background image, English, French and Russian. |
+| [Themes and languages](features/themes-languages.md) | Dark and light themes, accent color, scale, background image, English, French, Russian and Simplified Chinese. |
 | [Window frames and separate windows](features/window-frames.md) | Hammer Pro frames, native frames, windows on other screens. |
 | [Autosave and crash recovery](features/autosave-crash.md) | Autosaves, emergency saves, crash reports. |
 | [Discord Rich Presence](features/discord.md) | What your Discord profile shows while you map. |

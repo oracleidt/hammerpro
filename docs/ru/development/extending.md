@@ -1,4 +1,4 @@
-[English](../../en/development/extending.md) | [Français](../../fr/development/extending.md)
+[English](../../en/development/extending.md) | [Français](../../fr/development/extending.md) | [简体中文](../../zh/development/extending.md)
 
 [Документация](../README.md) > Разработка > Расширение Hammer Pro | [Французский](../../fr/development/extending.md) | [Русский](../../ru/development/extending.md)
 

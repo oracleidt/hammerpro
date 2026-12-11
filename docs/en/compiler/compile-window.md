@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Compiler > Compile and run window | [Français](../../fr/compiler/compile-window.md) | [Русский](../../ru/compiler/compile-window.md)
+[Documentation](../README.md) > Compiler > Compile and run window | [Français](../../fr/compiler/compile-window.md) | [Русский](../../ru/compiler/compile-window.md) | [简体中文](../../zh/compiler/compile-window.md)
 
 # Compile and run window
 

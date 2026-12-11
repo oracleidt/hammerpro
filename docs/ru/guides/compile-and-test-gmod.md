@@ -1,4 +1,4 @@
-[English](../../en/guides/compile-and-test-gmod.md) | [Français](../../fr/guides/compile-and-test-gmod.md)
+[English](../../en/guides/compile-and-test-gmod.md) | [Français](../../fr/guides/compile-and-test-gmod.md) | [简体中文](../../zh/guides/compile-and-test-gmod.md)
 
 [Документация](../README.md) > Руководства > Компиляция и тестирование в Garry's Mod | [Французский](../../fr/guides/compile-and-test-gmod.md) | [Русский](../../ru/guides/compile-and-test-gmod.md)
 

@@ -1,4 +1,4 @@
-[English](../../en/features/model-browser.md) | [Français](../../fr/features/model-browser.md)
+[English](../../en/features/model-browser.md) | [Français](../../fr/features/model-browser.md) | [简体中文](../../zh/features/model-browser.md)
 
 [Документация](../README.md) > Возможности > Браузер модели | [Французский](../../fr/features/model-browser.md) | [Русский](../../ru/features/model-browser.md)
 

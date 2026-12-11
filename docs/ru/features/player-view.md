@@ -1,4 +1,4 @@
-[English](../../en/features/player-view.md) | [Français](../../fr/features/player-view.md)
+[English](../../en/features/player-view.md) | [Français](../../fr/features/player-view.md) | [简体中文](../../zh/features/player-view.md)
 
 [Документация](../README.md) > Возможности > Вид игрока | [Французский](../../fr/features/player-view.md) | [Русский](../../ru/features/player-view.md)
 

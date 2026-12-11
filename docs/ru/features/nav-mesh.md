@@ -1,4 +1,4 @@
-[English](../../en/features/nav-mesh.md) | [Français](../../fr/features/nav-mesh.md)
+[English](../../en/features/nav-mesh.md) | [Français](../../fr/features/nav-mesh.md) | [简体中文](../../zh/features/nav-mesh.md)
 
 [Документация](../README.md) > Возможности > Навигационная сетка | [Французский](../../fr/features/nav-mesh.md) | [Русский](../../ru/features/nav-mesh.md)
 

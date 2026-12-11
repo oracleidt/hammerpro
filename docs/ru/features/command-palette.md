@@ -1,4 +1,4 @@
-[English](../../en/features/command-palette.md) | [Français](../../fr/features/command-palette.md)
+[English](../../en/features/command-palette.md) | [Français](../../fr/features/command-palette.md) | [简体中文](../../zh/features/command-palette.md)
 
 [Документация](../README.md) > Возможности > Палитра команд | [Французский](../../fr/features/command-palette.md) | [Русский](../../ru/features/command-palette.md)
 

@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Caméras de skybox | [English](../../en/features/sky-cameras.md) | [Русский](../../ru/features/sky-cameras.md)
+[Documentation](../README.md) > Fonctionnalités > Caméras de skybox | [English](../../en/features/sky-cameras.md) | [Русский](../../ru/features/sky-cameras.md) | [简体中文](../../zh/features/sky-cameras.md)
 
 # Caméras de skybox
 

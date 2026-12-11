@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Getting started > Interface tour | [Français](../../fr/getting-started/interface-tour.md) | [Русский](../../ru/getting-started/interface-tour.md)
+[Documentation](../README.md) > Getting started > Interface tour | [Français](../../fr/getting-started/interface-tour.md) | [Русский](../../ru/getting-started/interface-tour.md) | [简体中文](../../zh/getting-started/interface-tour.md)
 
 # Interface tour
 

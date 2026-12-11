@@ -1,4 +1,4 @@
-[English](../../en/reference/mcp-server.md) | [Français](../../fr/reference/mcp-server.md)
+[English](../../en/reference/mcp-server.md) | [Français](../../fr/reference/mcp-server.md) | [简体中文](../../zh/reference/mcp-server.md)
 
 [Документация](../README.md) > Справочник > Сервер MCP | [Французский](../../fr/reference/mcp-server.md) | [Русский](../../ru/reference/mcp-server.md)
 

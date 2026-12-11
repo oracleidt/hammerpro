@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Outil route | [English](../../en/features/road-tool.md) | [Русский](../../ru/features/road-tool.md)
+[Documentation](../README.md) > Fonctionnalités > Outil route | [English](../../en/features/road-tool.md) | [Русский](../../ru/features/road-tool.md) | [简体中文](../../zh/features/road-tool.md)
 
 # Outil route
 

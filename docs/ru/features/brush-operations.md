@@ -1,4 +1,4 @@
-[English](../../en/features/brush-operations.md) | [Français](../../fr/features/brush-operations.md)
+[English](../../en/features/brush-operations.md) | [Français](../../fr/features/brush-operations.md) | [简体中文](../../zh/features/brush-operations.md)
 
 [Документация](../README.md) > Возможности > Операции с брашами | [Французский](../../fr/features/brush-operations.md) | [Русский](../../ru/features/brush-operations.md)
 

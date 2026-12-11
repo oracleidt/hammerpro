@@ -1,4 +1,4 @@
-[English](../../en/getting-started/installation.md) | [Français](../../fr/getting-started/installation.md)
+[English](../../en/getting-started/installation.md) | [Français](../../fr/getting-started/installation.md) | [简体中文](../../zh/getting-started/installation.md)
 
 [Документация](../README.md) > Начало работы > Установка | [Французский](../../fr/getting-started/installation.md) | [Русский](../../ru/getting-started/installation.md)
 

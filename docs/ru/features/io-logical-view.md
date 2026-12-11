@@ -1,4 +1,4 @@
-[English](../../en/features/io-logical-view.md) | [Français](../../fr/features/io-logical-view.md)
+[English](../../en/features/io-logical-view.md) | [Français](../../fr/features/io-logical-view.md) | [简体中文](../../zh/features/io-logical-view.md)
 
 [Документация](../README.md) > Возможности > I/O и логическое представление | [Французский](../../fr/features/io-logical-view.md) | [Русский](../../ru/features/io-logical-view.md)
 

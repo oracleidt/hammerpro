@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Features > Entity tool | [Français](../../fr/features/entity-tool.md) | [Русский](../../ru/features/entity-tool.md)
+[Documentation](../README.md) > Features > Entity tool | [Français](../../fr/features/entity-tool.md) | [Русский](../../ru/features/entity-tool.md) | [简体中文](../../zh/features/entity-tool.md)
 
 # Entity tool
 

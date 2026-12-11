@@ -1,4 +1,4 @@
-[English](../../en/features/check-problems.md) | [Français](../../fr/features/check-problems.md)
+[English](../../en/features/check-problems.md) | [Français](../../fr/features/check-problems.md) | [简体中文](../../zh/features/check-problems.md)
 
 [Документация](../README.md) > Возможности > Проверка на наличие проблем | [Французский](../../fr/features/check-problems.md) | [Русский](../../ru/features/check-problems.md)
 

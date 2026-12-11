@@ -1,4 +1,4 @@
-[English](../../en/features/material-editor.md) | [Français](../../fr/features/material-editor.md)
+[English](../../en/features/material-editor.md) | [Français](../../fr/features/material-editor.md) | [简体中文](../../zh/features/material-editor.md)
 
 [Документация](../README.md) > Возможности > Редактор материалов | [Французский](../../fr/features/material-editor.md) | [Русский](../../ru/features/material-editor.md)
 

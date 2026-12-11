@@ -1,4 +1,4 @@
-[English](../../en/troubleshooting/out-of-memory.md) | [Français](../../fr/troubleshooting/out-of-memory.md)
+[English](../../en/troubleshooting/out-of-memory.md) | [Français](../../fr/troubleshooting/out-of-memory.md) | [简体中文](../../zh/troubleshooting/out-of-memory.md)
 
 [Документация](../README.md) > Устранение неполадок > Недостаточно памяти | [Французский](../../fr/troubleshooting/out-of-memory.md) | [Русский](../../ru/troubleshooting/out-of-memory.md)
 

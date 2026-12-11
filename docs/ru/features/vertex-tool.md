@@ -1,4 +1,4 @@
-[English](../../en/features/vertex-tool.md) | [Français](../../fr/features/vertex-tool.md)
+[English](../../en/features/vertex-tool.md) | [Français](../../fr/features/vertex-tool.md) | [简体中文](../../zh/features/vertex-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент «Вершина» | [Французский](../../fr/features/vertex-tool.md) | [Русский](../../ru/features/vertex-tool.md)
 

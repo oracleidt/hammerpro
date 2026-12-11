@@ -1,4 +1,4 @@
-[English](../../en/features/keyboard-shortcuts.md) | [Français](../../fr/features/keyboard-shortcuts.md)
+[English](../../en/features/keyboard-shortcuts.md) | [Français](../../fr/features/keyboard-shortcuts.md) | [简体中文](../../zh/features/keyboard-shortcuts.md)
 
 [Документация](../README.md) > Возможности > Сочетания клавиш | [Французский](../../fr/features/keyboard-shortcuts.md) | [Русский](../../ru/features/keyboard-shortcuts.md)
 

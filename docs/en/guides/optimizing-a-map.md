@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Guides > Optimizing a map | [Français](../../fr/guides/optimizing-a-map.md) | [Русский](../../ru/guides/optimizing-a-map.md)
+[Documentation](../README.md) > Guides > Optimizing a map | [Français](../../fr/guides/optimizing-a-map.md) | [Русский](../../ru/guides/optimizing-a-map.md) | [简体中文](../../zh/guides/optimizing-a-map.md)
 
 # Optimizing a map
 

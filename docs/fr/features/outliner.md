@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Arborescence | [English](../../en/features/outliner.md) | [Русский](../../ru/features/outliner.md)
+[Documentation](../README.md) > Fonctionnalités > Arborescence | [English](../../en/features/outliner.md) | [Русский](../../ru/features/outliner.md) | [简体中文](../../zh/features/outliner.md)
 
 # Arborescence
 

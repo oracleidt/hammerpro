@@ -1,4 +1,4 @@
-[English](../../en/development/architecture.md) | [Français](../../fr/development/architecture.md)
+[English](../../en/development/architecture.md) | [Français](../../fr/development/architecture.md) | [简体中文](../../zh/development/architecture.md)
 
 [Документация](../README.md) > Разработка > Архитектура | [Французский](../../fr/development/architecture.md) | [Русский](../../ru/development/architecture.md)
 

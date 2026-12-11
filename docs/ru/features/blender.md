@@ -1,4 +1,4 @@
-[English](../../en/features/blender.md) | [Français](../../fr/features/blender.md)
+[English](../../en/features/blender.md) | [Français](../../fr/features/blender.md) | [简体中文](../../zh/features/blender.md)
 
 [Документация](../README.md) > Возможности > Ссылка на Blender | [Французский](../../fr/features/blender.md) | [Русский](../../ru/features/blender.md)
 

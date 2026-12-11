@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Outils BSP | [English](../../en/features/bsp-tools.md) | [Русский](../../ru/features/bsp-tools.md)
+[Documentation](../README.md) > Fonctionnalités > Outils BSP | [English](../../en/features/bsp-tools.md) | [Русский](../../ru/features/bsp-tools.md) | [简体中文](../../zh/features/bsp-tools.md)
 
 # Outils BSP
 

@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Compiler > Cubemaps | [Français](../../fr/compiler/cubemaps.md) | [Русский](../../ru/compiler/cubemaps.md)
+[Documentation](../README.md) > Compiler > Cubemaps | [Français](../../fr/compiler/cubemaps.md) | [Русский](../../ru/compiler/cubemaps.md) | [简体中文](../../zh/compiler/cubemaps.md)
 
 # Cubemaps
 

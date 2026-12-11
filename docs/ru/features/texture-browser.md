@@ -1,4 +1,4 @@
-[English](../../en/features/texture-browser.md) | [Français](../../fr/features/texture-browser.md)
+[English](../../en/features/texture-browser.md) | [Français](../../fr/features/texture-browser.md) | [简体中文](../../zh/features/texture-browser.md)
 
 [Документация](../README.md) > Возможности > Браузер текстур | [Французский](../../fr/features/texture-browser.md) | [Русский](../../ru/features/texture-browser.md)
 

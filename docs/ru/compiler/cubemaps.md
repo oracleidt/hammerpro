@@ -1,4 +1,4 @@
-[English](../../en/compiler/cubemaps.md) | [Français](../../fr/compiler/cubemaps.md)
+[English](../../en/compiler/cubemaps.md) | [Français](../../fr/compiler/cubemaps.md) | [简体中文](../../zh/compiler/cubemaps.md)
 
 [Документация](../README.md) > Компилятор > Кубические карты | [Французский](../../fr/compiler/cubemaps.md) | [Русский](../../ru/compiler/cubemaps.md)
 

@@ -1,4 +1,4 @@
-[English](../../en/features/scatter-by-material.md) | [Français](../../fr/features/scatter-by-material.md)
+[English](../../en/features/scatter-by-material.md) | [Français](../../fr/features/scatter-by-material.md) | [简体中文](../../zh/features/scatter-by-material.md)
 
 [Документация](../README.md) > Возможности > Разброс по материалам | [Французский](../../fr/features/scatter-by-material.md) | [Русский](../../ru/features/scatter-by-material.md)
 

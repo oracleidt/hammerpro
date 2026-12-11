@@ -1,4 +1,4 @@
-[English](../../en/features/curve-tool.md) | [Français](../../fr/features/curve-tool.md)
+[English](../../en/features/curve-tool.md) | [Français](../../fr/features/curve-tool.md) | [简体中文](../../zh/features/curve-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент «Кривая» | [Французский](../../fr/features/curve-tool.md) | [Русский](../../ru/features/curve-tool.md)
 

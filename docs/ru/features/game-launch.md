@@ -1,4 +1,4 @@
-[English](../../en/features/game-launch.md) | [Français](../../fr/features/game-launch.md)
+[English](../../en/features/game-launch.md) | [Français](../../fr/features/game-launch.md) | [简体中文](../../zh/features/game-launch.md)
 
 [Документация](../README.md) > Возможности > Запуск игры | [Французский](../../fr/features/game-launch.md) | [Русский](../../ru/features/game-launch.md)
 

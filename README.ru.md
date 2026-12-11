@@ -1,4 +1,4 @@
-[English](README.md) | [Français](README.fr.md) | [Русский](README.ru.md)
+[English](README.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [简体中文](README.zh.md)
 
 <p align="center"><img src="assets/hammer-pro.png" width="96" alt="Hammer Pro logo: a white hammer on a black square"></p>
 
@@ -95,8 +95,9 @@ cargo build --release -p hammerpro
 <a id="documentation"></a>
 ## Документация
 
-- [Team Mapping](docs/ru/features/team-mapping.md): сеансы, приглашения, участники, безопасность и ограничения. [English](docs/en/features/team-mapping.md) | [Français](docs/fr/features/team-mapping.md).
+- [Team Mapping](docs/ru/features/team-mapping.md): сеансы, приглашения, участники, безопасность и ограничения. [English](docs/en/features/team-mapping.md) | [Français](docs/fr/features/team-mapping.md) | [简体中文](docs/zh/features/team-mapping.md).
 - [Документация на русском](docs/ru/README.md).
+- [Документация на китайском (упрощённом)](docs/zh/README.md).
 
 - [Документация на английском языке](docs/en/README.md): начало работы, одна страница на каждую функцию, компилятор, ссылки (настройки, сочетания клавиш, командная строка, сценарии, MCP), руководства, устранение неполадок и разработка.
 - [Документация на французском языке](docs/fr/README.md).
@@ -111,7 +112,7 @@ cargo build --release -p hammerpro
 <a id="contributing"></a>
 ## Содействие
 
-Взносы приветствуются. Пожалуйста, прочтите [CONTRIBUTING.md](CONTRIBUTING.md). Английский и французский переводы находятся рядом с кодом в таблице `TR` каждого ящика. Каталог русских интерфейсов входит в комплект поставки `crates/hp-app/src/i18n/ru.json`; документация доступна в `docs/en`, `docs/fr` и `docs/ru`.
+Взносы приветствуются. Пожалуйста, прочтите [CONTRIBUTING.md](CONTRIBUTING.md). Английский и французский переводы находятся рядом с кодом в таблице `TR` каждого ящика. Каталоги русского и китайского интерфейсов входят в комплект поставки `crates/hp-app/src/i18n/ru.json` и `crates/hp-app/src/i18n/zh.json`; документация доступна в `docs/en`, `docs/fr`, `docs/ru` и `docs/zh`.
 
 <a id="license"></a>
 ## Лицензия

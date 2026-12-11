@@ -1,4 +1,4 @@
-[English](../../en/features/texture-tool.md) | [Français](../../fr/features/texture-tool.md)
+[English](../../en/features/texture-tool.md) | [Français](../../fr/features/texture-tool.md) | [简体中文](../../zh/features/texture-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент «Текстура» | [Французский](../../fr/features/texture-tool.md) | [Русский](../../ru/features/texture-tool.md)
 

@@ -1,4 +1,4 @@
-[English](../../en/compiler/worldspawn-keys.md) | [Français](../../fr/compiler/worldspawn-keys.md)
+[English](../../en/compiler/worldspawn-keys.md) | [Français](../../fr/compiler/worldspawn-keys.md) | [简体中文](../../zh/compiler/worldspawn-keys.md)
 
 [Документация](../README.md) > Компилятор > Worldspawn и световые клавиши | [Французский](../../fr/compiler/worldspawn-keys.md) | [Русский](../../ru/compiler/worldspawn-keys.md)
 
