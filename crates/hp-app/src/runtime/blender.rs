@@ -17,6 +17,7 @@ pub enum BlenderTarget {
     Brushes { solids: Vec<u32> },
     Prop { props: Vec<u32>, model: String, name: String },
     Displacements { faces: Vec<DispSent> },
+    Mixed { solids: Vec<u32>, faces: Vec<DispSent>, props: Vec<u32> },
 }
 
 impl BlenderTarget {
@@ -25,6 +26,7 @@ impl BlenderTarget {
             BlenderTarget::Brushes { .. } => "brushes",
             BlenderTarget::Prop { .. } => "prop",
             BlenderTarget::Displacements { .. } => "displacements",
+            BlenderTarget::Mixed { .. } => "mixed",
         }
     }
 }

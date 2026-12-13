@@ -66,6 +66,7 @@ const HANDLED: &[Action] = &[
     Action::FillWithWater,
     Action::Make3dSkybox,
     Action::BridgeEdges,
+    Action::AddTrims,
     Action::InsetFace,
     Action::InsetInteractive,
     Action::ExtrudeInteractive,
@@ -185,6 +186,15 @@ impl Package for Brush {
                 } else {
                     let cell = app.state.settings.mesh.disp_fill_cell;
                     app.nodraw_prompt = Some(crate::prompts::NodrawPrompt::new(solids, cell));
+                }
+            }
+            Action::AddTrims => {
+                let faces: Vec<hp_editor::FaceRef> = app.state.doc.selection().faces.iter().copied().collect();
+                let opts = app.state.settings.brush.trim;
+                if app.state.doc.trim_faces(&faces).is_empty() {
+                    app.state.notify(Severity::Info, t!("brush.trim_need"));
+                } else {
+                    app.trim_prompt = Some(crate::prompts::TrimPrompt::new(faces, opts));
                 }
             }
             Action::BridgeEdges => {

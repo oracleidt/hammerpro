@@ -354,4 +354,18 @@ mod tests {
         assert!(matches!(assets.models.map.get("recent"), Some(ModelEntry::Cached(_))));
         assert!(matches!(assets.models.map.get("visible"), Some(ModelEntry::Ready(_))));
     }
+
+    #[test]
+    fn a_map_restored_from_another_tab_keeps_its_materials_when_unused_ones_are_collected() {
+        let mut assets = AssetManager::new(&hp_app::settings::Settings::default());
+        assets.mats.scene_epoch = 1;
+        let id = assets.asset_material("wood/floor", crate::material::MatKind::World);
+        assets.scene.initialized = true;
+        assets.scene.epoch_floor = 1;
+        assets.mats.scene_epoch = 3;
+        assert_eq!(assets.gc_epoch(), 1, "the shown map built at epoch 1 keeps its materials");
+        assert!(assets.mats.records[(id - 1) as usize].epoch >= assets.gc_epoch());
+        assets.scene.epoch_floor = 3;
+        assert_eq!(assets.gc_epoch(), 3, "after a rebuild only what the map uses now is kept");
+    }
 }

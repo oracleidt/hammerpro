@@ -614,9 +614,15 @@ pub(crate) fn create_targets_mode(doc: &Document, full: bool) -> CreateTargets {
         let mut out = Vec::new();
         for id in doc.selected_solid_ids() {
             let Some(node) = doc.scene().solid(id) else { continue };
+            let tool = |side: usize| {
+                node.solid.sides.get(side).is_some_and(|s| hp_app::foliage::is_tool_material(&s.material))
+            };
+            let masked = node.geom.faces.iter().any(|f| tool(f.side_index))
+                && node.geom.faces.iter().any(|f| !tool(f.side_index));
             for f in &node.geom.faces {
                 let face = FaceRef::new(id, f.side_index);
-                if (full || f.normal().z > UP_FACING_Z) && !is_disp(&face) {
+                let wanted = full || if masked { !tool(f.side_index) } else { f.normal().z > UP_FACING_Z };
+                if wanted && !is_disp(&face) {
                     out.push(face);
                 }
             }

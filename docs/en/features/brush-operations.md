@@ -180,3 +180,13 @@ For AI assistants: `carve`, `hollow`, `merge_brushes` (`convex_hull` true for Me
 ## Bridge two edges
 
 **Tools > Bridge two edges** (`Ctrl+Alt+B`, `bridge_edges`) connects two brushes: pick one edge on each with the Select tool (**Pick: Edge**, Ctrl+click for the second), then bridge them. The new brush spans from the first edge to the second, 16 units thick, below the faces the edges belong to, with the material of the first brush. It works between edges at different heights (a ramp) and edges that are not parallel.
+
+## Add trims
+
+**Tools > Add trims...** (`add_trims`) puts boards of the current texture along the edges of walls, for example the corner boards of a wooden house. Select the outside wall faces (**Pick: Face**) or whole wall brushes (their textured side faces are used, nodraw sides are skipped), then set in the window:
+
+- **Width**: how wide the boards are on the wall (8 units by default).
+- **Thickness**: how far they stand out of the wall (2 units by default).
+- **Edges**: **Corners and sides** (the vertical edges: house corners and wall ends), **Top**, **Bottom**.
+
+The boards show in every view while the window is open, with their count. Where two selected faces make an outside corner, a corner post fills the gap between their boards; at inside corners the boards butt against each other without overlapping, and top and bottom boards stop at the corner boards. **Apply** creates them as brushes, grouped and selected, in one undo step. The window remembers its values (`brush.trim`). MCP: `add_trims` (faces or solids, `width`, `thickness`, `vertical`, `top`, `bottom`, `material`, `dry_run`).

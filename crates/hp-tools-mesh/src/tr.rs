@@ -295,14 +295,14 @@ pub const TR: TrTable = &[
     ("disp.create", "Create", "Créer"),
     (
         "disp.target_none",
-        "Select faces, or solids to use their top faces.",
-        "Sélectionnez des faces, ou des solides pour utiliser leurs faces supérieures.",
+        "Select faces, or solids to use their top faces (or every textured face of a brush with nodraw sides).",
+        "Sélectionnez des faces, ou des solides pour utiliser leurs faces supérieures (ou toutes les faces texturées d'un brush aux côtés en nodraw).",
     ),
     ("disp.target_faces", "Applies to {0} selected face(s).", "S'applique à {0} face(s) sélectionnée(s)."),
     (
         "disp.target_up",
-        "Applies to {0} top face(s) of the selected solids.",
-        "S'applique à {0} face(s) supérieure(s) des solides sélectionnés.",
+        "Applies to {0} face(s) of the selected solids (top faces, or the textured faces of brushes with nodraw sides).",
+        "S'applique à {0} face(s) des solides sélectionnés (faces supérieures, ou faces texturées des brushes aux côtés en nodraw).",
     ),
     ("disp.power", "Power", "Puissance"),
     (

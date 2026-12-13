@@ -39,7 +39,7 @@ mod workflow;
 pub use blender::{BlenderFormat, BlenderScale, BlenderSettings};
 pub use brush::{
     BlockDrawSettings, BrushSettings, DetailSplitSetting, ExtrudeAxisSetting, ExtrudeDirectionSetting,
-    FuncDetailSettings, RoadPreset,
+    FuncDetailSettings, RoadPreset, TrimSettings,
 };
 pub use compile::{
     BspModeSetting, CompilePresetSetting, CompileProfile, CompileSettings, CubemapBuildSetting, FlagChoiceSetting,

@@ -228,7 +228,8 @@ impl HammerProApp {
         let objs = self.selected();
         let dir = if up { DVec3::Z } else { DVec3::NEG_Z };
         let label = if up { "Move to ceiling" } else { "Move to floor" };
-        let result = super::mcp::mesh_drop(&mut self.state, &objs, dir, align, label);
+        let world_only = !self.state.settings.selection.floor_on_props;
+        let result = super::mcp::mesh_drop(&mut self.state, &objs, dir, align, label, world_only);
         if let Some(0) = self.report(action, result) {
             let text = if up { t!("selpkg.nothing_above") } else { t!("selpkg.nothing_below") };
             self.state.notify(Severity::Info, text);

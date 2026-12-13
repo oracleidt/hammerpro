@@ -80,6 +80,8 @@ Les cordons sont utilisés quand **Utiliser les cordons** est coché et qu'au mo
 - les objets entièrement en dehors de toutes les boîtes actives sont estompés et ne peuvent pas être sélectionnés. Un objet qui touche une boîte compte comme à l'intérieur ;
 - le nom de chaque cordon actif s'affiche dans son coin quand il y en a plusieurs.
 
+Tant que l'**outil Cordon** est actif, rien n'est caché ni estompé : vous voyez toute la map autour des boîtes, pour tracer et redimensionner les cordons là où il le faut. Les cordons s'appliquent toujours à la compilation, et ce qui est dehors est caché de nouveau quand vous passez à un autre outil.
+
 Activer, désactiver, ajouter, renommer, redimensionner ou supprimer un cordon sont des étapes d'annulation.
 
 ## Compiler seulement le cordon

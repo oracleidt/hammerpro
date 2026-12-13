@@ -75,6 +75,7 @@ pub struct HammerProApp {
     pub(crate) allow_close: bool,
     pub(crate) hollow_prompt: Option<crate::prompts::HollowPrompt>,
     pub(crate) nodraw_prompt: Option<crate::prompts::NodrawPrompt>,
+    pub(crate) trim_prompt: Option<crate::prompts::TrimPrompt>,
     pub(crate) recover_prompt: Option<RecoverPrompt>,
     pub(crate) crash_prompt: Option<PendingCrash>,
     pub(crate) compile_exit_prompt: bool,
@@ -392,6 +393,7 @@ impl HammerProApp {
             allow_close: false,
             hollow_prompt: None,
             nodraw_prompt: None,
+            trim_prompt: None,
             recover_prompt: None,
             crash_prompt,
             compile_exit_prompt: false,
@@ -1103,6 +1105,7 @@ impl HammerProApp {
         crate::particle_exit::show(self, ctx);
         self.hollow_dialog(ctx);
         self.nodraw_fill_dialog(ctx);
+        self.trim_dialog(ctx);
         self.compile_exit_dialog(ctx);
         self.recover_dialog(ctx);
         self.crash_dialog(ctx);

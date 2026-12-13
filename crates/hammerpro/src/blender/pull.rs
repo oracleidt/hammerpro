@@ -28,6 +28,7 @@ pub enum Outcome {
     Brushes { made: Box<PropBrushes> },
     BrushesAsProp { converted: Box<Converted>, reason: String },
     Displacements { plan: Box<disp::Plan> },
+    Mixed { brushes: Option<Box<PropBrushes>>, disp: Option<Box<disp::Plan>> },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -112,6 +113,26 @@ pub fn compute(job: PullJob) -> Result<Outcome, String> {
             let source = model.to_source(&job.convert.import);
             Ok(Outcome::Displacements { plan: Box::new(disp::plan(&source, faces)) })
         }
+        BlenderTarget::Mixed { solids, faces, .. } => {
+            let source = model.to_source(&job.convert.import);
+            if source.objects.is_empty() {
+                return Err(t!("blender.mixed_names_lost").to_owned());
+            }
+            let is_disp = |n: &str| n.starts_with("HPDISP_");
+            let is_prop = |n: &str| n.starts_with(super::source::PROP_OBJECT);
+            let disp_part = sub_model(&source, |n| is_disp(n));
+            let brush_part = sub_model(&source, |n| !is_disp(n) && !is_prop(n));
+            let disp = (!faces.is_empty() || !disp_part.triangles.is_empty())
+                .then(|| Box::new(disp::plan(&disp_part, faces)));
+            let brushes = if brush_part.triangles.is_empty() {
+                None
+            } else {
+                let pieces = brush_source(&brush_part, job.fs.as_ref());
+                Some(Box::new(build_brushes(&pieces, UnpropShape::Render)?))
+            };
+            let _ = solids;
+            Ok(Outcome::Mixed { brushes, disp })
+        }
         BlenderTarget::Brushes { .. } => {
             let source = model.to_source(&job.convert.import);
             let pieces = brush_source(&source, job.fs.as_ref());
@@ -126,6 +147,62 @@ pub fn compute(job: PullJob) -> Result<Outcome, String> {
             }
         }
     }
+}
+
+fn sub_model(model: &hp_meshio::Model, keep: impl Fn(&str) -> bool) -> hp_meshio::Model {
+    let mut out = hp_meshio::Model {
+        materials: model.materials.clone(),
+        up: model.up,
+        meters_per_unit: model.meters_per_unit,
+        ..hp_meshio::Model::default()
+    };
+    for o in model.objects.iter().filter(|o| keep(&o.name)) {
+        let first = out.triangles.len();
+        out.triangles.extend_from_slice(model.object_triangles(o));
+        out.objects.push(hp_meshio::MeshObject { first, count: out.triangles.len() - first, ..o.clone() });
+    }
+    out
+}
+
+fn apply_brushes(state: &mut AppState, made: &PropBrushes, solids: &[u32]) -> Result<(Report, Vec<u32>), String> {
+    let old = existing_solids(state, solids);
+    let owner = common_owner(state, &old);
+    let new_sets = made.brushes.solids.clone();
+    let refs: Vec<ObjRef> = old.iter().map(|id| ObjRef::Solid(*id)).collect();
+    let ids = state
+        .doc
+        .transaction("Update from Blender", |doc| {
+            let ids = doc.create_solids(new_sets, owner)?;
+            if owner == Owner::World && ids.len() > 1 {
+                let objs: Vec<ObjRef> = ids.iter().map(|id| ObjRef::Solid(*id)).collect();
+                doc.group(&objs)?;
+            }
+            if !refs.is_empty() {
+                doc.delete(&refs)?;
+            }
+            let select: Vec<ObjRef> = match owner {
+                Owner::World => ids.iter().map(|id| ObjRef::Solid(*id)).collect(),
+                Owner::Entity(e) => vec![ObjRef::Entity(e)],
+            };
+            doc.select(&select, hp_editor::SelectOp::Replace);
+            Ok::<Vec<u32>, hp_editor::EditError>(ids)
+        })
+        .map_err(|e| e.to_string())?;
+    let mut known = solids.to_vec();
+    known.extend(ids.iter().copied());
+    known.sort_unstable();
+    known.dedup();
+    let skip = known.len().saturating_sub(MAX_KNOWN);
+    known.drain(..skip);
+    let text = tf!("blender.pulled_brushes", ids.len(), made.brushes.textured_faces, old.len());
+    let mut warnings = Vec::new();
+    if made.approximate > 0 {
+        warnings.push(tf!("propper.approximate", made.approximate));
+    }
+    if made.brushes.skipped > 0 {
+        warnings.push(tf!("propper.skipped", made.brushes.skipped));
+    }
+    Ok((Report { kind: "brushes", text, model: None, solids: ids, props: Vec::new(), warnings }, known))
 }
 
 fn existing_solids(state: &AppState, ids: &[u32]) -> Vec<u32> {
@@ -180,46 +257,38 @@ pub fn apply(state: &mut AppState, outcome: Outcome) -> Result<Report, String> {
             })
         }
         (Outcome::Brushes { made }, BlenderTarget::Brushes { solids }) => {
-            let old = existing_solids(state, &solids);
-            let owner = common_owner(state, &old);
-            let new_sets = made.brushes.solids.clone();
-            let refs: Vec<ObjRef> = old.iter().map(|id| ObjRef::Solid(*id)).collect();
-            let ids = state
-                .doc
-                .transaction("Update from Blender", |doc| {
-                    let ids = doc.create_solids(new_sets, owner)?;
-                    if owner == Owner::World && ids.len() > 1 {
-                        let objs: Vec<ObjRef> = ids.iter().map(|id| ObjRef::Solid(*id)).collect();
-                        doc.group(&objs)?;
-                    }
-                    if !refs.is_empty() {
-                        doc.delete(&refs)?;
-                    }
-                    let select: Vec<ObjRef> = match owner {
-                        Owner::World => ids.iter().map(|id| ObjRef::Solid(*id)).collect(),
-                        Owner::Entity(e) => vec![ObjRef::Entity(e)],
-                    };
-                    doc.select(&select, hp_editor::SelectOp::Replace);
-                    Ok::<Vec<u32>, hp_editor::EditError>(ids)
-                })
-                .map_err(|e| e.to_string())?;
-            let mut known = solids.clone();
-            known.extend(ids.iter().copied());
-            known.sort_unstable();
-            known.dedup();
-            let skip = known.len().saturating_sub(MAX_KNOWN);
-            known.drain(..skip);
+            let (report, known) = apply_brushes(state, &made, &solids)?;
             set_link_target(state, BlenderTarget::Brushes { solids: known });
-            let text = tf!("blender.pulled_brushes", ids.len(), made.brushes.textured_faces, old.len());
-            state.notify(Severity::Success, text.clone());
+            state.notify(Severity::Success, report.text.clone());
+            Ok(report)
+        }
+        (Outcome::Mixed { brushes, disp }, BlenderTarget::Mixed { solids, faces, props }) => {
+            let mut texts = Vec::new();
             let mut warnings = Vec::new();
-            if made.approximate > 0 {
-                warnings.push(tf!("propper.approximate", made.approximate));
+            let mut new_faces = faces.clone();
+            let mut new_solids = solids.clone();
+            let mut made_solids = Vec::new();
+            if let Some(plan) = disp {
+                let r = apply_displacements(state, *plan, faces)?;
+                if let Some(BlenderTarget::Displacements { faces }) =
+                    state.runtime.blender.link.as_ref().map(|l| l.target.clone())
+                {
+                    new_faces = faces;
+                }
+                texts.push(r.text);
+                warnings.extend(r.warnings);
             }
-            if made.brushes.skipped > 0 {
-                warnings.push(tf!("propper.skipped", made.brushes.skipped));
+            if let Some(made) = brushes {
+                let (r, known) = apply_brushes(state, &made, &solids)?;
+                new_solids = known;
+                made_solids = r.solids;
+                texts.push(r.text);
+                warnings.extend(r.warnings);
             }
-            Ok(Report { kind: "brushes", text, model: None, solids: ids, props: Vec::new(), warnings })
+            set_link_target(state, BlenderTarget::Mixed { solids: new_solids, faces: new_faces, props: props.clone() });
+            let text = if texts.is_empty() { t!("blender.mixed_nothing").to_owned() } else { texts.join(" ") };
+            state.notify(Severity::Success, text.clone());
+            Ok(Report { kind: "mixed", text, model: None, solids: made_solids, props, warnings })
         }
         (Outcome::BrushesAsProp { converted, reason }, BlenderTarget::Brushes { solids }) => {
             remount_after_write(state);
@@ -380,6 +449,52 @@ fn apply_displacements(state: &mut AppState, plan: disp::Plan, sent: Vec<DispSen
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_mixed_selection_goes_out_whole_and_comes_back_without_touching_the_displacements() {
+        let work = std::env::temp_dir().join(format!("hp_blender_mixed_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&work);
+        let mut state = hp_app::testing::test_state();
+        state.runtime.blender.work_dir = Some(work.clone());
+        let boxes: Vec<u32> = state
+            .doc
+            .scene()
+            .solids()
+            .iter()
+            .filter(|(_, n)| n.solid.sides.len() == 6)
+            .map(|(id, _)| *id)
+            .take(2)
+            .collect();
+        assert_eq!(boxes.len(), 2);
+        state.doc.create_displacements(&[FaceRef::new(boxes[0], 0)], 2).expect("displacement");
+        state.doc.select(&[ObjRef::Solid(boxes[0]), ObjRef::Solid(boxes[1])], hp_editor::SelectOp::Replace);
+        let opts = super::super::SendOptions {
+            format: Some(hp_app::settings::BlenderFormat::Gltf),
+            launch: false,
+            live: Some(true),
+            scale: None,
+        };
+        let report = super::super::send(&mut state, &opts).expect("send");
+        assert_eq!(report.kind, "mixed");
+        let Some(BlenderTarget::Mixed { solids, faces, .. }) = state.runtime.blender.link.as_ref().map(|l| l.target.clone())
+        else {
+            panic!("a mixed link")
+        };
+        assert_eq!(solids, vec![boxes[1]], "the displacement brush is not sent as a plain brush");
+        assert_eq!(faces.len(), 1, "the displacement goes too");
+        let before = state.doc.scene().solid(boxes[0]).and_then(|n| n.disp_mesh(0)).map(|m| m.positions.clone());
+        let outcome = compute(job_of(&state).expect("job")).expect("compute");
+        let report = apply(&mut state, outcome).expect("apply");
+        assert_eq!(report.kind, "mixed");
+        let after = state.doc.scene().solid(boxes[0]).and_then(|n| n.disp_mesh(0)).map(|m| m.positions.clone());
+        assert!(before.is_some() && before.as_ref().map(Vec::len) == after.as_ref().map(Vec::len), "the displacement stays");
+        assert!(state.doc.scene().solid(boxes[1]).is_none(), "the brush comes back rebuilt from the file");
+        assert!(matches!(
+            state.runtime.blender.link.as_ref().map(|l| &l.target),
+            Some(BlenderTarget::Mixed { .. })
+        ));
+        let _ = std::fs::remove_dir_all(&work);
+    }
 
     #[test]
     fn blender_duplicate_suffixes_are_removed_from_material_names() {

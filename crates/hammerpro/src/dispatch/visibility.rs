@@ -59,6 +59,8 @@ impl Package for Visibility {
     }
 
     fn tick(&self, app: &mut HammerProApp, _ctx: &egui::Context) {
+        let cordon_tool = app.state.tool == hp_app::ToolId::Cordon;
+        app.state.doc.set_cordon_view_off(cordon_tool);
         let key = app.state.doc.cordon_key();
         if key != app.pkg.visibility.cordon_key {
             app.pkg.visibility.cordon_key = key;

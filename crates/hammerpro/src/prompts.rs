@@ -184,7 +184,111 @@ impl NodrawPrompt {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct TrimPrompt {
+    pub faces: Vec<hp_editor::FaceRef>,
+    pub opts: hp_app::settings::TrimSettings,
+    computed: Option<(hp_app::settings::TrimSettings, u64)>,
+    boards: usize,
+}
+
+impl TrimPrompt {
+    pub fn new(faces: Vec<hp_editor::FaceRef>, opts: hp_app::settings::TrimSettings) -> Self {
+        Self { faces, opts, computed: None, boards: 0 }
+    }
+
+    pub fn refresh(&mut self, state: &mut hp_app::AppState) {
+        let key = (self.opts, state.doc.revision());
+        if self.computed == Some(key) {
+            return;
+        }
+        self.computed = Some(key);
+        let boards = state.doc.trim_plan(&self.faces, &self.opts.options());
+        self.boards = boards.len();
+        let b = &mut state.runtime.brush;
+        b.preview_boxes = boards.iter().map(|p| hp_geom::Aabb::from_points(p.iter().copied())).collect();
+        b.preview_serial = b.preview_serial.wrapping_add(1);
+    }
+
+    pub fn show(&mut self, ctx: &egui::Context, state: &mut hp_app::AppState) -> NodrawAnswer {
+        self.refresh(state);
+        let count = self.boards;
+        let mut answer = NodrawAnswer::Open;
+        let mut open = true;
+        egui::Window::new(t!("action.add_trims"))
+            .id(egui::Id::unique("hp_trim_prompt"))
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 80.0))
+            .show(ctx, |ui| {
+                ui.set_width(380.0);
+                ui.label(egui::RichText::new(t!("brush.trim_tip")).weak());
+                ui.add_space(4.0);
+                egui::Grid::new("hp_trim_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+                    ui.label(t!("brush.trim_width"));
+                    ui.add(egui::Slider::new(&mut self.opts.width, 1.0..=128.0).logarithmic(true).suffix(" u").max_decimals(1));
+                    ui.end_row();
+                    ui.label(t!("brush.trim_thickness"));
+                    ui.add(
+                        egui::Slider::new(&mut self.opts.thickness, 0.25..=32.0).logarithmic(true).suffix(" u").max_decimals(2),
+                    );
+                    ui.end_row();
+                    ui.label(t!("brush.trim_edges"));
+                    ui.horizontal(|ui| {
+                        ui.checkbox(&mut self.opts.vertical, t!("brush.trim_vertical"))
+                            .on_hover_text(t!("brush.trim_vertical_tip"));
+                        ui.checkbox(&mut self.opts.top, t!("brush.trim_top"));
+                        ui.checkbox(&mut self.opts.bottom, t!("brush.trim_bottom"));
+                    });
+                    ui.end_row();
+                    ui.label(t!("brush.trim_material"));
+                    ui.label(egui::RichText::new(state.current_material.as_str()).monospace());
+                    ui.end_row();
+                });
+                let color = if count == 0 { hp_app::theme::warning() } else { ui.visuals().text_color() };
+                ui.label(egui::RichText::new(tf!("brush.trim_count", count)).color(color).strong());
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    if ui.add_enabled(count > 0, egui::Button::new(t!("common.apply"))).clicked() {
+                        answer = NodrawAnswer::Apply;
+                    }
+                    if ui.button(t!("common.cancel")).clicked() {
+                        answer = NodrawAnswer::Cancel;
+                    }
+                });
+            });
+        if !open || ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            answer = NodrawAnswer::Cancel;
+        }
+        if answer == NodrawAnswer::Open && count > 0 && enter_pressed(ctx) {
+            answer = NodrawAnswer::Apply;
+        }
+        answer
+    }
+}
+
 impl HammerProApp {
+    pub(crate) fn trim_dialog(&mut self, ctx: &egui::Context) {
+        let Some(mut prompt) = self.trim_prompt.take() else { return };
+        match prompt.show(ctx, &mut self.state) {
+            NodrawAnswer::Open => self.trim_prompt = Some(prompt),
+            NodrawAnswer::Cancel => self.clear_box_preview(),
+            NodrawAnswer::Apply => {
+                self.clear_box_preview();
+                if self.state.settings.brush.trim != prompt.opts {
+                    self.state.settings.brush.trim = prompt.opts;
+                    self.state.settings_dirty = true;
+                }
+                let material = self.state.current_material.clone();
+                let result = self.state.doc.add_trims(&prompt.faces, &prompt.opts.options(), &material);
+                if let Some(ids) = self.report(hp_app::Action::AddTrims, result) {
+                    self.state.notify(Severity::Success, tf!("brush.trim_done", ids.len()));
+                }
+            }
+        }
+    }
+
     pub(crate) fn unsaved_prompt(&mut self, ctx: &egui::Context) {
         let Some(op) = self.pending.clone() else {
             self.unsaved_asked = None;

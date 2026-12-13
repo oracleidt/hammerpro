@@ -835,7 +835,8 @@ impl AssetManager {
     }
 
     pub(crate) fn gc_epoch(&self) -> u64 {
-        self.parked.iter().map(|p| p.sync.epoch_floor).fold(self.mats.scene_epoch, u64::min)
+        let live = if self.scene.initialized { self.scene.epoch_floor } else { self.mats.scene_epoch };
+        self.parked.iter().map(|p| p.sync.epoch_floor).fold(self.mats.scene_epoch.min(live), u64::min)
     }
 
     pub fn solids_to_upload(&self) -> usize {

@@ -80,7 +80,7 @@ MCP : `select_displacement_loop` (face, row et col d'un sommet, direction `row` 
 Section **Créer** du panneau :
 
 - Les boutons de **Puissance** **2**, **3** et **4** transforment les cibles en displacements de cette puissance : 5 x 5, 9 x 9 ou 17 x 17 sommets.
-- Cibles : les faces sélectionnées, ou, si aucune face n'est sélectionnée, les faces tournées vers le haut des solides sélectionnés (normale Z supérieure à 0,7). Une ligne indique lesquelles (« S'applique à N face(s) sélectionnée(s) » ou « S'applique à N face(s) supérieure(s) des solides sélectionnés »).
+- Cibles : les faces sélectionnées, ou, si aucune face n'est sélectionnée, les faces tournées vers le haut des solides sélectionnés (normale Z supérieure à 0,7). Un brush qui a des côtés en texture outil (nodraw et les autres matériaux `tools/`) et des côtés texturés reçoit plutôt un displacement sur chaque côté texturé à quatre côtés : un mur et un toit faits d'un seul brush avec du nodraw sur les côtés cachés reçoivent leur mur et leur toit, et aucun displacement sur les côtés en nodraw. Une ligne indique lesquelles (« S'applique à N face(s) sélectionnée(s) » ou « S'applique à N face(s) supérieure(s) des solides sélectionnés »).
 - Seules les faces à 4 côtés peuvent devenir des displacements ; les autres sont ignorées avec un message.
 
 Les faces sélectionnées avec l'[outil texture](texture-tool.md) peuvent aussi être transformées en displacements depuis cet outil.

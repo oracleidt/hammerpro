@@ -74,6 +74,7 @@ pub struct Document {
     pub(crate) objects_selected_at: u64,
     pub(crate) faces_selected_at: u64,
     pub(crate) shared_marks: crate::shared_points::SharedMarks,
+    pub(crate) cordon_view_off: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -139,6 +140,7 @@ impl Document {
             objects_selected_at: 0,
             faces_selected_at: 0,
             shared_marks: crate::shared_points::SharedMarks::default(),
+            cordon_view_off: false,
         }
     }
 

@@ -293,6 +293,44 @@ fn brushes_round_trip_through_real_blender() {
 }
 
 #[test]
+fn a_mixed_selection_round_trips_through_real_blender() {
+    if find::resolve("").is_none() {
+        return;
+    }
+    let work = scratch("mixed");
+    let (mut state, faces) = displacement_state(&work);
+    let other = *state
+        .doc
+        .scene()
+        .solids()
+        .iter()
+        .find(|(id, n)| n.solid.sides.len() == 6 && **id != faces[0].solid)
+        .map(|(id, _)| id)
+        .expect("a second box");
+    state.doc.select(&[ObjRef::Solid(faces[0].solid), ObjRef::Solid(other)], SelectOp::Replace);
+    let before: Vec<Vec<DVec3>> = faces.iter().map(|f| positions(&state, *f)).collect();
+    let report = send(
+        &mut state,
+        &SendOptions { format: Some(BlenderFormat::Gltf), launch: false, live: Some(true), scale: None },
+    )
+    .expect("send");
+    assert_eq!(report.kind, "mixed");
+    let log = blender_headless(&work.join("work"), 0.0, true).unwrap_or_else(|e| panic!("blender: {e}"));
+    assert!(log.contains("E2E exported"), "{log}");
+    let outcome = pull::compute(pull::job_of(&state).expect("job")).expect("the object names survive Blender");
+    let report = pull::apply(&mut state, outcome).expect("apply");
+    assert_eq!(report.kind, "mixed", "{}", report.text);
+    assert!(state.doc.scene().solid(other).is_none(), "the plain brush was rebuilt");
+    assert!(state.doc.scene().solid(faces[0].solid).is_some(), "the displacement brush is kept");
+    for (k, f) in faces.iter().enumerate() {
+        let after = positions(&state, *f);
+        assert_eq!(after.len(), before[k].len());
+        assert!(after.iter().zip(&before[k]).all(|(a, b)| (*a - *b).length() < 0.5), "untouched displacements stay");
+    }
+    let _ = std::fs::remove_dir_all(&work);
+}
+
+#[test]
 fn a_prop_exported_by_blender_compiles_into_a_model() {
     if find::resolve("").is_none() {
         return;

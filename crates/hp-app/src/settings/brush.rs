@@ -27,6 +27,42 @@ pub struct BrushSettings {
     pub extrude_axis: ExtrudeAxisSetting,
     pub extrude_grow: bool,
     pub block_draw: BlockDrawSettings,
+    pub trim: TrimSettings,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TrimSettings {
+    pub width: f64,
+    pub thickness: f64,
+    pub vertical: bool,
+    pub top: bool,
+    pub bottom: bool,
+}
+
+impl Default for TrimSettings {
+    fn default() -> Self {
+        Self {
+            width: hp_editor::DEFAULT_TRIM_WIDTH,
+            thickness: hp_editor::DEFAULT_TRIM_THICKNESS,
+            vertical: true,
+            top: false,
+            bottom: false,
+        }
+    }
+}
+
+impl TrimSettings {
+    pub fn options(&self) -> hp_editor::TrimOptions {
+        let clean = |v: f64, lo: f64, hi: f64, d: f64| if v.is_finite() { v.clamp(lo, hi) } else { d };
+        hp_editor::TrimOptions {
+            width: clean(self.width, 1.0, 512.0, hp_editor::DEFAULT_TRIM_WIDTH),
+            thickness: clean(self.thickness, 0.25, 128.0, hp_editor::DEFAULT_TRIM_THICKNESS),
+            vertical: self.vertical,
+            top: self.top,
+            bottom: self.bottom,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -189,6 +225,7 @@ impl Default for BrushSettings {
             extrude_axis: ExtrudeAxisSetting::Auto,
             extrude_grow: false,
             block_draw: BlockDrawSettings::default(),
+            trim: TrimSettings::default(),
         }
     }
 }

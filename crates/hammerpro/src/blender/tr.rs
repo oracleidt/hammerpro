@@ -44,6 +44,16 @@ pub const TR: TrTable = &[
         "Mise à jour de Blender : {0} brushes créés ({1} faces texturées) à la place de {2}",
     ),
     (
+        "blender.mixed_names_lost",
+        "Blender update refused: the file lost the object names Hammer Pro needs to tell brushes, displacements and props apart (keep the objects as they were sent)",
+        "Mise à jour de Blender refusée : le fichier a perdu les noms d'objets dont Hammer Pro a besoin pour séparer brushes, déplacements et props (gardez les objets tels qu'envoyés)",
+    ),
+    (
+        "blender.mixed_nothing",
+        "Blender update: nothing to bring back (the props sent with the selection are for reference only)",
+        "Mise à jour de Blender : rien à reprendre (les props envoyés avec la sélection servent seulement de repère)",
+    ),
+    (
         "blender.pulled_as_prop",
         "Blender update: placed as the prop {0} because it cannot become brushes ({1})",
         "Mise à jour de Blender : placé comme le prop {0} car il ne peut pas devenir des brushes ({1})",

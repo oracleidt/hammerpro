@@ -360,12 +360,12 @@ fn editor_move_to_floor_uses_real_meshes() {
     let a = prop(&mut s, m, [0.0, 0.0, 60.0]);
     let c = prop(&mut s, m, [600.0, 0.0, 70.0]);
     let objs = [hp_editor::ObjRef::Entity(a as u32), hp_editor::ObjRef::Entity(c as u32)];
-    let n = super::mesh_drop(&mut s, &objs, DVec3::NEG_Z, false, "Move to floor").expect("drop");
+    let n = super::mesh_drop(&mut s, &objs, DVec3::NEG_Z, false, "Move to floor", true).expect("drop");
     assert_eq!(n, 2);
     assert!(near(origin(&s, a).z, 3.0) && near(origin(&s, c).z, 19.0), "{} {}", origin(&s, a), origin(&s, c));
     assert_eq!(s.doc.undo_label(), Some("Move to floor"));
     assert_eq!(s.doc.scene().entity(a as u32).unwrap().entity.get("origin"), Some("0 0 3"));
-    let up = super::mesh_drop(&mut s, &[hp_editor::ObjRef::Solid(21)], DVec3::NEG_Z, false, "Physics placement")
+    let up = super::mesh_drop(&mut s, &[hp_editor::ObjRef::Solid(21)], DVec3::NEG_Z, false, "Physics placement", false)
         .expect("disp");
     assert_eq!(up, 1);
     let low = super::place_world::solid_obj(&s, 21, false)
@@ -376,10 +376,28 @@ fn editor_move_to_floor_uses_real_meshes() {
         .fold(f64::INFINITY, f64::min);
     assert!(near(low, 0.0), "{low}");
     assert_eq!(
-        super::mesh_drop(&mut s, &[hp_editor::ObjRef::Entity(a as u32)], DVec3::NEG_Z, false, "Move to floor")
+        super::mesh_drop(&mut s, &[hp_editor::ObjRef::Entity(a as u32)], DVec3::NEG_Z, false, "Move to floor", true)
             .expect("again"),
         0
     );
+}
+
+#[test]
+fn move_to_floor_lands_on_the_world_not_on_a_prop_nearby() {
+    let m = "models/hp_test/editor_crate.mdl";
+    pin_shape(m, 0, crate_shape(m));
+    let mut s = with_displacements();
+    let low = prop(&mut s, m, [0.0, 0.0, 60.0]);
+    super::mesh_drop(&mut s, &[hp_editor::ObjRef::Entity(low as u32)], DVec3::NEG_Z, false, "Move to floor", true)
+        .expect("first");
+    let ground = origin(&s, low).z;
+    let high = prop(&mut s, m, [4.0, 0.0, 300.0]);
+    let objs = [hp_editor::ObjRef::Entity(high as u32)];
+    super::mesh_drop(&mut s, &objs, DVec3::NEG_Z, false, "Move to floor", true).expect("world");
+    assert!(near(origin(&s, high).z, ground), "world only: {} vs {ground}", origin(&s, high));
+    assert!(s.doc.undo());
+    super::mesh_drop(&mut s, &objs, DVec3::NEG_Z, false, "Move to floor", false).expect("props");
+    assert!(origin(&s, high).z > ground + 1.0, "with props: it stacks on the other crate {}", origin(&s, high));
 }
 
 #[test]

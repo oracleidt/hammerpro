@@ -277,6 +277,9 @@ pub fn status_json(state: &AppState) -> serde_json::Value {
                 hp_app::runtime::BlenderTarget::Brushes { solids } => solids.len(),
                 hp_app::runtime::BlenderTarget::Prop { props, .. } => props.len(),
                 hp_app::runtime::BlenderTarget::Displacements { faces } => faces.len(),
+                hp_app::runtime::BlenderTarget::Mixed { solids, faces, props } => {
+                    solids.len() + faces.len() + props.len()
+                }
             },
             "live": l.live,
             "scale": l.scale.id(),

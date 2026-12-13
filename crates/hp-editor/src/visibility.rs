@@ -832,7 +832,22 @@ impl Document {
         active_boxes(&self.scene.cordons).next().is_some() || exclude_boxes_of(&self.scene.cordons).next().is_some()
     }
 
+    pub fn set_cordon_view_off(&mut self, off: bool) -> bool {
+        if self.cordon_view_off == off {
+            return false;
+        }
+        self.cordon_view_off = off;
+        true
+    }
+
+    pub fn cordon_view_off(&self) -> bool {
+        self.cordon_view_off
+    }
+
     pub fn cordon_key(&self) -> u64 {
+        if self.cordon_view_off {
+            return 2;
+        }
         let mut h: u64 = 0xcbf2_9ce4_8422_2325;
         let mut any = false;
         let c = &self.scene.cordons;
@@ -847,7 +862,7 @@ impl Document {
     }
 
     pub fn is_box_cordoned_out(&self, b: &Aabb) -> bool {
-        if b.is_empty() || !b.min.is_finite() || !b.max.is_finite() {
+        if self.cordon_view_off || b.is_empty() || !b.min.is_finite() || !b.max.is_finite() {
             return false;
         }
         let c = &self.scene.cordons;
@@ -865,7 +880,7 @@ impl Document {
     }
 
     pub fn is_point_cordoned_out(&self, p: DVec3) -> bool {
-        if !p.is_finite() {
+        if self.cordon_view_off || !p.is_finite() {
             return false;
         }
         let c = &self.scene.cordons;
@@ -888,7 +903,7 @@ impl Document {
 
     pub fn is_entity_cordoned_out(&self, id: Id) -> bool {
         let Some(n) = self.scene.entities.get(&id) else { return false };
-        if !self.cordons_in_use() {
+        if self.cordon_view_off || !self.cordons_in_use() {
             return false;
         }
         match self.scene.entity_solids.get(&id).filter(|s| !s.is_empty()) {
@@ -1113,6 +1128,28 @@ mod tests {
         assert!(!doc.is_cordoned_out(ObjRef::Solid(inside)));
         assert!(doc.undo());
         assert!(doc.scene().cordons().cordons[0].exclude);
+    }
+
+    #[test]
+    fn the_cordon_view_can_be_lifted_without_touching_the_cordons() {
+        let (mut doc, inside, _outside, point, _) = cordon_doc();
+        doc.set_cordon_box(0, aabb([-64.0, -64.0, -64.0], [64.0, 64.0, 64.0])).expect("box");
+        doc.set_cordon_exclude(0, true).expect("exclude");
+        doc.set_cordons_enabled(true).expect("on");
+        assert!(doc.is_cordoned_out(ObjRef::Solid(inside)));
+        let key = doc.cordon_key();
+        let history = doc.history_len();
+        assert!(doc.set_cordon_view_off(true));
+        assert!(!doc.set_cordon_view_off(true), "already off");
+        assert!(!doc.is_cordoned_out(ObjRef::Solid(inside)), "everything shows while the cordon tool is used");
+        assert!(!doc.is_cordoned_out(ObjRef::Entity(point)));
+        assert!(!doc.is_point_cordoned_out(DVec3::ZERO));
+        assert_ne!(doc.cordon_key(), key, "the views refresh");
+        assert_eq!(doc.exclude_cordon_boxes().len(), 1, "the compile still cordons");
+        assert_eq!(doc.history_len(), history, "not an edit");
+        doc.set_cordon_view_off(false);
+        assert!(doc.is_cordoned_out(ObjRef::Solid(inside)));
+        assert_eq!(doc.cordon_key(), key);
     }
 
     #[test]

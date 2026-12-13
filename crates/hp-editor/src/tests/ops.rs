@@ -838,3 +838,39 @@ fn bridging_two_edges_of_two_brushes_makes_a_brush_between_them() {
     );
     assert!(doc.selection().objects.contains(&ObjRef::Solid(id)) && doc.selection().objects.len() == 1);
 }
+
+#[test]
+fn trims_go_on_the_outside_walls_of_a_selected_house_in_one_step() {
+    let mut doc = crate::Document::new_empty();
+    let mut sides = Vec::new();
+    for (lo, hi) in [
+        (DVec3::new(0.0, 0.0, 0.0), DVec3::new(256.0, 16.0, 128.0)),
+        (DVec3::new(240.0, 16.0, 0.0), DVec3::new(256.0, 256.0, 128.0)),
+    ] {
+        let params = PrimitiveParams {
+            kind: Primitive::Block,
+            bounds: Aabb::new(lo, hi),
+            material: "BRICK/BRICKWALL001A".to_owned(),
+            ..PrimitiveParams::default()
+        };
+        sides.push(doc.create_primitive(&params, crate::Owner::World).expect("wall")[0]);
+    }
+    let front = doc
+        .scene()
+        .solid(sides[0])
+        .and_then(|n| n.geom.faces.iter().find(|f| f.normal().y < -0.9).map(|f| f.side_index))
+        .expect("front face");
+    let faces = [crate::FaceRef::new(sides[0], front)];
+    let o = crate::TrimOptions::default();
+    assert_eq!(doc.trim_plan(&faces, &o).len(), 2, "the two vertical edges of the front face");
+    let ids = check_undo_redo(&mut doc, |d| d.add_trims(&faces, &o, "WOOD/WOODTRIM001").expect("trims"));
+    assert_eq!(ids.len(), 2);
+    for id in &ids {
+        let n = doc.scene().solid(*id).expect("trim");
+        assert!(n.solid.sides.iter().all(|s| s.material == "WOOD/WOODTRIM001"));
+        assert!(n.bounds.max.y <= 1e-6 && (n.bounds.size().y - 2.0).abs() < 1e-6, "outside the front wall");
+    }
+    assert_eq!(doc.selection().objects.len(), 2, "the new trims are selected");
+    doc.select(&[ObjRef::Solid(sides[0]), ObjRef::Solid(sides[1])], crate::SelectOp::Replace);
+    assert!(doc.trim_faces(&[]).len() >= 6, "whole brushes give their side faces");
+}

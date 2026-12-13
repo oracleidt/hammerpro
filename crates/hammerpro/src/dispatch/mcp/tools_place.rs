@@ -1632,12 +1632,16 @@ pub(crate) fn mesh_drop(
     dir: DVec3,
     align: bool,
     label: &str,
+    world_only: bool,
 ) -> hp_editor::EditResult<usize> {
     let units = units_from(state, Vec::new(), objs.to_vec(), false, true);
     if units.is_empty() {
         return Ok(0);
     }
-    let prep = drop_prepare(state, units, false, drop_spec(dir, align, 0.0, 16384.0, MeshChoice::Render));
+    let mut prep = drop_prepare(state, units, false, drop_spec(dir, align, 0.0, 16384.0, MeshChoice::Render));
+    if world_only {
+        prep.env.retain(|o| matches!(o.kind, "solid" | "displacement" | "brush_entity" | "group"));
+    }
     let fs = state.assets.fs().cloned();
     let (moves, _) = drop_run(prep, fs.as_ref());
     if moves.is_empty() {

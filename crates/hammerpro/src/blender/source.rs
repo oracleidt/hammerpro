@@ -5,7 +5,7 @@ use glam::{DVec2, DVec3};
 use hp_app::runtime::BlenderTarget;
 use hp_app::{AppState, t, tf};
 use hp_editor::ObjRef;
-use hp_meshio::{Material, Model, Triangle, UNITS_PER_METER, UpAxis};
+use hp_meshio::{Material, MeshObject, Model, Triangle, UNITS_PER_METER, UpAxis};
 use hp_ui_entities::model_import::{IMPORT_FOLDER, clean_name};
 
 use crate::export::{ObjInput, ObjLayout};
@@ -141,8 +141,123 @@ pub fn selected_solids(state: &AppState) -> Vec<u32> {
     ids
 }
 
+pub const PROP_OBJECT: &str = "HPPROP_";
+pub const BRUSH_OBJECT: &str = "HPBRUSHES";
+
+fn model_path_of(state: &AppState, id: u32) -> String {
+    state.doc.scene().entity(id).map(|n| n.entity.get("model").unwrap_or_default().replace('\\', "/")).unwrap_or_default()
+}
+
+fn has_displacement(state: &AppState, id: u32) -> bool {
+    state.doc.scene().solid(id).is_some_and(|n| n.solid.sides.iter().any(|s| s.disp.is_some()))
+}
+
+pub fn append_model(dst: &mut Model, src: Model, name: Option<String>) {
+    let first = dst.triangles.len();
+    let mut slots = Vec::with_capacity(src.materials.len());
+    for m in src.materials {
+        match dst.materials.iter().position(|d| d.name.eq_ignore_ascii_case(&m.name)) {
+            Some(i) => slots.push(i),
+            None => {
+                dst.materials.push(m);
+                slots.push(dst.materials.len() - 1);
+            }
+        }
+    }
+    for mut t in src.triangles {
+        t.material = slots.get(t.material).copied().unwrap_or(0);
+        dst.triangles.push(t);
+    }
+    let count = dst.triangles.len() - first;
+    match name {
+        Some(name) if count > 0 => dst.objects.push(MeshObject { name, extras: None, first, count }),
+        Some(_) => {}
+        None => {
+            for mut o in src.objects {
+                o.first += first;
+                dst.objects.push(o);
+            }
+        }
+    }
+}
+
+pub fn placed_prop(model: &mut Model, entity: &hp_vmf::Entity) {
+    let v3 = |k: &str| -> DVec3 {
+        let v: Vec<f64> = entity.get(k).unwrap_or("").split_ascii_whitespace().filter_map(|x| x.parse().ok()).collect();
+        if v.len() == 3 && v.iter().all(|x| x.is_finite()) { DVec3::new(v[0], v[1], v[2]) } else { DVec3::ZERO }
+    };
+    let m = hp_geom::angle_matrix(v3("angles"));
+    let origin = v3("origin");
+    for t in &mut model.triangles {
+        t.pos = t.pos.map(|p| m * p + origin);
+        t.normal = t.normal.map(|n| (m * n).normalize_or_zero());
+    }
+}
+
+fn mixed_source(state: &mut AppState, props: &[u32], disp_faces: &[hp_editor::FaceRef]) -> Result<Source, String> {
+    if disp_faces.len() > MAX_DISPLACEMENTS {
+        return Err(tf!("blender.too_many_disps", disp_faces.len(), MAX_DISPLACEMENTS));
+    }
+    let mut model =
+        Model { up: UpAxis::Z, meters_per_unit: 1.0 / UNITS_PER_METER, ..Model::default() };
+    let mut sent = Vec::new();
+    if !disp_faces.is_empty() {
+        let wanted: HashSet<(u32, usize)> = disp_faces.iter().map(|f| (f.solid, f.side)).collect();
+        let (disp, faces) = ObjInput::build(state, Some(&wanted), ObjLayout::default()).to_displacement_model();
+        append_model(&mut model, disp, None);
+        sent = faces;
+    }
+    let solids: Vec<u32> = selected_solids(state).into_iter().filter(|id| !has_displacement(state, *id)).collect();
+    if !solids.is_empty() {
+        let mut wanted: HashSet<(u32, usize)> = HashSet::new();
+        for id in &solids {
+            let Some(node) = state.doc.scene().solid(*id) else { continue };
+            wanted.extend((0..node.solid.sides.len()).map(|side| (*id, side)));
+        }
+        let brushes = ObjInput::build(state, Some(&wanted), ObjLayout::default()).to_model();
+        append_model(&mut model, brushes, Some(BRUSH_OBJECT.to_owned()));
+    }
+    let mut placed = Vec::new();
+    let mut problems = Vec::new();
+    if !props.is_empty() {
+        let Some(fs) = state.assets.fs().cloned() else {
+            return Err(t!("blender.no_content").to_owned());
+        };
+        for id in props {
+            let Some(entity) = state.doc.scene().entity(*id).map(|n| n.entity.clone()) else { continue };
+            match prop_model(&fs, &entity) {
+                Ok(mut m) => {
+                    placed_prop(&mut m, &entity);
+                    let name = format!("{PROP_OBJECT}{id}_{}", blender_model_name(entity.get("model").unwrap_or_default()));
+                    append_model(&mut model, m, Some(name));
+                    placed.push(*id);
+                }
+                Err(e) => problems.push(e),
+            }
+        }
+    }
+    if model.triangles.is_empty() {
+        return Err(problems.into_iter().next().unwrap_or_else(|| t!("blender.empty").to_owned()));
+    }
+    if let Some(fs) = state.assets.fs().cloned() {
+        embed_textures(&fs, &mut model);
+    }
+    Ok(Source {
+        model,
+        target: BlenderTarget::Mixed { solids, faces: sent, props: placed },
+        stem: "hammerpro_selection".to_owned(),
+    })
+}
+
 pub fn selection_source(state: &mut AppState) -> Result<Source, String> {
     let props = selected_model_props(state);
+    let disp_faces = hp_tools_mesh::disp::commands::targets(&state.doc);
+    let plain_solids = selected_solids(state).into_iter().any(|id| !has_displacement(state, id));
+    let one_model = props.iter().all(|id| model_path_of(state, *id).eq_ignore_ascii_case(&model_path_of(state, props[0])));
+    let kinds = usize::from(!props.is_empty()) + usize::from(!disp_faces.is_empty()) + usize::from(plain_solids);
+    if kinds > 1 || (!props.is_empty() && !one_model) {
+        return mixed_source(state, &props, &disp_faces);
+    }
     if let Some(first) = props.first().copied() {
         let entity = state
             .doc
@@ -176,7 +291,6 @@ pub fn selection_source(state: &mut AppState) -> Result<Source, String> {
             stem: name,
         });
     }
-    let disp_faces = hp_tools_mesh::disp::commands::targets(&state.doc);
     if !disp_faces.is_empty() {
         if disp_faces.len() > MAX_DISPLACEMENTS {
             return Err(tf!("blender.too_many_disps", disp_faces.len(), MAX_DISPLACEMENTS));

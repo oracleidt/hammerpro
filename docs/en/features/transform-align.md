@@ -66,7 +66,7 @@ The grid size is the current grid size (see [Grids](grids.md)).
 
 Hammer++ style drop:
 
-- **Move to floor** (`Alt+N`) moves each object straight down until its real shape touches the real surface below: the lowest point of a prop's model mesh (after its angles and scale) lands exactly on brushes, displacements and other props' meshes, with no gap and no overlap. It is the same engine as the MCP `drop_to_surface` tool.
+- **Move to floor** (`Alt+N`) moves each object straight down until its real shape touches the real surface below: the lowest point of a prop's model mesh (after its angles and scale) lands exactly on brushes, displacements and other props' meshes, with no gap and no overlap. It is the same engine as the MCP `drop_to_surface` tool. By default it stops on brushes and displacements only, so a prop next to another prop is never caught by its neighbour; turn on **Move to floor lands on props** in **Settings > Selection** to stack props on props (`selection.floor_on_props`). The MCP `drop_to_surface` tool always lands on props too.
 - **Move to ceiling** (`Alt+U`) moves it straight up.
 - The **aligned to the surface** variants (`Ctrl+Alt+N`, `Ctrl+Alt+U`) also turn point entities so their up axis follows the normal of the surface they land on, keeping their heading as much as possible.
 

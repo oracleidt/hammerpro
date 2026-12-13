@@ -80,7 +80,7 @@ MCP: `select_displacement_loop` (face, row and col of a vertex, direction `row` 
 Section **Create** of the panel:
 
 - **Power** buttons **2**, **3** and **4** turn the targets into displacements of that power: 5 x 5, 9 x 9 or 17 x 17 vertices.
-- Targets: the selected faces, or, when no face is selected, the faces of the selected solids that face up (normal Z above 0.7). A line tells you which ("Applies to N selected face(s)" or "Applies to N top face(s) of the selected solids").
+- Targets: the selected faces, or, when no face is selected, the faces of the selected solids that face up (normal Z above 0.7). A brush that has tool textured sides (nodraw and the other `tools/` materials) and textured sides gets a displacement on every textured four sided side instead, so a wall and roof made of one brush with nodraw on the hidden sides gets its wall and its roof, and no displacement on the nodraw sides. A line tells you which ("Applies to N selected face(s)" or "Applies to N top face(s) of the selected solids").
 - Only four sided faces can become displacements; other faces are skipped with a message.
 
 Faces selected with the [Texture tool](texture-tool.md) can also be turned into displacements from there.

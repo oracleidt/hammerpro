@@ -180,3 +180,13 @@ Pour les assistants IA : `carve`, `hollow`, `merge_brushes` (`convex_hull` à tr
 ## Relier deux arêtes
 
 **Outils > Relier deux arêtes** (`Ctrl+Alt+B`, `bridge_edges`) relie deux brushes : choisissez une arête sur chacun avec l'outil Sélection (**Choisir : Arête**, Ctrl+clic pour la seconde), puis reliez-les. Le nouveau brush va de la première arête à la seconde, sur 16 unités d'épaisseur, sous les faces auxquelles appartiennent les arêtes, avec le matériau du premier brush. Cela marche entre des arêtes à des hauteurs différentes (une rampe) et des arêtes qui ne sont pas parallèles.
+
+## Ajouter des moulures
+
+**Outils > Ajouter des moulures...** (`add_trims`) pose des planches de la texture actuelle le long des arêtes des murs, par exemple les planches d'angle d'une maison en bois. Sélectionnez les faces extérieures des murs (**Choisir : Face**) ou des brushes de mur entiers (leurs faces latérales texturées sont utilisées, les côtés en nodraw sont ignorés), puis réglez dans la fenêtre :
+
+- **Largeur** : la largeur des planches sur le mur (8 unités par défaut).
+- **Épaisseur** : leur saillie hors du mur (2 unités par défaut).
+- **Arêtes** : **Angles et côtés** (les arêtes verticales : angles de la maison et bouts des murs), **Haut**, **Bas**.
+
+Les planches s'affichent dans toutes les vues tant que la fenêtre est ouverte, avec leur nombre. Là où deux faces sélectionnées forment un angle extérieur, un poteau d'angle comble le vide entre leurs planches ; aux angles intérieurs les planches se rejoignent sans se chevaucher, et les planches du haut et du bas s'arrêtent aux planches d'angle. **Appliquer** les crée en brushes, groupés et sélectionnés, en une étape d'annulation. La fenêtre garde ses valeurs (`brush.trim`). MCP : `add_trims` (faces ou solides, `width`, `thickness`, `vertical`, `top`, `bottom`, `material`, `dry_run`).

@@ -66,6 +66,7 @@ pub struct SelectionSettings {
     pub live_transform_limit: u32,
     pub click_cycles_gizmo: bool,
     pub middle_click_selects: bool,
+    pub floor_on_props: bool,
 }
 
 impl Default for SelectionSettings {
@@ -90,6 +91,7 @@ impl Default for SelectionSettings {
             live_transform_limit: DEFAULT_LIVE_LIMIT,
             click_cycles_gizmo: true,
             middle_click_selects: true,
+            floor_on_props: false,
         }
     }
 }

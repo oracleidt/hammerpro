@@ -16,6 +16,7 @@ action_list! { brush_actions {
     FillWithWater => "fill_with_water", Tools, ToolsBrushMisc, sc(CTRL_ALT, Key::W), Ready;
     Make3dSkybox => "make_3d_skybox", Tools, ToolsBrushMisc, None, Ready;
     BridgeEdges => "bridge_edges", Tools, ToolsBrushMisc, sc(CTRL_ALT, Key::B), Ready;
+    AddTrims => "add_trims", Tools, ToolsBrushMisc, None, Ready;
     TieEachToEntity => "tie_each_to_entity", Tools, ToolsBrushMisc, sc(CTRL_SHIFT, Key::T), Ready;
     ConvertToDetail => "convert_to_detail", Tools, ToolsBrushMisc, sc(CTRL_ALT, Key::D), Ready;
     SelectDetailCandidates => "select_detail_candidates", Tools, ToolsBrushMisc, None, Ready;
@@ -55,6 +56,7 @@ pub(super) fn enabled(state: &AppState, action: Action) -> Option<bool> {
         | Action::FillWithWater
         | Action::Make3dSkybox => !sel.objects.is_empty(),
         Action::MakeHintBrush | Action::InsetFace => !sel.faces.is_empty(),
+        Action::AddTrims => !sel.faces.is_empty() || !sel.objects.is_empty(),
         Action::BridgeEdges => state.runtime.selection.fresh_edges(state.doc.revision()).len() == 2,
         Action::RoadsideEdit => state.doc.selected_roadside_piece().is_some(),
         Action::SplineEdit | Action::SplineBake => !sel.objects.is_empty(),
@@ -100,11 +102,73 @@ pub(super) const TR: TrTable = &[
     ("action.fill_with_water", "Fill with water", "Remplir d'eau"),
     ("action.make_3d_skybox", "Make a 3D skybox from the selection", "Créer une skybox 3D depuis la sélection"),
     ("action.bridge_edges", "Bridge two edges", "Relier deux arêtes"),
+    ("action.add_trims", "Add trims...", "Ajouter des moulures..."),
+    ("shell.undo.add_trims", "Add trims", "Ajouter des moulures"),
     ("shell.undo.bridge_edges", "Bridge edges", "Pont entre arêtes"),
     (
         "brush.bridge_need",
         "Pick two edges with the Select tool (Pick: Edge, Ctrl to add the second), then bridge them",
         "Choisissez deux arêtes avec l'outil Sélection (Choisir : Arête, Ctrl pour ajouter la seconde), puis reliez-les",
+    ),
+    (
+        "brush.trim_need",
+        "Select wall faces (Pick: Face) or whole brushes first: trims go on the edges of their side faces",
+        "Sélectionnez d'abord des faces de mur (Choisir : Face) ou des brushes entiers : les moulures vont sur les arêtes de leurs faces latérales",
+    ),
+    (
+        "brush.trim_tip",
+        "Boards of the current texture along the edges of the selected wall faces, or of the textured side faces of the selected brushes (nodraw sides are skipped). Outside corners get a corner post, inside corners do not overlap.",
+        "Des planches de la texture actuelle le long des arêtes des faces de mur sélectionnées, ou des faces latérales texturées des brushes sélectionnés (les côtés en nodraw sont ignorés). Les angles extérieurs reçoivent un poteau d'angle, les angles intérieurs ne se chevauchent pas.",
+    ),
+    (
+        "brush.trim_width",
+        "Width",
+        "Largeur",
+    ),
+    (
+        "brush.trim_thickness",
+        "Thickness",
+        "Épaisseur",
+    ),
+    (
+        "brush.trim_edges",
+        "Edges",
+        "Arêtes",
+    ),
+    (
+        "brush.trim_vertical",
+        "Corners and sides",
+        "Angles et côtés",
+    ),
+    (
+        "brush.trim_vertical_tip",
+        "The vertical edges of each wall face: the corners of the house and the ends of the walls",
+        "Les arêtes verticales de chaque face de mur : les angles de la maison et les bouts des murs",
+    ),
+    (
+        "brush.trim_top",
+        "Top",
+        "Haut",
+    ),
+    (
+        "brush.trim_bottom",
+        "Bottom",
+        "Bas",
+    ),
+    (
+        "brush.trim_material",
+        "Texture",
+        "Texture",
+    ),
+    (
+        "brush.trim_count",
+        "{0} trim boards",
+        "{0} planches de moulure",
+    ),
+    (
+        "brush.trim_done",
+        "{0} trim brushes added, grouped and selected",
+        "{0} brushes de moulure ajoutés, groupés et sélectionnés",
     ),
     ("shell.undo.make_3d_skybox", "Make 3D skybox", "Création de skybox 3D"),
     (

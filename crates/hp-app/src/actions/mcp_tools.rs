@@ -76,6 +76,7 @@ pub(super) const TR: TrTable = &[
     ("shell.undo.mcp_add_cordon", "MCP: add cordon", "MCP : ajout de cordon"),
     ("shell.undo.mcp_edit_cordon", "MCP: edit cordon", "MCP : modification de cordon"),
     ("shell.undo.mcp_set_cordons_enabled", "MCP: cordons on or off", "MCP : activation des cordons"),
+    ("shell.undo.mcp_add_trims", "MCP: add trims", "MCP : ajout de moulures"),
     ("shell.undo.mcp_create_displacements", "MCP: create displacements", "MCP : création de déplacements"),
     ("shell.undo.mcp_destroy_displacements", "MCP: destroy displacements", "MCP : suppression de déplacements"),
     ("shell.undo.mcp_paint_displacement", "MCP: paint displacements", "MCP : peinture de déplacements"),

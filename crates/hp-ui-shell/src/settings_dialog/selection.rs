@@ -83,6 +83,10 @@ impl SettingsPage for SelectionPage {
             .on_hover_text(t!("shell.selection.click_cycles_gizmo_tip"))
             .changed();
         changed |= ui
+            .checkbox(&mut s.floor_on_props, t!("shell.selection.floor_on_props"))
+            .on_hover_text(t!("shell.selection.floor_on_props_tip"))
+            .changed();
+        changed |= ui
             .checkbox(&mut s.middle_click_selects, t!("shell.selection.middle_click_selects"))
             .on_hover_text(t!("shell.selection.middle_click_selects_tip"))
             .changed();
@@ -200,6 +204,12 @@ pub(crate) const TR: TrTable = &[
         "Le gizmo 3D d'une seule entité ponctuelle suit ses angles",
     ),
     ("shell.selection.middle_click_selects", "Middle click selects", "Le clic du milieu sélectionne"),
+    ("shell.selection.floor_on_props", "Move to floor lands on props", "Poser au sol se pose sur les props"),
+    (
+        "shell.selection.floor_on_props_tip",
+        "Move to floor and Move to ceiling (Alt+N) stop on brushes and displacements only, so props nearby never catch the moved object. Turn it on to land on props too (to stack props)",
+        "Poser au sol et Poser au plafond (Alt+N) s'arrêtent seulement sur les brushes et les déplacements : les props voisins n'attrapent jamais l'objet déplacé. Activez pour se poser aussi sur les props (pour empiler des props)",
+    ),
     (
         "shell.selection.middle_click_selects_tip",
         "A middle click without dragging selects the object under the cursor with the Selection tool. Turn it off so the middle button only pans the views",

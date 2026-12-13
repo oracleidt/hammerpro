@@ -66,7 +66,7 @@ La taille utilisée est la taille de grille actuelle (voir [Grilles](grids.md)).
 
 Le « drop » façon Hammer++ :
 
-- **Poser au sol** (`Alt+N`) descend chaque objet tout droit jusqu'à ce que sa vraie forme touche la vraie surface en dessous : le point le plus bas du maillage d'un prop (après ses angles et son échelle) se pose exactement sur les brushes, les déplacements et les maillages des autres props, sans espace ni chevauchement. C'est le même moteur que l'outil MCP `drop_to_surface`.
+- **Poser au sol** (`Alt+N`) descend chaque objet tout droit jusqu'à ce que sa vraie forme touche la vraie surface en dessous : le point le plus bas du maillage d'un prop (après ses angles et son échelle) se pose exactement sur les brushes, les déplacements et les maillages des autres props, sans espace ni chevauchement. C'est le même moteur que l'outil MCP `drop_to_surface`. Par défaut il ne s'arrête que sur les brushes et les displacements : un prop à côté d'un autre n'est jamais attrapé par son voisin ; activez **Poser au sol se pose sur les props** dans **Paramètres > Sélection** pour empiler des props (`selection.floor_on_props`). L'outil MCP `drop_to_surface` se pose toujours aussi sur les props.
 - **Coller au plafond** (`Alt+U`) le monte tout droit.
 - Les variantes **aligné sur la surface** (`Ctrl+Alt+N`, `Ctrl+Alt+U`) tournent en plus les entités ponctuelles pour que leur axe vertical suive la normale de la surface touchée, en gardant au mieux leur orientation.
 

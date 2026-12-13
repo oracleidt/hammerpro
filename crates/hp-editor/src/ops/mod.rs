@@ -1,6 +1,7 @@
 mod bevel;
 mod boolean;
 pub mod bridge;
+pub mod trim;
 mod create;
 mod csg;
 mod daynight;

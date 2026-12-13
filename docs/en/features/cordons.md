@@ -80,6 +80,8 @@ Cordons are in use when **Use cordons** is on and at least one active cordon has
 - objects lying entirely outside every active box are dimmed and cannot be picked. An object touching a box counts as inside;
 - the name of each active cordon is shown at its corner when there are several.
 
+While the **Cordon tool** is active, nothing is hidden or dimmed: you see the whole map around the boxes, so you can draw and resize cordons where you need them. The cordons still apply to the compile, and everything outside is hidden again when you switch to another tool.
+
 Turning cordons on, off, adding, renaming, resizing or deleting a cordon are undo steps.
 
 ## Compiling only the cordon

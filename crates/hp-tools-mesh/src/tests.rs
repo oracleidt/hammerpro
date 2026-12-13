@@ -735,6 +735,36 @@ fn create_targets_and_non_quads() {
 }
 
 #[test]
+fn a_brush_with_nodraw_sides_gets_displacements_on_every_textured_side() {
+    let mut state = state_with(&[FLOOR, WALL]);
+    let wall = state.doc.scene().solid(WALL).expect("wall");
+    let sides: Vec<(usize, DVec3)> = wall.geom.faces.iter().map(|f| (f.side_index, f.normal())).collect();
+    let outward: Vec<usize> =
+        sides.iter().filter(|(_, n)| n.y < -0.9 || n.z > 0.9).map(|(i, _)| *i).collect();
+    assert_eq!(outward.len(), 2);
+    state
+        .doc
+        .transaction("mask", |doc| {
+            doc.edit_solid(WALL, |s| {
+                for (i, side) in s.sides.iter_mut().enumerate() {
+                    if !outward.contains(&i) {
+                        side.material = "TOOLS/TOOLSNODRAW".to_owned();
+                    }
+                }
+            })
+        })
+        .expect("nodraw");
+    state.doc.select(&[ObjRef::Solid(WALL)], SelectOp::Replace);
+    let mut got: Vec<usize> = create_targets(&state.doc).faces.iter().map(|f| f.side).collect();
+    got.sort_unstable();
+    let mut want = outward.clone();
+    want.sort_unstable();
+    assert_eq!(got, want, "the wall side and the top, not the nodraw sides");
+    state.doc.select(&[ObjRef::Solid(FLOOR)], SelectOp::Replace);
+    assert_eq!(create_targets(&state.doc).faces.len(), 1, "a brush textured all over keeps the top face");
+}
+
+#[test]
 fn create_and_destroy_through_the_panel_functions() {
     let (mut state, mut tool, face) = floor_with_disp(3);
     assert_eq!(state.doc.selected_faces(), vec![face], "new displacements are selected");
