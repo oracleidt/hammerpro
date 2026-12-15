@@ -46,6 +46,19 @@ pub(crate) struct Layout {
 }
 
 pub(crate) fn layout(faces: &[LitFace], lights: &[FaceLight]) -> Layout {
+    layout_with(faces, lights, false)
+}
+
+pub(crate) const NO_SUN: [u8; 4] = [128, 128, 128, 0];
+
+pub(crate) fn sun_texel(toward_sun: Vec3A, seen: f32) -> [u8; 4] {
+    let seen = if seen.is_finite() { seen.clamp(0.0, 1.0) } else { 0.0 };
+    let v = toward_sun.normalize_or_zero() * seen;
+    let b = |x: f32| ((x * 0.5 + 0.5) * 255.0 + 0.5).clamp(0.0, 255.0) as u8;
+    [b(v.x), b(v.y), b(v.z), (seen * 255.0 + 0.5) as u8]
+}
+
+pub(crate) fn layout_with(faces: &[LitFace], lights: &[FaceLight], alpha: bool) -> Layout {
     let mut out = Vec::with_capacity(faces.len());
     let mut size = 0usize;
     for (f, l) in faces.iter().zip(lights) {
@@ -56,7 +69,7 @@ pub(crate) fn layout(faces: &[LitFace], lights: &[FaceLight]) -> Layout {
             s[k] = *v;
         }
         out.push((f.face, size as i32, s));
-        size += f.luxels() * 4 * styles * l.normals;
+        size += f.luxels() * 4 * styles * (l.normals + usize::from(alpha));
     }
     Layout { faces: out, size }
 }
@@ -79,15 +92,37 @@ pub(crate) fn finish(v: Vec3A, minlight: f32) -> Vec3A {
 }
 
 pub(crate) fn lighting(faces: &[LitFace], lights: &[FaceLight], layout: &Layout, pass: usize) -> Vec<u8> {
+    lighting_with(faces, lights, layout, pass, None)
+}
+
+pub(crate) fn lighting_with(
+    faces: &[LitFace],
+    lights: &[FaceLight],
+    layout: &Layout,
+    pass: usize,
+    sun: Option<&[Vec<[u8; 4]>]>,
+) -> Vec<u8> {
     use rayon::prelude::*;
     let chunks: Vec<Vec<u8>> = faces
         .par_iter()
         .zip(lights)
-        .map(|(f, l)| {
+        .enumerate()
+        .map(|(fi, (f, l))| {
             let lux = f.luxels();
             let slots = l.styles.len();
-            let mut out = vec![0u8; slots * 4 + lux * 4 * slots * l.normals];
+            let blocks = l.normals + usize::from(sun.is_some());
+            let mut out = vec![0u8; slots * 4 + lux * 4 * slots * blocks];
             let ofs = slots * 4;
+            if let Some(sun) = sun {
+                let own = sun.get(fi).map_or(&[][..], Vec::as_slice);
+                for slot in 0..slots {
+                    let dst = ofs + ((slot * blocks + l.normals) * lux) * 4;
+                    for i in 0..lux {
+                        let texel = if l.styles[slot] == 0 { own.get(i).copied().unwrap_or(NO_SUN) } else { NO_SUN };
+                        out[dst + i * 4..dst + i * 4 + 4].copy_from_slice(&texel);
+                    }
+                }
+            }
             for slot in 0..slots {
                 let flat = l.index(pass, slot, 0, lux);
                 let vals: Vec<Vec3A> =
@@ -96,7 +131,7 @@ pub(crate) fn lighting(faces: &[LitFace], lights: &[FaceLight], layout: &Layout,
                 out[at..at + 4].copy_from_slice(&encode(median(&vals)));
                 for n in 0..l.normals {
                     let src = l.index(pass, slot, n, lux);
-                    let dst = ofs + ((slot * l.normals + n) * lux) * 4;
+                    let dst = ofs + ((slot * blocks + n) * lux) * 4;
                     for i in 0..lux {
                         out[dst + i * 4..dst + i * 4 + 4]
                             .copy_from_slice(&encode(finish(Vec3A::from(l.values[src + i]), f.minlight)));

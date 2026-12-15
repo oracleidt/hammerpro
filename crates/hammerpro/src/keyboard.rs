@@ -355,7 +355,13 @@ impl KeyRouter {
                         Event::Paste(text) => Some(text.clone()),
                         _ => None,
                     });
-                    (state.keys.take_triggered_where(&mut i.events, works_while_flying), paste)
+                    let (mut camera, mut rest): (Vec<Event>, Vec<Event>) = std::mem::take(&mut i.events)
+                        .into_iter()
+                        .partition(camera_key);
+                    let actions = state.keys.take_triggered_where(&mut rest, works_while_flying);
+                    rest.append(&mut camera);
+                    i.events = rest;
+                    (actions, paste)
                 });
                 if !actions.is_empty() {
                     let paste_text = paste_text.filter(|_| actions.contains(&Action::Paste));
@@ -416,20 +422,39 @@ impl KeyRouter {
 }
 
 fn flying_capture(capture: AppCapture) -> bool {
-    capture.keyboard && !capture.dialog && !capture.context_menu && capture.reason != "the player view has the keyboard"
+    capture.keyboard
+        && !capture.dialog
+        && !capture.context_menu
+        && matches!(capture.reason, "the 3D view is in mouselook" | "a mouse button is held in the 3D view (fly mode)")
+}
+
+const CAMERA_KEYS: [Key; 14] = [
+    Key::W,
+    Key::A,
+    Key::S,
+    Key::D,
+    Key::Z,
+    Key::Q,
+    Key::E,
+    Key::Space,
+    Key::ArrowLeft,
+    Key::ArrowRight,
+    Key::ArrowUp,
+    Key::ArrowDown,
+    Key::PageUp,
+    Key::PageDown,
+];
+
+fn camera_key(event: &Event) -> bool {
+    let Event::Key { key, physical_key, modifiers, .. } = event else { return false };
+    if modifiers.ctrl || modifiers.alt || modifiers.command || modifiers.mac_cmd {
+        return false;
+    }
+    CAMERA_KEYS.contains(key) || physical_key.is_some_and(|k| CAMERA_KEYS.contains(&k))
 }
 
 fn works_while_flying(action: Action) -> bool {
-    matches!(
-        action,
-        Action::Copy
-            | Action::Cut
-            | Action::Paste
-            | Action::PasteSpecial
-            | Action::Undo
-            | Action::Redo
-            | Action::Delete
-    )
+    hp_ui_viewports::fly_texture::op_of(action).is_none()
 }
 
 fn text_selected(ctx: &egui::Context) -> bool {
@@ -949,7 +974,13 @@ mod tests {
         h.frame(vec![release(Key::C), key(Key::V, Modifiers::CTRL)]);
         assert!(h.routed.iter().any(|r| r.actions.contains(&Action::Paste)), "Ctrl+V pastes in camera mode");
         h.frame(vec![release(Key::V), key(Key::G, Modifiers::CTRL)]);
-        assert!(!h.routed.iter().any(|r| r.actions.contains(&Action::Group)), "other shortcuts stay blocked");
+        assert!(h.routed.iter().any(|r| r.actions.contains(&Action::Group)), "Ctrl+G groups in camera mode");
+        h.routed.clear();
+        h.frame(vec![release(Key::G), key(Key::H, Modifiers::NONE)]);
+        assert!(h.routed.iter().any(|r| r.actions.contains(&Action::HideSelected)), "H hides in camera mode");
+        h.routed.clear();
+        h.frame(vec![release(Key::H), key(Key::E, Modifiers::NONE), key(Key::W, Modifiers::SHIFT)]);
+        assert!(h.routed.iter().all(|r| r.actions.is_empty()), "the flying keys stay with the camera");
     }
 
     #[test]

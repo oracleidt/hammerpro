@@ -16,7 +16,7 @@ impl hp_bspc::MaterialSource for ByName {
 
 type P = [f64; 3];
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Vmf {
     world: String,
     entities: String,
@@ -299,4 +299,24 @@ fn an_alpha_tested_wall_leaks_in_both_checks() {
     let c = hp_bspc::flood_check(&map, &WithGrate, None, &mut |_| {}).expect("flood");
     assert!(c.is_some(), "nor the compiler");
     assert_eq!(hp_bspc::flood_check(&map, &ByName, None, &mut |_| {}).expect("flood"), None, "solid when opaque");
+}
+
+#[test]
+fn a_func_instance_outside_the_world_is_no_leak() {
+    let mut v = Vmf { next: 100, ..Vmf::default() };
+    v.world_box([-264.0, -264.0, -8.0], [264.0, 264.0, 0.0], FLOOR);
+    v.world_box([-264.0, -264.0, 256.0], [264.0, 264.0, 264.0], WALL);
+    v.world_box([-264.0, -264.0, 0.0], [-256.0, 264.0, 256.0], WALL);
+    v.world_box([256.0, -264.0, 0.0], [264.0, 264.0, 256.0], WALL);
+    v.world_box([-256.0, -264.0, 0.0], [256.0, -256.0, 256.0], WALL);
+    v.world_box([-256.0, 256.0, 0.0], [256.0, 264.0, 256.0], WALL);
+    v.point("info_player_start", [0.0, 0.0, 32.0]);
+    let sealed = v.map();
+    assert_eq!(compiler(&sealed), None);
+    let mut with_instance = v.clone();
+    with_instance.point("func_instance", [4000.0, 0.0, 32.0]);
+    assert_eq!(compiler(&with_instance.map()), None, "instances are collapsed before the flood");
+    let mut with_light = v.clone();
+    with_light.point("light", [4000.0, 0.0, 32.0]);
+    assert!(compiler(&with_light.map()).is_some(), "a real entity out there still leaks");
 }

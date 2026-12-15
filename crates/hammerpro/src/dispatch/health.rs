@@ -1,3 +1,4 @@
+pub(crate) mod auto_preview;
 pub(crate) mod cubemaps;
 mod leak_confirm;
 mod live_tris;
@@ -24,6 +25,7 @@ pub(crate) struct State {
     vis_tried: bool,
     dup_serial: u64,
     optimize: Option<optimize::Job>,
+    auto: Option<auto_preview::Job>,
     placement: placement::PlacementChecks,
     cube_revision: u64,
     cube_changed: Option<std::time::Instant>,
@@ -297,7 +299,16 @@ fn tick_optimize(app: &mut HammerProApp) -> bool {
         app.state.runtime.optimize.request = false;
         app.pkg.health.optimize = optimize::Job::start(&mut app.state);
     }
-    app.pkg.health.optimize.is_some()
+    if let Some(job) = &app.pkg.health.auto
+        && job.poll(&mut app.state)
+    {
+        app.pkg.health.auto = None;
+    }
+    if app.state.runtime.optimize.auto_request && app.pkg.health.auto.is_none() {
+        app.state.runtime.optimize.auto_request = false;
+        app.pkg.health.auto = auto_preview::Job::start(&mut app.state);
+    }
+    app.pkg.health.optimize.is_some() || app.pkg.health.auto.is_some()
 }
 
 fn tick_cubemaps(app: &mut HammerProApp) -> bool {

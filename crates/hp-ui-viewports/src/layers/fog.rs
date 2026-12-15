@@ -61,6 +61,17 @@ struct FogLayer {
     entries: Vec<Entry>,
     global_warning: Option<String>,
     warning_key: Option<WarningKey>,
+    warning_since: f64,
+}
+
+pub const WARNING_SECONDS: f64 = 6.0;
+const WARNING_FADE: f64 = 1.0;
+
+pub fn warning_alpha(age: f64) -> f32 {
+    if !(0.0..WARNING_SECONDS).contains(&age) {
+        return 0.0;
+    }
+    ((WARNING_SECONDS - age) / WARNING_FADE).clamp(0.0, 1.0) as f32
 }
 
 type WarningKey = (u64, bool, Option<Id>, hp_app::i18n::Lang);
@@ -224,7 +235,11 @@ impl OverlayLayer for FogLayer {
             hp_app::i18n::lang(),
         );
         if self.warning_key != Some(warning_key) {
-            self.global_warning = global_warning(state);
+            let next = global_warning(state);
+            if next.is_some() && next != self.global_warning {
+                self.warning_since = state.frame.time;
+            }
+            self.global_warning = next;
             self.warning_key = Some(warning_key);
         }
         if !self.on {
@@ -261,13 +276,19 @@ impl OverlayLayer for FogLayer {
             return;
         }
         if let Some(w) = &self.global_warning {
-            crate::paint::text_pill(
-                painter,
-                view.rect.left_bottom() + vec2(64.0, -10.0),
-                Align2::LEFT_BOTTOM,
-                w.clone(),
-                WARN,
-            );
+            let alpha = warning_alpha(state.frame.time - self.warning_since);
+            if alpha > 0.0 {
+                let mut painter = painter.clone();
+                painter.multiply_opacity(alpha);
+                crate::paint::text_pill(
+                    &painter,
+                    view.rect.left_bottom() + vec2(64.0, -10.0),
+                    Align2::LEFT_BOTTOM,
+                    w.clone(),
+                    WARN,
+                );
+                painter.ctx().request_repaint_after(std::time::Duration::from_millis(100));
+            }
         }
         let eye = view.cam3d.pos;
         let forward = view.cam3d.forward();
@@ -392,6 +413,9 @@ mod tests {
         let mut state = hp_app::testing::test_state();
         state.settings.render.fog_preview = true;
         assert!(global_warning(&state).is_none(), "no controller");
+        assert_eq!(warning_alpha(0.0), 1.0);
+        assert!(warning_alpha(WARNING_SECONDS - 0.5) > 0.0 && warning_alpha(WARNING_SECONDS - 0.5) < 1.0);
+        assert_eq!(warning_alpha(WARNING_SECONDS + 1.0), 0.0, "the notice goes away by itself");
         let c = state
             .doc
             .create_point_entity("env_fog_controller", DVec3::ZERO, &[("targetname".to_owned(), "f".to_owned())])

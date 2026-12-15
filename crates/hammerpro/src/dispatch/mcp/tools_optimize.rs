@@ -98,6 +98,19 @@ domain! { "optimization";
             "indices": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "maxItems": 1000, "description": "Indices of the suggestions to place." },
             "include_open": boolean("Also suggest doorless openings (default true)."),
         }, [];
+    preview_auto_optimizations: Read, "Preview automatic optimizations",
+        "What the optimization options of the compile would do to the map as it is now, without compiling or changing \
+        it: the static props -mergestaticprops would merge (groups with their prop ids and bounds), the func_occluder \
+        -autooccluders would put on walls (with the props each hides) and -terrainoccluders inside displacement terrain \
+        (up to -occludermax), and the static props -autofade would give fade distances (minus -autofadeskip and \
+        hp_nofade props). The result is also drawn in the views (Optimize window, Automatic compile optimizations). \
+        Automatic hints are measured with real compiles and are not previewed: use suggest_hint_brushes.",
+        {
+            "occluder_max": integer("Most occluders (default: -occludermax of the compile settings, or 16).", 1, 128),
+            "fade_skip": string("Models never faded, separated by ; (default: -autofadeskip of the compile settings)."),
+            "limit": integer("Items returned (default 200).", 1, 5000),
+            "show": boolean("Draw the result in the views (default true)."),
+        }, [];
     audit_lights: Edit, "Audit lights",
         "Check that the lights are coherent: lights with no lamp near them, lamp props, light textures and sprites \
         with no light, lights inside brushes or props, lights of identical lamps with a different colour or \
@@ -270,6 +283,71 @@ fn spawn(tool: &'static str, state: &AppState, args: String, doors: bool, o: Opt
             (ToolResult::error(format!("{tool}: the analysis stopped (see the Hammer Pro log)")), None)
         }
     })
+}
+
+fn preview_auto_optimizations(state: &mut AppState, a: &Args<'_>) -> R<Outcome> {
+    let setting = |flag: &str| {
+        state
+            .settings
+            .compile
+            .bsp_flag_choices
+            .iter()
+            .find(|(k, c)| k.eq_ignore_ascii_case(flag) && c.on)
+            .map(|(_, c)| c.value.trim().to_owned())
+    };
+    let occluder_max = match a.opt_u64("occluder_max", 1, 128)? {
+        Some(v) => v as usize,
+        None => setting("-occludermax").and_then(|v| v.parse().ok()).unwrap_or(crate::bspc_optimize::OCCLUDER_MAX),
+    };
+    let skip = match a.opt_str("fade_skip", 4096)? {
+        Some(s) => s.to_owned(),
+        None => setting("-autofadeskip").unwrap_or_default(),
+    };
+    let limit = a.opt_u64("limit", 1, 5000)?.unwrap_or(200) as usize;
+    let show = a.opt_bool("show")?.unwrap_or(true);
+    let map = state.doc.to_map();
+    let fs = state.assets.fs().cloned();
+    let revision = state.doc.revision();
+    let on: Vec<(&'static str, bool)> = hp_app::runtime::AutoKind::ALL
+        .iter()
+        .map(|k| (k.id(), setting(k.flag()).is_some()))
+        .collect();
+    Ok(Worker::spawn_then("preview_auto_optimizations", move || {
+        let items = hp_editor::background::run(|| {
+            crate::dispatch::health::auto_preview::compute(&map, fs.as_ref(), occluder_max, &skip)
+        });
+        let counts: serde_json::Map<String, Value> = hp_app::runtime::AutoKind::ALL
+            .iter()
+            .map(|k| (k.id().to_owned(), json!(items.iter().filter(|i| i.kind == *k).count())))
+            .collect();
+        let listed: Vec<Value> = items
+            .iter()
+            .take(limit)
+            .map(|i| {
+                json!({
+                    "kind": i.kind.id(),
+                    "bounds": bounds_json(Some(i.bounds)),
+                    "count": i.count,
+                    "ids": i.ids,
+                    "fade": i.fade.map(|(lo, hi)| json!([lo, hi])),
+                })
+            })
+            .collect();
+        let result = ToolResult::json(json!({
+            "counts": counts,
+            "enabled": on.iter().map(|(k, v)| (k.to_string(), json!(v))).collect::<serde_json::Map<_, _>>(),
+            "items": listed,
+            "truncated": items.len() > limit,
+        }));
+        let apply: super::tools::ApplyFn = Box::new(move |state: &mut AppState| {
+            let rt = &mut state.runtime.optimize;
+            rt.auto = Some(std::sync::Arc::new(hp_app::runtime::AutoPreview { revision, items }));
+            rt.auto_show = show;
+            rt.version = rt.version.wrapping_add(1);
+            None
+        });
+        (result, Some(apply))
+    }))
 }
 
 fn optimize_map(state: &mut AppState, a: &Args<'_>) -> R<Outcome> {

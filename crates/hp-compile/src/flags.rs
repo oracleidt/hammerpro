@@ -232,6 +232,12 @@ pub const FLAGS: &[FlagInfo] = &[
     ),
     info(
         StepKind::Bsp,
+        "-autofadeskip",
+        true,
+        "Hammer Pro option: models -autofade never gives fade distances to, separated by ; (a path like models/props_c17/fence01a.mdl, a pattern like models/props_c17/* or a model file name like fence01a). A prop with the key hp_nofade 1 is skipped too.",
+    ),
+    info(
+        StepKind::Bsp,
         "-occludermax",
         true,
         "Hammer Pro option: most func_occluder the automatic occluders may add (16 by default, 1 to 128). Each occluder costs the game a little time every frame, so more is not always faster.",
@@ -464,6 +470,12 @@ pub const FLAGS: &[FlagInfo] = &[
         "-buildcubemaps",
         false,
         "Build cubemaps on compile: render every env_cubemap and the default cubemap from the lit map and write them into the BSP like buildcubemaps, so reflections are right the first time the map loads.",
+    ),
+    info(
+        StepKind::Rad,
+        "-lightmapformat",
+        true,
+        "Like VRAD++: layout of the lighting lump. rgbe (default) writes the colours only; rgbeastyle3 adds after the colours of every light style a block of 4 bytes per luxel, the direction toward the sun (x, y, z) and how much of the sun reaches the luxel (0 to 255), for cascaded shadow map (CSM) addons that replace the baked sun with real time shadows.",
     ),
     info(
         StepKind::Rad,
@@ -756,7 +768,8 @@ pub fn flag_group(step: StepKind, flag: &str) -> FlagGroup {
         | (StepKind::Bsp, "-allowdynamicpropsasstatic" | "-dxlevel" | "-blocksize") => FlagGroup::Geometry,
         (
             StepKind::Bsp,
-            "-fulldetail" | "-forceskyvis" | "-radius_override" | "-nosort" | "-occludermax" | "-mergemax",
+            "-fulldetail" | "-forceskyvis" | "-radius_override" | "-nosort" | "-occludermax" | "-mergemax"
+            | "-autofadeskip",
         ) => FlagGroup::Visibility,
         (StepKind::Bsp, "-luxelscale" | "-minluxelscale" | "-defaultluxelsize" | "-maxlightmapdim" | "-bumpall")
         | (StepKind::Bsp, "-lightifmissing") => FlagGroup::Lightmaps,
@@ -773,7 +786,8 @@ pub fn flag_group(step: StepKind, flag: &str) -> FlagGroup {
         (StepKind::Rad, "-fast" | "-fastambient" | "-luxeldensity") => FlagGroup::Speed,
         (
             StepKind::Rad,
-            "-staticproplighting" | "-staticproppolys" | "-textureshadows" | "-nossprops" | "-propalpha",
+            "-staticproplighting" | "-staticproppolys" | "-textureshadows" | "-nossprops" | "-propalpha"
+            | "-lightmapformat",
         )
         | (StepKind::Rad, "-staticpropsamplescale") => FlagGroup::Props,
         (StepKind::Rad, "-lights" | "-chop" | "-maxchop" | "-dispchop" | "-noskyboxrecurse") => FlagGroup::Lights,

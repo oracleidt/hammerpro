@@ -72,7 +72,7 @@ pub use livelink::{FireForm, LiveLinkRuntime};
 pub use mcp::{McpClientRow, McpRuntime};
 pub use mesh::{DispLoopRequest, EdgeRequest, ErosionDialog, MeshRuntime, TerrainPreview};
 pub use mesh_disp::MeshDispRuntime;
-pub use optimize::{ANALYSIS_PORTALS, OptimizeRuntime};
+pub use optimize::{ANALYSIS_PORTALS, AutoItem, AutoKind, AutoPreview, OptimizeRuntime};
 pub use perf::{
     BenchFrame, BenchRequest, BenchResult, FRAME_PHASES, FramePhases, GpuPasses, LONG_FRAME_MS, LONG_FRAMES_KEPT,
     LOW_END_VRAM, LongFrame, LowEnd, PerfLevel, PerfPlan, PerfRuntime, PerfSample, REDRAW_REASONS, Reflections,

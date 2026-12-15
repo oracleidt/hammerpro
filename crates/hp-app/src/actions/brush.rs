@@ -21,6 +21,7 @@ action_list! { brush_actions {
     ConvertToDetail => "convert_to_detail", Tools, ToolsBrushMisc, sc(CTRL_ALT, Key::D), Ready;
     SelectDetailCandidates => "select_detail_candidates", Tools, ToolsBrushMisc, None, Ready;
     ToggleDetailTint => "toggle_detail_tint", View, ViewDisplay, None, Ready;
+    ToggleOffGrid => "toggle_offgrid", Map, MapGrid, None, Ready;
     CurveEdit => "curve_edit", Tools, ToolsCurves, None, Ready;
     ToolRoad => "tool_road", Tools, ToolsSwitch, None, Ready;
     ToolPipe => "tool_pipe", Tools, ToolsSwitch, None, Ready;
@@ -67,6 +68,7 @@ pub(super) fn enabled(state: &AppState, action: Action) -> Option<bool> {
 pub(super) fn check(state: &AppState, action: Action) -> Option<Check> {
     match action {
         Action::ToggleDetailTint => Some(Check::Toggle(state.settings.brush.detail.tint)),
+        Action::ToggleOffGrid => Some(Check::Toggle(state.settings.view.offgrid_highlight)),
         Action::ToggleExtrudeGrow => Some(Check::Toggle(state.settings.brush.extrude_grow)),
         _ => None,
     }
@@ -103,6 +105,7 @@ pub(super) const TR: TrTable = &[
     ("action.make_3d_skybox", "Make a 3D skybox from the selection", "Créer une skybox 3D depuis la sélection"),
     ("action.bridge_edges", "Bridge two edges", "Relier deux arêtes"),
     ("action.add_trims", "Add trims...", "Ajouter des moulures..."),
+    ("action.toggle_offgrid", "Highlight off-grid brushes", "Surligner les brushes hors grille"),
     ("shell.undo.add_trims", "Add trims", "Ajouter des moulures"),
     ("shell.undo.bridge_edges", "Bridge edges", "Pont entre arêtes"),
     (

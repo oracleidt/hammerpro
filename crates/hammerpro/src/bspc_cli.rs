@@ -556,6 +556,10 @@ pub(crate) fn parse_bspc_args(args: &[String]) -> Result<BspcArgs, String> {
             "-mergestaticprops" => a.optimize.merge_props = true,
             "-autohints" => a.optimize.hints = true,
             "-autofade" => a.optimize.fade = true,
+            "-autofadeskip" => {
+                a.optimize.fade_skip.extend(crate::bspc_optimize::fade_patterns(&value(i, arg)?));
+                i += 1;
+            }
             "-autooccluders" => a.optimize.occluders = true,
             "-terrainoccluders" => a.optimize.terrain_occluders = true,
             "-occludermax" => {
@@ -1159,10 +1163,10 @@ fn optimize_map(
     if o.fade {
         let world = map.world.clone();
         let detail = |types: &[String]| crate::bspc_optimize::detail_size(fs, &world, types, &bounds);
-        let r = crate::bspc_optimize::auto_fade(map, &bounds, &facts, &detail);
+        let r = crate::bspc_optimize::auto_fade(map, &o.fade_skip, &bounds, &facts, &detail);
         say(&format!(
-            "-autofade: {} static props got fade distances ({} already had one, {} too big, {} in the 3D skybox)",
-            r.props, r.kept, r.big, r.skybox
+            "-autofade: {} static props got fade distances ({} already had one, {} too big, {} in the 3D skybox, {} skipped by -autofadeskip or hp_nofade)",
+            r.props, r.kept, r.big, r.skybox, r.skipped
         ));
         if let Some((min, max)) = r.detail {
             say(&format!("-autofade: detail props fade from {min} to {max} units (env_detail_controller added)"));
@@ -1306,10 +1310,12 @@ pub(crate) fn parse_rad_args(args: &[String]) -> Result<RadArgs, String> {
             "-nobuildcubemaps" => opts.cubemaps = Some(false),
             "-lightmapformat" => {
                 let v = args.get(i + 1).map(|v| v.trim().to_ascii_lowercase()).unwrap_or_default();
-                if v != "rgbe" {
-                    r.notes.push(format!(
-                        "Warning: -lightmapformat {v} is not supported by the Hammer Pro compiler yet, the lightmaps are written in the standard format (ignored)"
-                    ));
+                match v.as_str() {
+                    "rgbe" => opts.lightmap_alpha = false,
+                    "rgbeastyle3" => opts.lightmap_alpha = true,
+                    _ => r.notes.push(format!(
+                        "Warning: -lightmapformat {v} is not supported by the Hammer Pro compiler, use rgbe or rgbeastyle3 (the lightmaps are written in the standard format)"
+                    )),
                 }
                 i += 1;
             }
@@ -2149,7 +2155,10 @@ mod tests {
             parse_rad_args(&args("-both -propalpha -cubemapsize 256 -lightmapformat rgbeastyle3 map")).expect("parsed");
         assert!(rad.opts.props.sun_alpha);
         assert_eq!(rad.opts.cubemap_size, Some(256));
-        assert!(rad.notes.iter().any(|n| n.contains("-lightmapformat rgbeastyle3")), "{:?}", rad.notes);
+        assert!(rad.opts.lightmap_alpha, "rgbeastyle3 writes the sun alpha of the lightmaps");
+        assert!(!rad.notes.iter().any(|n| n.contains("-lightmapformat")), "{:?}", rad.notes);
+        let other = parse_rad_args(&args("-both -lightmapformat rgbea map")).expect("parsed");
+        assert!(!other.opts.lightmap_alpha && other.notes.iter().any(|n| n.contains("-lightmapformat rgbea")));
         let merged = parse_bspc_args(&args("-mergestaticprops -mergemax 400 map")).expect("parsed");
         assert_eq!(merged.optimize.merge_max, Some(400));
         assert_eq!(parse_bspc_args(&args("-mergemax 99999 map")).expect("parsed").optimize.merge_max, Some(1024));

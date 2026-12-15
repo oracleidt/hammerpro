@@ -530,7 +530,12 @@ fn compile_once(
                 ent.id
             ));
         }
-        let key_origin = if world_particles { None } else { key(ent, "origin").and_then(parse_vec) };
+        let editor_only = matches!(
+            class.to_ascii_lowercase().as_str(),
+            "func_instance" | "func_instance_parms" | "func_instance_origin" | "func_instance_io_proxy"
+        );
+        let key_origin =
+            if world_particles || editor_only { None } else { key(ent, "origin").and_then(parse_vec) };
         origins_of[ei] = key_origin;
         if areaportal && ent.solids.len() != 1 {
             return Err(CompileError::Failed(format!(

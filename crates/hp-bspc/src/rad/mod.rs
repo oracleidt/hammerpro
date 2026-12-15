@@ -70,6 +70,7 @@ pub struct RadOptions {
     pub raytracing: Option<RayTracing>,
     pub cubemaps: Option<bool>,
     pub cubemap_size: Option<u32>,
+    pub lightmap_alpha: bool,
 }
 
 impl Default for RadOptions {
@@ -100,6 +101,7 @@ impl Default for RadOptions {
             raytracing: None,
             cubemaps: None,
             cubemap_size: None,
+            lightmap_alpha: false,
         }
     }
 }
@@ -659,10 +661,14 @@ fn run_with(
             src.lump_info(lump::LEAFS).map_or(1, |l| l.version),
         )
     };
+    let sun_alpha: Option<Vec<Vec<[u8; 4]>>> = opts.lightmap_alpha.then(|| {
+        use rayon::prelude::*;
+        runner.par(|| faces.par_iter().map(|f| ctx.sun_alpha(f)).collect())
+    });
     drop(colors);
     drop(ctx);
     drop((shadow, surf, surf_info, blockers, occluders, static_props));
-    let layout = output::layout(&faces, &light);
+    let layout = output::layout_with(&faces, &light, sun_alpha.is_some());
     lightmap_room(layout.size as u64, hp_bsp::limits::LIGHTING.max_in(opts.limits))?;
     let faces_lump = output::patch_faces(&map.faces_raw, &layout);
     let raw = |i: usize| src.lump(i).map(|c| c.into_owned()).unwrap_or_default();
@@ -690,7 +696,7 @@ fn run_with(
     let (leafs, leafs_version) = leaf_flags;
     edit.replace_lump_with_version(lump::LEAFS, leafs, leafs_version).map_err(fail)?;
     for (p, &hdr) in passes.iter().enumerate() {
-        let data = runner.par(|| output::lighting(&faces, &light, &layout, p));
+        let data = runner.par(|| output::lighting_with(&faces, &light, &layout, p, sun_alpha.as_deref()));
         let (faces_i, light_i, wl_i, idx_i, amb_i) = if hdr {
             (lump::FACES_HDR, lump::LIGHTING_HDR, 54, lump::LEAF_AMBIENT_INDEX_HDR, lump::LEAF_AMBIENT_LIGHTING_HDR)
         } else {

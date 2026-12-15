@@ -1451,6 +1451,11 @@ pub const TR: TrTable = &[
         "Option de Hammer Pro : la compilation mesure les brushes hint que l'optimiseur propose et n'ajoute que ceux qui baissent les totaux de visibilité (le VMF n'est pas modifié). Plus lent : une compilation de plus avec la visibilité rapide par candidat, 3 minutes au plus. Demande la visibilité.",
     ),
     (
+        "compile.flag.autofadeskip",
+        "Hammer Pro option: models -autofade never gives fade distances to, separated by ; (a path like models/props_c17/fence01a.mdl, a pattern like models/props_c17/* or a model file name like fence01a). A prop with the key hp_nofade 1 is skipped too.",
+        "Option de Hammer Pro : les modèles auxquels -autofade ne donne jamais de distances de fondu, séparés par ; (un chemin comme models/props_c17/fence01a.mdl, un motif comme models/props_c17/* ou un nom de fichier de modèle comme fence01a). Un prop avec la clé hp_nofade 1 est ignoré aussi.",
+    ),
+    (
         "compile.flag.autofade",
         "Hammer Pro option: static props without fade distances get them from their size (small props fade earlier, at most 4000 units; big props and the 3D skybox are left alone), and detail props get a fade from their size when the map has no env_detail_controller.",
         "Option de Hammer Pro : les props statiques sans distances de fondu en reçoivent selon leur taille (les petits props disparaissent plus tôt, au plus 4000 unités ; les gros props et la skybox 3D ne sont pas touchés), et les props de détail reçoivent un fondu selon leur taille quand la map n'a pas d'env_detail_controller.",
@@ -1662,6 +1667,11 @@ pub const TR: TrTable = &[
         "compile.flag.rtnoreflections",
         "Ray tracing: no ray traced cubemaps (the cubemaps stay placeholders until buildcubemaps runs in game).",
         "Ray tracing : pas de cubemaps ray tracées (les cubemaps restent des textures provisoires jusqu'à buildcubemaps en jeu).",
+    ),
+    (
+        "compile.flag.lightmapformat",
+        "Like VRAD++: layout of the lighting lump. rgbe (default) writes the colours only; rgbeastyle3 adds after the colours of every light style a block of 4 bytes per luxel, the direction toward the sun (x, y, z) and how much of the sun reaches the luxel (0 to 255), for cascaded shadow map (CSM) addons that replace the baked sun with real time shadows.",
+        "Comme VRAD++ : disposition du lump d'éclairage. rgbe (par défaut) écrit seulement les couleurs ; rgbeastyle3 ajoute après les couleurs de chaque style de lumière un bloc de 4 octets par luxel, la direction du soleil (x, y, z) et la part du soleil qui atteint le luxel (0 à 255), pour les addons d'ombres en cascade (CSM) qui remplacent le soleil précalculé par des ombres en temps réel.",
     ),
     (
         "compile.flag.propalpha",

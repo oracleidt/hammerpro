@@ -40,6 +40,7 @@ pub(crate) struct OptimizeArgs {
     pub(crate) merge_props: bool,
     pub(crate) hints: bool,
     pub(crate) fade: bool,
+    pub(crate) fade_skip: Vec<String>,
     pub(crate) occluders: bool,
     pub(crate) occluder_max: Option<usize>,
     pub(crate) merge_max: Option<usize>,
@@ -217,11 +218,54 @@ pub(crate) struct FadeReport {
     pub(crate) kept: usize,
     pub(crate) skybox: usize,
     pub(crate) big: usize,
+    pub(crate) skipped: usize,
     pub(crate) detail: Option<(f64, f64)>,
+}
+
+pub(crate) fn fade_patterns(text: &str) -> Vec<String> {
+    text.split([';', ','])
+        .map(|p| p.trim().replace('\\', "/").to_ascii_lowercase())
+        .filter(|p| !p.is_empty())
+        .collect()
+}
+
+fn glob(pattern: &str, text: &str) -> bool {
+    let (p, t) = (pattern.as_bytes(), text.as_bytes());
+    let (mut pi, mut ti, mut star, mut mark) = (0usize, 0usize, None, 0usize);
+    while ti < t.len() {
+        if pi < p.len() && (p[pi] == b'?' || p[pi] == t[ti]) {
+            pi += 1;
+            ti += 1;
+        } else if pi < p.len() && p[pi] == b'*' {
+            star = Some(pi);
+            pi += 1;
+            mark = ti;
+        } else if let Some(s) = star {
+            pi = s + 1;
+            mark += 1;
+            ti = mark;
+        } else {
+            return false;
+        }
+    }
+    p[pi..].iter().all(|c| *c == b'*')
+}
+
+pub(crate) fn fade_skipped(e: &Entity, patterns: &[String]) -> bool {
+    if e.get("hp_nofade").is_some_and(|v| v.trim() == "1") {
+        return true;
+    }
+    let model = e.get("model").unwrap_or("").trim().replace('\\', "/").to_ascii_lowercase();
+    !model.is_empty()
+        && patterns.iter().any(|p| {
+            let p = if p.contains('/') || p.contains('*') { p.clone() } else { format!("*/{p}") };
+            glob(&p, &model) || glob(&p, model.trim_end_matches(".mdl"))
+        })
 }
 
 pub(crate) fn auto_fade(
     map: &mut Map,
+    skip: &[String],
     bounds: &dyn Fn(&str) -> Option<(DVec3, DVec3)>,
     facts: &dyn Fn(&str) -> MaterialFacts,
     detail_size: &dyn Fn(&[String]) -> Option<f64>,
@@ -231,6 +275,10 @@ pub(crate) fn auto_fade(
     for e in map.entities.iter_mut().filter(|e| e.classname.eq_ignore_ascii_case("prop_static")) {
         if !unset(e.get("fademaxdist")) || e.get("screenspacefade").is_some_and(|v| v.trim() == "1") {
             report.kept += 1;
+            continue;
+        }
+        if fade_skipped(e, skip) {
+            report.skipped += 1;
             continue;
         }
         let Some(b) = prop_box(e, bounds) else { continue };
@@ -592,6 +640,74 @@ pub(crate) fn add_occluders(map: &mut Map, list: &[Occluder]) -> usize {
 }
 
 const MERGE_IGNORED_KEYS: [&str; 6] = ["origin", "angles", "model", "hammerid", "modelscale", "uniformscale"];
+
+pub(crate) struct PreviewInputs<'a> {
+    pub(crate) bounds: &'a dyn Fn(&str) -> Option<(DVec3, DVec3)>,
+    pub(crate) facts: &'a dyn Fn(&str) -> MaterialFacts,
+    pub(crate) materials: &'a dyn Fn(&Entity) -> Option<String>,
+    pub(crate) occluder_max: usize,
+    pub(crate) fade_skip: Vec<String>,
+}
+
+fn prop_aabb(e: &Entity, bounds: &dyn Fn(&str) -> Option<(DVec3, DVec3)>) -> Option<Aabb> {
+    let b = prop_box(e, bounds).or_else(|| e.origin().filter(|o| o.is_finite()).map(|o| PropBox { center: o, radius: 16.0 }))?;
+    Some(Aabb::new(b.center - DVec3::splat(b.radius), b.center + DVec3::splat(b.radius)))
+}
+
+pub(crate) fn preview_auto(map: &Map, input: &PreviewInputs<'_>) -> Vec<hp_app::runtime::AutoItem> {
+    use hp_app::runtime::{AutoItem, AutoKind};
+    let mut out = Vec::new();
+    let solids = blockers(map, input.facts);
+    let mut group_of = |e: &Entity| -> Option<String> {
+        let key = merge_key(e)?;
+        let model = model_of(e)?;
+        let mats = (input.materials)(e)?;
+        Some(format!("{key}|{model}|{mats}"))
+    };
+    for cluster in merge_clusters(map, &mut group_of, &solids).into_iter().take(MERGE_MODELS_LIMIT) {
+        let mut b = Aabb::EMPTY;
+        let mut ids = Vec::new();
+        for &i in &cluster {
+            let e = &map.entities[i];
+            if let Some(a) = prop_aabb(e, input.bounds) {
+                b = b.union(&a);
+            }
+            ids.push(e.id);
+        }
+        if !b.is_empty() {
+            out.push(AutoItem { kind: AutoKind::MergedProps, bounds: b, count: cluster.len(), ids, fade: None });
+        }
+    }
+    let max = input.occluder_max.clamp(1, OCCLUDER_LIMIT);
+    let walls = plan_occluders(map, input.bounds, input.facts, max);
+    let left = max.saturating_sub(walls.len());
+    for o in walls {
+        out.push(AutoItem { kind: AutoKind::Occluder, bounds: o.slab, count: o.props, ids: Vec::new(), fade: None });
+    }
+    if left > 0 {
+        for o in plan_terrain_occluders(map, left) {
+            out.push(AutoItem { kind: AutoKind::TerrainOccluder, bounds: o.slab, count: 0, ids: Vec::new(), fade: None });
+        }
+    }
+    let mut faded = map.clone();
+    auto_fade(&mut faded, &input.fade_skip, input.bounds, input.facts, &|_| None);
+    for (before, after) in map.entities.iter().zip(&faded.entities) {
+        if before.get("fademaxdist") == after.get("fademaxdist") {
+            continue;
+        }
+        let num = |k: &str| after.get(k).and_then(|v| v.trim().parse::<f64>().ok()).unwrap_or(0.0);
+        if let Some(b) = prop_aabb(after, input.bounds) {
+            out.push(AutoItem {
+                kind: AutoKind::Fade,
+                bounds: b,
+                count: 1,
+                ids: vec![after.id],
+                fade: Some((num("fademindist"), num("fademaxdist"))),
+            });
+        }
+    }
+    out
+}
 
 pub(crate) fn merge_key(e: &Entity) -> Option<String> {
     if !e.classname.eq_ignore_ascii_case("prop_static") || e.hidden || model_of(e).is_none() {
@@ -1140,7 +1256,17 @@ mod tests {
             props: vec![("origin".to_owned(), "10000 0 0".to_owned())],
             ..Entity::default()
         });
-        let r = auto_fade(&mut map, &sized, &by_name, &|_| None);
+        let mut skipped = map.clone();
+        skipped.entities[0].set("hp_nofade", "1");
+        let r = auto_fade(&mut skipped, &fade_patterns("models/building.mdl"), &sized, &by_name, &|_| None);
+        assert_eq!(r.skipped, 2, "hp_nofade 1 and a listed model keep their props as they are");
+        assert!(skipped.entities[0].get("fademaxdist").is_none());
+        let mut listed = map.clone();
+        let r = auto_fade(&mut listed, &fade_patterns(" models/*.MDL ; "), &sized, &by_name, &|_| None);
+        assert_eq!((r.props, r.skipped), (0, 4), "a pattern skips every matching model");
+        let r = auto_fade(&mut map.clone(), &fade_patterns("crate"), &sized, &by_name, &|_| None);
+        assert_eq!(r.skipped, 1, "a bare name matches the model file");
+        let r = auto_fade(&mut map, &[], &sized, &by_name, &|_| None);
         assert_eq!((r.props, r.kept, r.big, r.skybox), (2, 1, 1, 1));
         let max = |i: usize| map.entities[i].get("fademaxdist").and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0);
         assert!(max(0) > 0.0 && max(0) < max(1), "small props fade earlier");
@@ -1151,6 +1277,34 @@ mod tests {
         assert!(min > 0.0 && min < max(0));
         assert_eq!(fade_for_detail(16.0), Some((300.0, 500.0)));
         assert_eq!(fade_for_detail(200.0).map(|f| f.1), Some(DETAIL_FADE_MAX));
+    }
+
+    #[test]
+    fn the_preview_lists_merged_groups_and_fades_without_touching_the_map() {
+        let mut map = Map::default();
+        for (i, x) in [0.0, 40.0, 80.0].into_iter().enumerate() {
+            map.entities.push(prop(20 + i as u32, [x, 0.0, 0.0], "models/can.mdl", &[]));
+        }
+        map.entities.push(prop(30, [2000.0, 0.0, 0.0], "models/crate.mdl", &[]));
+        let before = map.clone();
+        let mats = |_: &Entity| Some(String::new());
+        let input = PreviewInputs {
+            bounds: &sized,
+            facts: &by_name,
+            materials: &mats,
+            occluder_max: OCCLUDER_MAX,
+            fade_skip: fade_patterns("crate"),
+        };
+        let items = preview_auto(&map, &input);
+        assert_eq!(map, before, "the preview never changes the map");
+        use hp_app::runtime::AutoKind;
+        let merged: Vec<_> = items.iter().filter(|i| i.kind == AutoKind::MergedProps).collect();
+        assert_eq!(merged.len(), 1);
+        assert_eq!((merged[0].count, merged[0].ids.clone()), (3, vec![20, 21, 22]));
+        assert!(merged[0].bounds.min.x <= -4.0 && merged[0].bounds.max.x >= 84.0, "the group spans the three cans");
+        let fades: Vec<_> = items.iter().filter(|i| i.kind == AutoKind::Fade).collect();
+        assert_eq!(fades.len(), 3, "the cans fade, the skipped crate does not");
+        assert!(fades.iter().all(|f| f.fade.is_some_and(|(lo, hi)| lo > 0.0 && hi > lo)));
     }
 
     #[test]

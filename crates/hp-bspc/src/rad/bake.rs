@@ -752,6 +752,34 @@ impl Ctx<'_> {
         LuxelSamples { centers, pieces, dark, samples }
     }
 
+    pub(crate) fn sun_alpha(&self, f: &LitFace) -> Vec<[u8; 4]> {
+        let lux = f.luxels();
+        let Some(sun) = self.lights.list.iter().find(|l| l.kind == Kind::Sun) else {
+            return vec![super::output::NO_SUN; lux];
+        };
+        let toward = -sun.normal;
+        let count = if self.lights.sun_extent > 0.0 { self.sun_dirs.len().max(1) } else { 1 };
+        let LuxelSamples { samples, .. } = self.luxel_samples(f);
+        samples
+            .iter()
+            .map(|s| {
+                let Some(sp) = s else { return super::output::sun_texel(toward, 0.0) };
+                if sp.normals[0].dot(toward) <= 0.0 {
+                    return super::output::sun_texel(toward, 0.0);
+                }
+                let mut seen = 0.0f32;
+                for k in 0..count {
+                    let mut dir = toward;
+                    if k > 0 {
+                        dir = (dir + self.sun_dirs[k] * self.lights.sun_extent).normalize_or(dir);
+                    }
+                    seen += self.sees_sky(sp.pos, dir);
+                }
+                super::output::sun_texel(toward, seen / count as f32)
+            })
+            .collect()
+    }
+
     pub fn direct(&self, f: &LitFace) -> FaceLight {
         let nn = if f.bump { 4 } else { 1 };
         let lux = f.luxels();

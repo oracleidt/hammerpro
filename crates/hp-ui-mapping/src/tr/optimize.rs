@@ -9,6 +9,71 @@ pub const TR: TrTable = &[
     ),
     ("optimize.refresh", "Refresh", "Actualiser"),
     (
+        "optimize.auto.title",
+        "Automatic compile optimizations",
+        "Optimisations automatiques de la compilation",
+    ),
+    (
+        "optimize.auto.intro",
+        "What the optimization options of the compile would do to this map, drawn in the views: the static props merged into one model, the func_occluder put on walls and inside displacement terrain, the static props given fade distances. Nothing is changed in the map.",
+        "Ce que feraient les options d'optimisation de la compilation sur cette map, dessiné dans les vues : les props statiques fusionnés en un modèle, les func_occluder posés sur les murs et dans le terrain en déplacements, les props statiques qui reçoivent des distances de fondu. Rien n'est modifié dans la map.",
+    ),
+    (
+        "optimize.auto.preview",
+        "Preview",
+        "Aperçu",
+    ),
+    (
+        "optimize.auto.preview_tip",
+        "Work out the automatic optimizations of the compile for the map as it is now (in the background)",
+        "Calculer les optimisations automatiques de la compilation pour la map telle qu'elle est (en arrière-plan)",
+    ),
+    (
+        "optimize.auto.show",
+        "Show in the views",
+        "Afficher dans les vues",
+    ),
+    (
+        "optimize.auto.count",
+        "{0}: {1}",
+        "{0} : {1}",
+    ),
+    (
+        "optimize.auto.merged",
+        "Merged prop groups",
+        "Groupes de props fusionnés",
+    ),
+    (
+        "optimize.auto.occluder",
+        "Occluders on walls",
+        "Occluders sur les murs",
+    ),
+    (
+        "optimize.auto.terrain",
+        "Occluders in terrain",
+        "Occluders dans le terrain",
+    ),
+    (
+        "optimize.auto.fade",
+        "Props given a fade",
+        "Props avec un fondu",
+    ),
+    (
+        "optimize.auto.on",
+        "on",
+        "activé",
+    ),
+    (
+        "optimize.auto.off",
+        "off in the compile settings",
+        "désactivé dans les réglages de compilation",
+    ),
+    (
+        "optimize.auto.hints",
+        "Automatic hints (-autohints) are measured with real compiles, so they are not previewed here: the Hints topic below shows the candidates, and the compile log lists the ones added.",
+        "Les hints automatiques (-autohints) sont mesurés par de vraies compilations, ils ne sont donc pas prévisualisés ici : le sujet Hints plus bas montre les candidats, et le journal de compilation liste ceux qui sont ajoutés.",
+    ),
+    (
         "optimize.refresh_tip",
         "Compile the visibility of the current map in the background and check it again",
         "Compiler la visibilité de la map actuelle en arrière-plan et la vérifier à nouveau",

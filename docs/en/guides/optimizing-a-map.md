@@ -100,6 +100,10 @@ The checks:
 | Cubemaps | Rooms with reflective materials and no cubemap that sees them, faces taking the cubemap of another room or one behind a wall, faces far from their cubemap, cubemaps inside brushes, in the void, at floor level, too close together, too big or too small, too many cubemaps. Fixes are placed with the [Cubemaps tool](../features/cubemaps.md). |
 | Overlays | Overlays on more than 16 brush faces (more than 64 is refused by the engine) and overlays listing faces their rectangle does not touch. **Fix** and **Fix all overlays** trim the face lists and split the overlays over the limit. |
 
+### Automatic compile optimizations
+
+The section **Automatic compile optimizations** of the window shows what the optimization options of the compile would do to the map as it is now, without compiling: press **Preview** and the views draw the static props `-mergestaticprops` would merge (orange boxes around each group), the `func_occluder` `-autooccluders` would put on walls (purple) and `-terrainoccluders` inside displacement terrain (green), and the static props `-autofade` would give fade distances (blue). The legend gives the count of each and says whether the option is on in the compile settings. **Show in the views** hides or shows the boxes. Automatic hints (`-autohints`) are measured with real compiles, so they are not previewed: the Hints topic shows the candidates and the compile log lists the ones added. MCP: `preview_auto_optimizations`.
+
 ## With an AI assistant (MCP)
 
 The same checks are MCP tools, and there they can apply the fixes (one undo step each, named `MCP: <tool>`):

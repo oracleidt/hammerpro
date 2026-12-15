@@ -1037,6 +1037,10 @@ fn no_physics_displacements_have_no_collision_mesh() {
 }
 
 fn sun_yard(sun_keys: &[(&str, &str)]) -> Vec<u8> {
+    sun_yard_with(sun_keys, &RadOptions { bounces: 0, ..quick() })
+}
+
+fn sun_yard_with(sun_keys: &[(&str, &str)], opts: &RadOptions) -> Vec<u8> {
     let mut id = 1;
     let (w, sky) = ("DEV/DEV_MEASUREGENERIC01B", "TOOLS/TOOLSSKYBOX");
     let b = |id: &mut u32, lo: [f64; 3], hi: [f64; 3], m: &str| {
@@ -1057,7 +1061,51 @@ fn sun_yard(sun_keys: &[(&str, &str)]) -> Vec<u8> {
          entity\n{{\n\t\"id\" \"601\"\n\t\"classname\" \"info_player_start\"\n\t\"origin\" \"256 256 16\"\n}}\n"
     );
     let bsp = compile_vmf(&text);
-    light_bsp(&bsp, &RadOptions { bounces: 0, ..quick() }, &mut |_| {}).expect("light")
+    light_bsp(&bsp, opts, &mut |_| {}).expect("light")
+}
+
+fn sun_alpha_at(bsp: &[u8], p: DVec3, hdr: bool) -> Option<([u8; 4], Vec3A)> {
+    let src = hp_bsp::Bsp::from_vec(bsp.to_vec()).ok()?;
+    let map = MapData::read(&src).ok()?;
+    let light = src.lump(if hdr { lump::LIGHTING_HDR } else { lump::LIGHTING }).ok()?.into_owned();
+    let faces = src.lump(if hdr { lump::FACES_HDR } else { lump::FACES }).ok()?.into_owned();
+    for f in lit_faces(&map, 45.0).into_iter().flatten() {
+        if f.normal.dot(DVec3::Z) < 0.99 || (p.dot(f.normal) - f.poly[0].dot(f.normal)).abs() > 0.5 {
+            continue;
+        }
+        let c = f.luxel_coords(p);
+        if !inside(&f.poly2, c) {
+            continue;
+        }
+        let ofs = i32_at(&faces, f.face * 56 + 20) as usize;
+        let lux = f.w * f.h;
+        let (s, t) = ((c.x.round() as usize).min(f.w - 1), (c.y.round() as usize).min(f.h - 1));
+        let color = light.get(ofs + (t * f.w + s) * 4..ofs + (t * f.w + s) * 4 + 4)?;
+        let at = ofs + lux * 4 + (t * f.w + s) * 4;
+        let b = light.get(at..at + 4)?;
+        return Some(([b[0], b[1], b[2], b[3]], decode([color[0], color[1], color[2], color[3]])));
+    }
+    None
+}
+
+#[test]
+fn rgbeastyle3_writes_the_sun_visibility_after_the_colors_of_each_style() {
+    let keys = [("angles", "-45 0 0")];
+    let plain = sun_yard(&keys);
+    let alpha = sun_yard_with(&keys, &RadOptions { bounces: 0, lightmap_alpha: true, ..quick() });
+    for hdr in [false, true] {
+        let (lit, lit_color) = sun_alpha_at(&alpha, DVec3::new(-80.0, 0.0, 0.0), hdr).expect("lit floor");
+        let (shade, _) = sun_alpha_at(&alpha, DVec3::new(80.0, 0.0, 0.0), hdr).expect("shadow");
+        assert!(lit[3] > 240, "the sun reaches the open floor: {lit:?}");
+        assert!(shade[3] < 15, "the pillar shades the floor behind it: {shade:?}");
+        let toward = DVec3::new(-1.0, 0.0, 1.0).normalize();
+        let dir = DVec3::new(f64::from(lit[0]), f64::from(lit[1]), f64::from(lit[2])) / 127.5 - DVec3::ONE;
+        assert!(dir.normalize().dot(toward) > 0.98, "the first bytes point at the sun: {dir}");
+        let reference = luxel_at(&plain, DVec3::new(-80.0, 0.0, 0.0), DVec3::Z, hdr).expect("plain");
+        assert!((lit_color - reference).length() < reference.length() * 0.02 + 0.5, "the colours stay where they were");
+    }
+    let size = |b: &[u8], id| hp_bsp::Bsp::from_vec(b.to_vec()).unwrap().lump(id).unwrap().len();
+    assert!(size(&alpha, lump::LIGHTING) > size(&plain, lump::LIGHTING), "an alpha block per style");
 }
 
 #[test]

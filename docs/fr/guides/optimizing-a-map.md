@@ -100,6 +100,10 @@ Les vérifications :
 | Cubemaps | Pièces avec des matériaux réfléchissants et aucun cubemap qui les voit, faces qui prennent le cubemap d'une autre pièce ou derrière un mur, faces loin de leur cubemap, cubemaps dans des brushes, dans le vide, au ras du sol, trop proches, trop grands ou trop petits, trop de cubemaps. Les corrections se placent avec l'[outil Cubemaps](../features/cubemaps.md). |
 | Overlays | Overlays sur plus de 16 faces de brush (au delà de 64 le moteur les refuse) et overlays qui listent des faces que leur rectangle ne touche pas. **Corriger** et **Corriger tous les overlays** rognent les listes de faces et découpent les overlays au delà de la limite. |
 
+### Optimisations automatiques de la compilation
+
+La section **Optimisations automatiques de la compilation** de la fenêtre montre ce que feraient les options d'optimisation de la compilation sur la map telle qu'elle est, sans compiler : appuyez sur **Aperçu** et les vues dessinent les props statiques que `-mergestaticprops` fusionnerait (boîtes orange autour de chaque groupe), les `func_occluder` que `-autooccluders` poserait sur les murs (violet) et `-terrainoccluders` dans le terrain en déplacements (vert), et les props statiques auxquels `-autofade` donnerait des distances de fondu (bleu). La légende donne le nombre de chacun et indique si l'option est active dans les réglages de compilation. **Afficher dans les vues** masque ou montre les boîtes. Les hints automatiques (`-autohints`) sont mesurés par de vraies compilations, ils ne sont donc pas prévisualisés : le sujet Hints montre les candidats et le journal de compilation liste ceux qui sont ajoutés. MCP : `preview_auto_optimizations`.
+
 ## Avec un assistant IA (MCP)
 
 Les mêmes vérifications sont des outils MCP, et là elles peuvent appliquer les corrections (une étape d'annulation chacune, nommée `MCP: <outil>`) :

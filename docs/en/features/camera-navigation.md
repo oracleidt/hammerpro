@@ -56,6 +56,10 @@ You do not have to leave mouselook to work on the brush you look at:
 - While the cursor is free, `Alt` is not passed to the tool (an `Alt` click is a plain click).
 - Through MCP: `ui_key` `z` enters mouselook, `ui_click` at the center of the 3D view clicks at the crosshair; `ui_drag` with `mods` `["alt"]` drags with the cursor free.
 
+### Shortcuts while flying
+
+While you fly (mouselook `Z`, or a mouse button held in the 3D view), the keyboard shortcuts keep working: `H` hides the selection, `Ctrl+T` ties it to an entity, `Ctrl+G` groups, `Delete`, `Ctrl+C`, `Ctrl+V` and so on. Only the keys the camera uses stay with the camera when they are pressed alone or with `Shift`: the movement keys (W A S D, Z Q S D on AZERTY), up and down (E, Q or A), `Space`, the arrows and Page Up/Page Down. With `Ctrl` or `Alt` those keys run their shortcut too.
+
 ### Keyboard layout (camera keys)
 
 **Camera keys** on the **Viewports** settings page decides which keys fly:

@@ -9,8 +9,38 @@ use crate::game_ui::{
 };
 use crate::jobs::PickTarget;
 
+fn status_line(ui: &mut Ui, state: &AppState) {
+    let (ok, text) = match state.assets.fs() {
+        Some(fs) => {
+            let sources = fs.sources();
+            let on: Vec<_> = sources.iter().filter(|s| s.enabled).collect();
+            let files: usize = on.iter().map(|s| s.file_count).sum();
+            let root = fs.root().map_or_else(String::new, |r| r.display().to_string());
+            (!on.is_empty(), hp_app::tf!("shell.game.status_ok", root, on.len(), files))
+        }
+        None => (false, t!("shell.game.status_missing").to_owned()),
+    };
+    let color = if ok { hp_app::theme::success() } else { hp_app::theme::warning() };
+    egui::Frame::new()
+        .fill(color.gamma_multiply(0.12))
+        .stroke(egui::Stroke::new(1.0, color.gamma_multiply(0.5)))
+        .corner_radius(6)
+        .inner_margin(egui::Margin::symmetric(10, 6))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.label(RichText::new(text).color(color));
+        });
+    ui.add_space(4.0);
+}
+
+fn advanced_in_use(state: &AppState) -> bool {
+    let g = &state.settings.game;
+    !g.custom_texture_dirs.is_empty() || !g.extra_game_dirs.is_empty() || !g.mount_app_ids.is_empty()
+}
+
 pub(super) fn page(ui: &mut Ui, state: &mut AppState, jobs: &mut GameJobs) {
     let ctx = ui.ctx().clone();
+    status_line(ui, state);
     heading(ui, t!("shell.game.game"));
     game_section(ui, state, jobs);
     let gmod = default_is_gmod(state);
@@ -28,28 +58,6 @@ pub(super) fn page(ui: &mut Ui, state: &mut AppState, jobs: &mut GameJobs) {
             state.settings_dirty = true;
         }
     }
-
-    scan_section(ui, state);
-
-    heading(ui, t!("shell.game.custom_dirs"));
-    custom_dirs_list(ui, state, jobs);
-
-    heading(ui, t!("shell.game.extra_dirs"));
-    let (removed, add) = path_list(
-        ui,
-        "hp_shell_extra_dirs",
-        &mut state.settings.game.extra_game_dirs,
-        t!("shell.game.extra_dirs_empty"),
-    );
-    if removed {
-        state.settings_dirty = true;
-    }
-    if add {
-        jobs.pick(&ctx, request(PickTarget::ExtraGameDir, state.settings.game.gmod_root.clone()));
-    }
-
-    heading(ui, t!("shell.game.apps"));
-    app_mounts_section(ui, state);
 
     heading(ui, t!("shell.game.fgds"));
     let (out, label) = path_row(
@@ -98,6 +106,35 @@ pub(super) fn page(ui: &mut Ui, state: &mut AppState, jobs: &mut GameJobs) {
         heading(ui, t!("shell.game.testing"));
         bridge_section(ui, state);
     }
+
+    ui.add_space(6.0);
+    egui::CollapsingHeader::new(RichText::new(t!("shell.game.advanced")).strong())
+        .id_salt("hp_shell_game_advanced")
+        .default_open(advanced_in_use(state))
+        .show(ui, |ui| {
+            ui.label(RichText::new(t!("shell.game.advanced_tip")).weak().small());
+            heading(ui, t!("shell.game.custom_dirs"));
+            custom_dirs_list(ui, state, jobs);
+
+            heading(ui, t!("shell.game.extra_dirs"));
+            let (removed, add) = path_list(
+                ui,
+                "hp_shell_extra_dirs",
+                &mut state.settings.game.extra_game_dirs,
+                t!("shell.game.extra_dirs_empty"),
+            );
+            if removed {
+                state.settings_dirty = true;
+            }
+            if add {
+                jobs.pick(&ctx, request(PickTarget::ExtraGameDir, state.settings.game.gmod_root.clone()));
+            }
+
+            heading(ui, t!("shell.game.apps"));
+            app_mounts_section(ui, state);
+
+            scan_section(ui, state);
+        });
 }
 
 fn bridge_section(ui: &mut Ui, state: &mut AppState) {
@@ -143,6 +180,26 @@ fn bridge_section(ui: &mut Ui, state: &mut AppState) {
 
 pub(crate) const TR: TrTable = &[
     ("shell.game.game", "Game", "Jeu"),
+    (
+        "shell.game.status_ok",
+        "Ready: {0}, {1} content sources mounted ({2} files)",
+        "Prêt : {0}, {1} sources de contenu montées ({2} fichiers)",
+    ),
+    (
+        "shell.game.status_missing",
+        "No game content mounted: choose the game and its folder below, or press Detect",
+        "Aucun contenu de jeu monté : choisissez le jeu et son dossier ci-dessous, ou appuyez sur Détecter",
+    ),
+    (
+        "shell.game.advanced",
+        "Advanced content sources",
+        "Sources de contenu avancées",
+    ),
+    (
+        "shell.game.advanced_tip",
+        "Only needed for content outside the game: your own texture and model folders, other mod folders, other Steam games, and the content index that makes searches fast.",
+        "Utile seulement pour du contenu hors du jeu : vos dossiers de textures et de modèles, d'autres dossiers de mods, d'autres jeux Steam, et l'index de contenu qui rend les recherches rapides.",
+    ),
     (
         "shell.game.searching_games",
         "Searching the Steam libraries for games...",

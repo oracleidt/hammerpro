@@ -56,6 +56,10 @@ Inutile de quitter la vue souris pour travailler sur le brush que vous regardez 
 - Tant que le curseur est libre, `Alt` n'est pas transmis à l'outil (un clic avec `Alt` est un clic simple).
 - Par MCP : `ui_key` `z` entre en vue souris, `ui_click` au centre de la vue 3D clique sous le viseur ; `ui_drag` avec `mods` `["alt"]` glisse avec le curseur libre.
 
+### Raccourcis en vol
+
+Pendant le vol (vue souris `Z`, ou un bouton de la souris maintenu dans la vue 3D), les raccourcis clavier restent actifs : `H` cache la sélection, `Ctrl+T` la lie à une entité, `Ctrl+G` groupe, `Suppr`, `Ctrl+C`, `Ctrl+V` et ainsi de suite. Seules les touches de la caméra restent à la caméra quand elles sont pressées seules ou avec `Maj` : les touches de déplacement (Z Q S D en AZERTY, W A S D en QWERTY), monter et descendre (E, A ou Q), `Espace`, les flèches et Page préc./Page suiv. Avec `Ctrl` ou `Alt`, ces touches lancent aussi leur raccourci.
+
 ### Disposition du clavier (touches de la caméra)
 
 **Touches de la caméra**, dans la page **Vues** des paramètres, décide des touches de vol :

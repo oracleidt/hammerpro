@@ -8,7 +8,34 @@ use super::OverlayLayer;
 use crate::overlay::box_lines_on_top;
 
 pub(crate) fn layers() -> Vec<Box<dyn OverlayLayer>> {
-    vec![Box::new(FindingLayer)]
+    vec![Box::new(FindingLayer), Box::new(AutoLayer)]
+}
+
+struct AutoLayer;
+
+pub const AUTO_DRAW_MAX: usize = 4096;
+
+pub fn auto_overlay(state: &AppState, out: &mut Overlay) {
+    let rt = &state.runtime.optimize;
+    let Some(preview) = rt.auto.as_ref().filter(|_| rt.auto_show) else { return };
+    for item in preview.items.iter().take(AUTO_DRAW_MAX).filter(|i| !i.bounds.is_empty()) {
+        box_lines_on_top(out, item.bounds.min, item.bounds.max, item.kind.color());
+    }
+}
+
+impl OverlayLayer for AutoLayer {
+    fn name(&self) -> &'static str {
+        "optimize_auto"
+    }
+
+    fn retained_version(&self, state: &AppState, _view: &ViewInfo) -> Option<u64> {
+        let rt = &state.runtime.optimize;
+        (rt.auto_show && rt.auto.is_some()).then_some(rt.version)
+    }
+
+    fn retained(&self, state: &AppState, _view: &ViewInfo, out: &mut Overlay) {
+        auto_overlay(state, out);
+    }
 }
 
 struct FindingLayer;
@@ -64,6 +91,7 @@ pub fn screenshot_overlay(state: &AppState) -> Overlay {
             }
         }
     }
+    auto_overlay(state, &mut out);
     let selected = rt.report.as_ref().zip(rt.selected).and_then(|(r, i)| r.findings.get(i));
     if rt.show
         && let Some(f) = selected

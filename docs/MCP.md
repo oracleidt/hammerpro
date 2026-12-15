@@ -397,7 +397,7 @@ none, box and gizmo (`X` with the Hammer++ keyboard preset); `get_tool_options` 
 
 <!-- BEGIN TOOL LIST: generated from the registry, see tools_help.rs -->
 
-452 tools. Arguments marked * are required. `get_capabilities` gives the same list with an example call for each tool.
+453 tools. Arguments marked * are required. `get_capabilities` gives the same list with an example call for each tool.
 
 ### Help
 
@@ -909,6 +909,7 @@ none, box and gizmo (`X` with the Hammer++ keyboard preset); `get_tool_options` 
 | `show_visleaves` | Show or hide the visleaves and portals of the last visibility analysis (analyze_visibility or optimize_map) in the 2D and 3D views, coloured per leaf, optionally as a heat map of the triangles drawn from each leaf; look at them with screenshot_view. | `heat`: true or false; `leaf_grid`: true or false; `show`: true or false; `xray`: true or false |
 | `check_areaportals` | Validate every func_areaportal and func_areaportalwindow: one brush, thin, in a narrow opening, touching the world on all four sides, not touching another areaportal, linked to a door that exists with the same start state, and really separating two areas (from a background compile). fix repairs what can be repaired in one undo step (start state, door link, fit to the opening, delete useless ones). | `codes`: list of text; `compile`: true or false; `fix`: true or false |
 | `suggest_areaportals` | Openings that should get an areaportal: door frames without one, and doorless openings that are the only way between two groups of visleaves (from the portals of a background compile), each box fitted exactly to the opening. apply places them (all, or indices) in one undo step; door portals get linked to their door. | `apply`: true or false; `include_open`: true or false; `indices`: list of integer |
+| `preview_auto_optimizations` | What the optimization options of the compile would do to the map as it is now, without compiling or changing it: the static props -mergestaticprops would merge (groups with their prop ids and bounds), the func_occluder -autooccluders would put on walls (with the props each hides) and -terrainoccluders inside displacement terrain (up to -occludermax), and the static props -autofade would give fade distances (minus -autofadeskip and hp_nofade props). The result is also drawn in the views (Optimize window, Automatic compile optimizations). Automatic hints are measured with real compiles and are not previewed: use suggest_hint_brushes. | `fade_skip`: text; `limit`: integer 1 to 5000; `occluder_max`: integer 1 to 128; `show`: true or false |
 | `audit_lights` | Check that the lights are coherent: lights with no lamp near them, lamp props, light textures and sprites with no light, lights inside brushes or props, lights of identical lamps with a different colour or brightness, redundant lights, spot lights aimed into walls, too many switchable lights, a missing light_environment, broken falloff. fix applies the fixes (all, or kinds: unblock, move_to_fixture, add_light, harmonize, merge, delete, falloff, add_sun) in one undo step. | `fix`: true or false; `kinds`: list of text; `limit`: integer 1 to 1000 |
 
 ### Cubemaps

@@ -94,6 +94,10 @@ La grille tourne autour de l'axe de la vue (Z en vue de dessus, Y en vue de face
 
 La vue 2D dessine les lignes mineures et principales selon les axes tournés, coupées à la vue. Les axes de l'origine et les lignes de 1024 unités restent droits, comme les limites de la map. Tous les outils (déplacement, poignées de mise à l'échelle et de redimensionnement, bloc, découpe, sommets, extrusion, chemin, placement d'entités) s'alignent sur le réseau tourné, et **Ctrl + molette** change sa taille comme d'habitude. La rotation est une rotation du réseau dans le plan de la vue : une poignée de redimensionnement de brush aligne son point sur les nœuds tournés.
 
+## Surligner les brushes hors grille
+
+**Map > Grille > Surligner les brushes hors grille** (`toggle_offgrid`, réglage `view.offgrid_highlight`, désactivé par défaut) dessine en orange, dans les vues 2D, chaque arête de brush dont une extrémité n'est pas sur la grille actuelle dans cette vue, pour repérer les brushes mal alignés. Il suit la taille de la grille : en grille 16, un brush décalé de 7 unités est orange, en grille 1 seuls les brushes à coordonnées fractionnaires le sont.
+
 ## Dessin de la grille
 
 | Option | Où | Effet | Défaut |

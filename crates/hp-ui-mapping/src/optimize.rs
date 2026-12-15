@@ -57,6 +57,64 @@ fn impact_label(i: Impact) -> (&'static str, egui::Color32) {
     }
 }
 
+fn auto_label(k: hp_app::runtime::AutoKind) -> &'static str {
+    use hp_app::runtime::AutoKind;
+    match k {
+        AutoKind::MergedProps => t!("optimize.auto.merged"),
+        AutoKind::Occluder => t!("optimize.auto.occluder"),
+        AutoKind::TerrainOccluder => t!("optimize.auto.terrain"),
+        AutoKind::Fade => t!("optimize.auto.fade"),
+    }
+}
+
+fn auto_section(ui: &mut Ui, state: &mut AppState) {
+    egui::CollapsingHeader::new(t!("optimize.auto.title")).id_salt("hp_optimize_auto").default_open(true).show(
+        ui,
+        |ui| {
+            ui.label(RichText::new(t!("optimize.auto.intro")).weak().small());
+            ui.horizontal_wrapped(|ui| {
+                let rt = &mut state.runtime.optimize;
+                if rt.auto_running {
+                    hp_app::widgets::spinner(ui);
+                    ui.label(t!("optimize.running"));
+                } else if ui.button(t!("optimize.auto.preview")).on_hover_text(t!("optimize.auto.preview_tip")).clicked()
+                {
+                    rt.auto_request = true;
+                }
+                if rt.auto.is_some() {
+                    let mut show = rt.auto_show;
+                    if ui.checkbox(&mut show, t!("optimize.auto.show")).changed() {
+                        rt.auto_show = show;
+                        rt.version = rt.version.wrapping_add(1);
+                    }
+                }
+            });
+            let Some(preview) = state.runtime.optimize.auto.clone() else { return };
+            if preview.revision != state.doc.revision() {
+                ui.label(RichText::new(t!("optimize.stale")).color(theme::warning()).small());
+            }
+            for kind in hp_app::runtime::AutoKind::ALL {
+                let on = state
+                    .settings
+                    .compile
+                    .bsp_flag_choices
+                    .iter()
+                    .any(|(k, c)| k.eq_ignore_ascii_case(kind.flag()) && c.on);
+                ui.horizontal(|ui| {
+                    let [r, g, b, _] = kind.color();
+                    let color = egui::Color32::from_rgb((r * 255.0) as u8, (g * 255.0) as u8, (b * 255.0) as u8);
+                    let (rect, _) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
+                    ui.painter().rect_filled(rect, 2.0, color);
+                    ui.label(tf!("optimize.auto.count", auto_label(kind), preview.count(kind)));
+                    let note = if on { t!("optimize.auto.on") } else { t!("optimize.auto.off") };
+                    ui.label(RichText::new(format!("{note} ({})", kind.flag())).weak().small());
+                });
+            }
+            ui.label(RichText::new(t!("optimize.auto.hints")).weak().small());
+        },
+    );
+}
+
 pub fn finding_text(f: &Finding) -> String {
     let key = format!("optimize.f.{}", f.code);
     let template = t!(&key);
@@ -224,6 +282,7 @@ impl OptimizeWindow {
         if let Some(e) = &state.runtime.optimize.error {
             ui.label(RichText::new(tf!("optimize.error", e)).color(theme::error()));
         }
+        auto_section(ui, state);
         let Some(report) = state.runtime.optimize.report.clone() else {
             if !state.runtime.optimize.running {
                 ui.label(RichText::new(t!("optimize.none")).weak());

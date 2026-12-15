@@ -6,7 +6,6 @@ const float4 cBoxMin : register(c0);
 const float4 cBoxMax : register(c1);
 const float4 cOrigin : register(c2);
 const float4 cTint : register(c3);
-const float3 cEyePos : register(c10);
 const float4 cLightScale : register(c30);
 
 struct PS_INPUT
@@ -15,6 +14,7 @@ struct PS_INPUT
     float3 world : TEXCOORD1;
     float3 normal : TEXCOORD2;
     float fade : TEXCOORD3;
+    float3 eye : TEXCOORD4;
 };
 
 float BoxExit(float3 p, float3 d)
@@ -36,7 +36,7 @@ float3 Refine(float3 p, float3 r, float3 q)
 float4 main(PS_INPUT i) : COLOR
 {
     float3 n = normalize(i.normal);
-    float3 v = normalize(cEyePos - i.world);
+    float3 v = normalize(i.eye);
     float3 r = reflect(-v, n);
     float3 q = i.world + r * BoxExit(i.world, r);
     q = Refine(i.world, r, q);

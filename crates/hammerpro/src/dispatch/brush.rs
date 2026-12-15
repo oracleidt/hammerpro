@@ -58,6 +58,7 @@ const HANDLED: &[Action] = &[
     Action::ConvertToDetail,
     Action::SelectDetailCandidates,
     Action::ToggleDetailTint,
+    Action::ToggleOffGrid,
     Action::CurveEdit,
     Action::RoadEdit,
     Action::MakeHintBrush,
@@ -103,6 +104,11 @@ impl Package for Brush {
             }
             Action::ConvertToDetail => app.make_func_detail(),
             Action::SelectDetailCandidates => app.open_detail_candidates(),
+            Action::ToggleOffGrid => {
+                let v = &mut app.state.settings.view;
+                v.offgrid_highlight = !v.offgrid_highlight;
+                app.state.settings_dirty = true;
+            }
             Action::ToggleDetailTint => {
                 let d = &mut app.state.settings.brush.detail;
                 d.tint = !d.tint;

@@ -19,6 +19,7 @@ mod bspc_optimize {
         pub(crate) merge_props: bool,
         pub(crate) hints: bool,
         pub(crate) fade: bool,
+        pub(crate) fade_skip: Vec<String>,
         pub(crate) occluders: bool,
         pub(crate) occluder_max: Option<usize>,
         pub(crate) merge_max: Option<usize>,
@@ -67,11 +68,17 @@ mod bspc_optimize {
         pub(crate) kept: usize,
         pub(crate) skybox: usize,
         pub(crate) big: usize,
+        pub(crate) skipped: usize,
         pub(crate) detail: Option<(f64, f64)>,
+    }
+
+    pub(crate) fn fade_patterns(text: &str) -> Vec<String> {
+        text.split([';', ',']).map(|p| p.trim().to_ascii_lowercase()).filter(|p| !p.is_empty()).collect()
     }
 
     pub(crate) fn auto_fade(
         _map: &mut Map,
+        _skip: &[String],
         _bounds: &dyn Fn(&str) -> Option<(DVec3, DVec3)>,
         _facts: &dyn Fn(&str) -> MaterialFacts,
         _detail_size: &dyn Fn(&[String]) -> Option<f64>,

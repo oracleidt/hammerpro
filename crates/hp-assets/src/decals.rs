@@ -12,6 +12,7 @@ use crate::producer::{DerivedBuild, DerivedObject, DerivedProducer, ProducerChan
 const SURFACE_OFFSET: f64 = 0.2;
 const COPLANAR_DIST: f64 = 0.5;
 const INSIDE_EPS: f64 = 0.05;
+const BEHIND_REACH: f64 = 4.0;
 
 pub(crate) fn decal_basis(normal: DVec3) -> (DVec3, DVec3) {
     let n = normal.try_normalize().unwrap_or(DVec3::Z);
@@ -164,13 +165,22 @@ pub(crate) fn project_decal_layers(
             for face in &node.geom.faces {
                 let (n, d) = (face.plane.normal, face.plane.dist);
                 let dist = n.dot(local_origin) - d;
-                if !(-INSIDE_EPS..=max_dist).contains(&dist) || !receives(node, face.side_index) {
+                if dist > max_dist || dist < -BEHIND_REACH.min(max_dist) || !receives(node, face.side_index) {
                     continue;
                 }
-                if best.is_some_and(|(b, _, _)| b <= dist) {
+                let rank = dist.abs();
+                if best.is_some_and(|(b, _, _)| b.abs() <= rank) {
                     continue;
                 }
-                if inside_polygon(local_origin - n * dist, &face.vertices, n) {
+                let center = local_origin - n * dist;
+                let touches = inside_polygon(center, &face.vertices, n) || {
+                    let (s, t) = decal_basis(n);
+                    let (hw, hh) = (size.x * 0.5, size.y * 0.5);
+                    let quad =
+                        vec![center - s * hw - t * hh, center + s * hw - t * hh, center + s * hw + t * hh, center - s * hw + t * hh];
+                    !clip_polygon(quad, &face.vertices, n).is_empty()
+                };
+                if touches {
                     let normal = m.transform_vector3(n).normalize_or_zero();
                     let on_plane = m.transform_point3(n * d);
                     best = Some((dist, normal, normal.dot(on_plane)));
@@ -412,6 +422,16 @@ mod tests {
         assert!(project_decal(&doc, DVec3::new(0.0, 0.0, 600.0), DVec2::splat(64.0), 1.0).is_none());
         assert!(project_decal(&doc, DVec3::new(96.0, 32.0, 63.0), DVec2::splat(16.0), 1.0).is_none());
         assert!(project_decal(&doc, DVec3::new(0.0, 264.0, 64.0), DVec2::splat(16.0), 1.0).is_none());
+    }
+
+    #[test]
+    fn a_decal_a_little_off_the_wall_or_over_its_edge_still_draws() {
+        let doc = doc();
+        let off = project_decal(&doc, DVec3::new(0.0, 255.0 + 2.0, 64.0), DVec2::splat(32.0), 1.0);
+        assert!(off.is_some_and(|m| (m.normal + DVec3::Y).length() < 1e-9), "a decal one or two units inside the wall");
+        let edge = project_decal(&doc, DVec3::new(262.0, 0.0, 2.0), DVec2::splat(32.0), 1.0).expect("half on the floor");
+        let max_x = edge.polygons[0].iter().map(|(p, _)| p.x).fold(f64::MIN, f64::max);
+        assert!((max_x - 256.0).abs() < 1e-9, "only the part over the floor is drawn: {max_x}");
     }
 
     #[test]
