@@ -1,4 +1,4 @@
-[English](../../en/features/slice-tool.md) | [Français](../../fr/features/slice-tool.md)
+[English](../../en/features/slice-tool.md) | [Français](../../fr/features/slice-tool.md) | [简体中文](../../zh/features/slice-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент «Разрез» | [Французский](../../fr/features/slice-tool.md) | [Русский](../../ru/features/slice-tool.md)
 

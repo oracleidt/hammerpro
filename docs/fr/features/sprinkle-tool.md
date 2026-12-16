@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Outil sprinkle | [English](../../en/features/sprinkle-tool.md) | [Русский](../../ru/features/sprinkle-tool.md)
+[Documentation](../README.md) > Fonctionnalités > Outil sprinkle | [English](../../en/features/sprinkle-tool.md) | [Русский](../../ru/features/sprinkle-tool.md) | [简体中文](../../zh/features/sprinkle-tool.md)
 
 # Outil sprinkle
 

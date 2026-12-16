@@ -1,4 +1,4 @@
-[English](../../en/development/building.md) | [Français](../../fr/development/building.md)
+[English](../../en/development/building.md) | [Français](../../fr/development/building.md) | [简体中文](../../zh/development/building.md)
 
 [Документация](../README.md) > Разработка > Сборка из исходного кода | [Французский](../../fr/development/building.md) | [Русский](../../ru/development/building.md)
 

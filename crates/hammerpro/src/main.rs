@@ -130,10 +130,11 @@ fn parse_cli() -> Cli {
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--lang" => {
-                cli.lang = match args.next().as_deref() {
+                cli.lang = match args.next().as_deref().map(str::to_ascii_lowercase).as_deref() {
                     Some("fr") => Some(hp_app::i18n::Lang::Fr),
                     Some("en") => Some(hp_app::i18n::Lang::En),
                     Some("ru") => Some(hp_app::i18n::Lang::Ru),
+                    Some("zh" | "zh-cn" | "zh_cn") => Some(hp_app::i18n::Lang::Zh),
                     _ => None,
                 }
             }

@@ -1,4 +1,4 @@
-[English](../../en/features/leaks-pointfiles.md) | [Français](../../fr/features/leaks-pointfiles.md)
+[English](../../en/features/leaks-pointfiles.md) | [Français](../../fr/features/leaks-pointfiles.md) | [简体中文](../../zh/features/leaks-pointfiles.md)
 
 [Документация](../README.md) > Возможности > Утечки и файлы точек | [Французский](../../fr/features/leaks-pointfiles.md) | [Русский](../../ru/features/leaks-pointfiles.md)
 

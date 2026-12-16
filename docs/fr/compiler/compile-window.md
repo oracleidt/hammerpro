@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Compilateur > Fenêtre Compiler et lancer | [English](../../en/compiler/compile-window.md) | [Русский](../../ru/compiler/compile-window.md)
+[Documentation](../README.md) > Compilateur > Fenêtre Compiler et lancer | [English](../../en/compiler/compile-window.md) | [Русский](../../ru/compiler/compile-window.md) | [简体中文](../../zh/compiler/compile-window.md)
 
 # Fenêtre Compiler et lancer
 

@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Team Mapping | [Français](../../fr/features/team-mapping.md) | [Русский](../../ru/features/team-mapping.md)
+[Documentation](../README.md) > Team Mapping | [Français](../../fr/features/team-mapping.md) | [Русский](../../ru/features/team-mapping.md) | [简体中文](../../zh/features/team-mapping.md)
 
 # Team Mapping
 
@@ -24,7 +24,7 @@ Every participant needs Hammer Pro 2.0.0 or newer: version 2.0.0 uses Team Mappi
 
 While the map arrives, the panel shows a progress bar with the number of objects and the bytes received. The map is sent compressed in parts, then validated and turned into a scene in the background: the editor stays responsive during the whole join.
 
-Hammer Pro 2.0 uses version 2 of the Team Mapping protocol: the host and every guest need Hammer Pro 2.0 or newer. A 1.x guest that tries to join a 2.0 host receives a message in English, French and Russian asking to update. A 2.0 guest that reaches a 1.x host, or opens an invitation made by 1.x, gets a translated message saying which side must update.
+Hammer Pro 2.0 uses version 2 of the Team Mapping protocol: the host and every guest need Hammer Pro 2.0 or newer. A 1.x guest that tries to join a 2.0 host receives a message in English, French, Russian and Simplified Chinese asking to update. A 2.0 guest that reaches a 1.x host, or opens an invitation made by 1.x, gets a translated message saying which side must update.
 
 Choose the same connection mode as the host. In direct mode, also enter the host's `IP:port`; IPv6 addresses use `[address]:port`. The host chooses a UDP listen port, initially 41840. The host panel lists local listen addresses. Those are not necessarily reachable over the Internet: the host may need its public IP and a matching router/firewall port-forwarding rule. Hammer Pro does not change router or firewall rules automatically. Direct mode uses no relay or public endpoint discovery and does not fall back to a relay.
 

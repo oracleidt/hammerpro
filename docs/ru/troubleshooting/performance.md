@@ -1,4 +1,4 @@
-[English](../../en/troubleshooting/performance.md) | [Français](../../fr/troubleshooting/performance.md)
+[English](../../en/troubleshooting/performance.md) | [Français](../../fr/troubleshooting/performance.md) | [简体中文](../../zh/troubleshooting/performance.md)
 
 [Документация](../README.md) > Устранение неполадок > Производительность редактора | [Французский](../../fr/troubleshooting/performance.md) | [Русский](../../ru/troubleshooting/performance.md)
 

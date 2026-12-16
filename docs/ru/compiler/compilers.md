@@ -1,4 +1,4 @@
-[English](../../en/compiler/compilers.md) | [Français](../../fr/compiler/compilers.md)
+[English](../../en/compiler/compilers.md) | [Français](../../fr/compiler/compilers.md) | [简体中文](../../zh/compiler/compilers.md)
 
 [Документация](../README.md) > Компилятор > Выбор компилятора | [Французский](../../fr/compiler/compilers.md) | [Русский](../../ru/compiler/compilers.md)
 

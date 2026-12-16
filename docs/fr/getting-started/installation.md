@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Prise en main > Installation | [English](../../en/getting-started/installation.md) | [Русский](../../ru/getting-started/installation.md)
+[Documentation](../README.md) > Prise en main > Installation | [English](../../en/getting-started/installation.md) | [Русский](../../ru/getting-started/installation.md) | [简体中文](../../zh/getting-started/installation.md)
 
 # Installation
 

@@ -1,4 +1,4 @@
-[English](../../en/features/groups.md) | [Français](../../fr/features/groups.md)
+[English](../../en/features/groups.md) | [Français](../../fr/features/groups.md) | [简体中文](../../zh/features/groups.md)
 
 [Документация](../README.md) > Возможности > Группы | [Французский](../../fr/features/groups.md) | [Русский](../../ru/features/groups.md)
 

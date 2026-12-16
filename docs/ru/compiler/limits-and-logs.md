@@ -1,4 +1,4 @@
-[English](../../en/compiler/limits-and-logs.md) | [Français](../../fr/compiler/limits-and-logs.md)
+[English](../../en/compiler/limits-and-logs.md) | [Français](../../fr/compiler/limits-and-logs.md) | [简体中文](../../zh/compiler/limits-and-logs.md)
 
 [Документация](../README.md) > Компилятор > Ограничения и журналы | [Французский](../../fr/compiler/limits-and-logs.md) | [Русский](../../ru/compiler/limits-and-logs.md)
 

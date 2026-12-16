@@ -1,4 +1,4 @@
-[English](../../en/features/updates.md) | [Français](../../fr/features/updates.md)
+[English](../../en/features/updates.md) | [Français](../../fr/features/updates.md) | [简体中文](../../zh/features/updates.md)
 
 [Документация](../README.md) > Возможности > Обновления | [Французский](../../fr/features/updates.md) | [Русский](../../ru/features/updates.md)
 

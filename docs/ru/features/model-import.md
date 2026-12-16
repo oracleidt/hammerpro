@@ -1,4 +1,4 @@
-[English](../../en/features/model-import.md) | [Français](../../fr/features/model-import.md)
+[English](../../en/features/model-import.md) | [Français](../../fr/features/model-import.md) | [简体中文](../../zh/features/model-import.md)
 
 [Документация](../README.md) > Возможности > Импорт модели | [Французский](../../fr/features/model-import.md) | [Русский](../../ru/features/model-import.md)
 

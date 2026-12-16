@@ -1,4 +1,4 @@
-[English](../../en/features/display-colors.md) | [Français](../../fr/features/display-colors.md)
+[English](../../en/features/display-colors.md) | [Français](../../fr/features/display-colors.md) | [简体中文](../../zh/features/display-colors.md)
 
 [Документация](../README.md) > Возможности > Цвета дисплея | [Французский](../../fr/features/display-colors.md) | [Русский](../../ru/features/display-colors.md)
 

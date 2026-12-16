@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Development > Building from source | [Français](../../fr/development/building.md) | [Русский](../../ru/development/building.md)
+[Documentation](../README.md) > Development > Building from source | [Français](../../fr/development/building.md) | [Русский](../../ru/development/building.md) | [简体中文](../../zh/development/building.md)
 
 # Building from source
 

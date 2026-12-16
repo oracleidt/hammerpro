@@ -40,7 +40,7 @@ domain! { "compile and play";
         set_by when the compile window writes it itself while mode_flags is on.",
         {
             "step": choice("Only the options of one step.", &["bsp", "vis", "rad"]),
-            "language": choice("Language of the descriptions (default en).", &["en", "fr"]),
+            "language": choice("Language of the descriptions (default en).", &["en", "fr", "ru", "zh"]),
         }, [];
     create_compiler: Editor, "Create a compiler",
         "Create a compiler of the user: a blank one (geometry, visibility and lighting steps with no program yet), \
@@ -370,7 +370,12 @@ fn value_json(v: ValveValue) -> Value {
 
 fn get_compiler_flags(_state: &mut AppState, a: &Args<'_>) -> R<ToolResult> {
     let step = a.opt_enum("step", &["bsp", "vis", "rad"])?;
-    let lang = if a.opt_enum("language", &["en", "fr"])?.as_deref() == Some("fr") { Lang::Fr } else { Lang::En };
+    let lang = match a.opt_enum("language", &["en", "fr", "ru", "zh"])?.as_deref() {
+        Some("fr") => Lang::Fr,
+        Some("ru") => Lang::Ru,
+        Some("zh") => Lang::Zh,
+        _ => Lang::En,
+    };
     let mut steps = Map::new();
     for (key, tool) in [("bsp", ValveTool::Vbsp), ("vis", ValveTool::Vvis), ("rad", ValveTool::Vrad)] {
         if step.as_deref().is_some_and(|s| s != key) {

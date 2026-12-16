@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Features > Camera and navigation | [Français](../../fr/features/camera-navigation.md) | [Русский](../../ru/features/camera-navigation.md)
+[Documentation](../README.md) > Features > Camera and navigation | [Français](../../fr/features/camera-navigation.md) | [Русский](../../ru/features/camera-navigation.md) | [简体中文](../../zh/features/camera-navigation.md)
 
 # Camera and navigation
 

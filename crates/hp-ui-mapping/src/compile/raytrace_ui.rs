@@ -5,7 +5,7 @@ use hp_app::settings::{
 use hp_app::{t, tf, theme};
 use hp_compile::RayTracingOptions;
 use hp_compile::raytracing::RayEffectsOptions;
-use hp_raytrace::device::{NO_GPU_MESSAGE_FR, NO_GPU_MESSAGE_RU};
+use hp_raytrace::device::{NO_GPU_MESSAGE_FR, NO_GPU_MESSAGE_RU, NO_GPU_MESSAGE_ZH};
 use hp_raytrace::{NO_GPU_MESSAGE, Params, Quality};
 
 use super::run::RunState;
@@ -85,7 +85,7 @@ pub(crate) fn apply_optimal(s: &mut CompileSettings) {
 }
 
 pub(crate) fn is_no_gpu_line(text: &str) -> bool {
-    [NO_GPU_MESSAGE, NO_GPU_MESSAGE_FR, NO_GPU_MESSAGE_RU].iter().any(|m| text.contains(m))
+    [NO_GPU_MESSAGE, NO_GPU_MESSAGE_FR, NO_GPU_MESSAGE_RU, NO_GPU_MESSAGE_ZH].iter().any(|m| text.contains(m))
 }
 
 pub(crate) fn no_gpu_banner(ui: &mut Ui, run: &RunState) {
@@ -606,7 +606,7 @@ mod tests {
 
     #[test]
     fn the_no_gpu_line_raises_a_warning_in_every_language() {
-        for m in [NO_GPU_MESSAGE, NO_GPU_MESSAGE_FR, NO_GPU_MESSAGE_RU] {
+        for m in [NO_GPU_MESSAGE, NO_GPU_MESSAGE_FR, NO_GPU_MESSAGE_RU, NO_GPU_MESSAGE_ZH] {
             let mut run = RunState::preparing("gm_rt");
             run.push_log(Some(1), hp_compile::Severity::Info, format!("Ray tracing: {m}"), None);
             assert!(run.no_gpu, "{m}");

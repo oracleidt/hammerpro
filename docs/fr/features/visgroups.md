@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Visgroups | [English](../../en/features/visgroups.md) | [Русский](../../ru/features/visgroups.md)
+[Documentation](../README.md) > Fonctionnalités > Visgroups | [English](../../en/features/visgroups.md) | [Русский](../../ru/features/visgroups.md) | [简体中文](../../zh/features/visgroups.md)
 
 # Visgroups
 

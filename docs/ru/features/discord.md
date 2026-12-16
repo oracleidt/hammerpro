@@ -1,4 +1,4 @@
-[English](../../en/features/discord.md) | [Français](../../fr/features/discord.md)
+[English](../../en/features/discord.md) | [Français](../../fr/features/discord.md) | [简体中文](../../zh/features/discord.md)
 
 [Документация](../README.md) > Возможности > Discord Rich Presence | [Французский](../../fr/features/discord.md) | [Русский](../../ru/features/discord.md)
 

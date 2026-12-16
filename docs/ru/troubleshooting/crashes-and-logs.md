@@ -1,4 +1,4 @@
-[English](../../en/troubleshooting/crashes-and-logs.md) | [Français](../../fr/troubleshooting/crashes-and-logs.md)
+[English](../../en/troubleshooting/crashes-and-logs.md) | [Français](../../fr/troubleshooting/crashes-and-logs.md) | [简体中文](../../zh/troubleshooting/crashes-and-logs.md)
 
 [Документация](../README.md) > Устранение неполадок > Сбои и журналы | [Французский](../../fr/troubleshooting/crashes-and-logs.md) | [Русский](../../ru/troubleshooting/crashes-and-logs.md)
 

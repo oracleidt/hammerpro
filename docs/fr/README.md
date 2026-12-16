@@ -1,4 +1,4 @@
-[Hammer Pro](../../README.fr.md) > Documentation | [English](../en/README.md) | [Русский](../ru/README.md)
+[Hammer Pro](../../README.fr.md) > Documentation | [English](../en/README.md) | [Русский](../ru/README.md) | [简体中文](../zh/README.md)
 
 # Documentation de Hammer Pro
 

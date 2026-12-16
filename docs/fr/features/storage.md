@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Stockage | [English](../../en/features/storage.md) | [Русский](../../ru/features/storage.md)
+[Documentation](../README.md) > Fonctionnalités > Stockage | [English](../../en/features/storage.md) | [Русский](../../ru/features/storage.md) | [简体中文](../../zh/features/storage.md)
 
 # Stockage (espace disque)
 

@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Compilateur > Performances de compilation | [English](../../en/compiler/performance.md) | [Русский](../../ru/compiler/performance.md)
+[Documentation](../README.md) > Compilateur > Performances de compilation | [English](../../en/compiler/performance.md) | [Русский](../../ru/compiler/performance.md) | [简体中文](../../zh/compiler/performance.md)
 
 # Performances de compilation
 

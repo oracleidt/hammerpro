@@ -974,6 +974,31 @@ fn protect_map(ctx: &Ctx<'_>, out_bsp: &Path, out_nav: &Path, summary: &mut Rele
 }
 
 fn protect_readme(map: &str, lock: bool, lang: hp_app::i18n::Lang) -> String {
+    if lang == hp_app::i18n::Lang::Zh {
+        let lock_step = if lock {
+            "\n3. 你的地图已启用密钥锁定：请将下面这行添加到服务器的 server.cfg 中，\n   \
+             并填入你在 Hammer Pro 中设置的密钥：\n\n       \
+             hammerpro_key \"your-secret-key\"\n\n   \
+             没有正确密钥时，地图会显示水印（如果开启了阻止运行，则会直接拦截）。\n   \
+             密钥本体永远不会写入地图，仅写入其哈希值。\n"
+        } else {
+            ""
+        };
+        return format!(
+            "保护 BSP：仅供你的服务器使用的文件\n\
+             =========================================\n\n\
+             玩家下载的是 {map} 的受保护副本（位于附加组件或 GMA 中）：\n\
+             已剥离玩法逻辑、带水印且难以反编译。此文件夹包含保留全部逻辑的\n\
+             完整副本，仅供你的服务器使用，切勿向外分发。\n\n\
+             1. 将此处的 \"garrysmod\" 文件夹复制到你的服务器目录。\n   \
+             其中包含 garrysmod/maps/{map}.bsp（若地图含导航网格，则另含 {map}.nav）。\n\
+             2. 同时在服务器上安装该附加组件（GMA 或创意工坊物品）：\n   \
+             地图所需资源与脚本位于其中。\n\
+             {lock_step}\n\
+             两份副本除实体数据外完全一致，玩家加入时游戏仅校验一致部分：\n\
+             因此持有受保护副本的玩家可正常加入你的服务器。\n"
+        );
+    }
     if lang == hp_app::i18n::Lang::Fr {
         let lock_step = if lock {
             "\n3. Ta map est verrouillée : ajoute cette ligne dans le server.cfg de ton\n   \

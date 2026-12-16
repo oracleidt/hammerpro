@@ -1,4 +1,4 @@
-[English](../../en/features/multiple-maps.md) | [Français](../../fr/features/multiple-maps.md)
+[English](../../en/features/multiple-maps.md) | [Français](../../fr/features/multiple-maps.md) | [简体中文](../../zh/features/multiple-maps.md)
 
 [Документация](../README.md) > Возможности > Несколько карт | [Французский](../../fr/features/multiple-maps.md) | [Русский](../../ru/features/multiple-maps.md)
 

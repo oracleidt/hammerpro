@@ -1,4 +1,4 @@
-[English](../../en/guides/mcp-with-ai-assistant.md) | [Français](../../fr/guides/mcp-with-ai-assistant.md)
+[English](../../en/guides/mcp-with-ai-assistant.md) | [Français](../../fr/guides/mcp-with-ai-assistant.md) | [简体中文](../../zh/guides/mcp-with-ai-assistant.md)
 
 [Документация](../README.md) > Руководства > Использование Hammer Pro с помощником AI | [Французский](../../fr/guides/mcp-with-ai-assistant.md) | [Русский](../../ru/guides/mcp-with-ai-assistant.md)
 

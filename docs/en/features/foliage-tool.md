@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Features > Foliage tool | [Français](../../fr/features/foliage-tool.md) | [Русский](../../ru/features/foliage-tool.md)
+[Documentation](../README.md) > Features > Foliage tool | [Français](../../fr/features/foliage-tool.md) | [Русский](../../ru/features/foliage-tool.md) | [简体中文](../../zh/features/foliage-tool.md)
 
 # Foliage tool
 

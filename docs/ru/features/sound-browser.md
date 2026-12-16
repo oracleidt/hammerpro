@@ -1,4 +1,4 @@
-[English](../../en/features/sound-browser.md) | [Français](../../fr/features/sound-browser.md)
+[English](../../en/features/sound-browser.md) | [Français](../../fr/features/sound-browser.md) | [简体中文](../../zh/features/sound-browser.md)
 
 [Документация](../README.md) > Возможности > Звуковой браузер | [Французский](../../fr/features/sound-browser.md) | [Русский](../../ru/features/sound-browser.md)
 

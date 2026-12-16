@@ -1,4 +1,4 @@
-[English](../../en/features/render-modes-display.md) | [Français](../../fr/features/render-modes-display.md)
+[English](../../en/features/render-modes-display.md) | [Français](../../fr/features/render-modes-display.md) | [简体中文](../../zh/features/render-modes-display.md)
 
 [Документация](../README.md) > Возможности > Режимы рендеринга и параметры отображения | [Французский](../../fr/features/render-modes-display.md) | [Русский](../../ru/features/render-modes-display.md)
 

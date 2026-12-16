@@ -1,4 +1,4 @@
-[English](../../en/guides/lighting.md) | [Français](../../fr/guides/lighting.md)
+[English](../../en/guides/lighting.md) | [Français](../../fr/guides/lighting.md) | [简体中文](../../zh/guides/lighting.md)
 
 [Документация](../README.md) > Руководства > Освещение | [Французский](../../fr/guides/lighting.md) | [Русский](../../ru/guides/lighting.md)
 

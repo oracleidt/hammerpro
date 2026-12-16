@@ -940,7 +940,12 @@ async fn legacy_clients_receive_a_multilingual_update_message() {
     let bytes = read_frame(&mut client.recv, 4096, DEADLINE, DEADLINE).await.unwrap();
     let LegacyHostMessage::Closed(reason) = serde_json::from_slice(&bytes).unwrap() else { panic!("closed") };
     assert_eq!(reason, LEGACY_REFUSAL);
-    assert!(reason.contains("Hammer Pro 2.0") && reason.contains("mets à jour") && reason.contains("обновите"));
+    assert!(
+        reason.contains("Hammer Pro 2.0")
+            && reason.contains("mets à jour")
+            && reason.contains("обновите")
+            && reason.contains("请更新 Hammer Pro")
+    );
     client.finish().await;
     drop(host);
 }

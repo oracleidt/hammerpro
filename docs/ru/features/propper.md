@@ -1,4 +1,4 @@
-[English](../../en/features/propper.md) | [Français](../../fr/features/propper.md)
+[English](../../en/features/propper.md) | [Français](../../fr/features/propper.md) | [简体中文](../../zh/features/propper.md)
 
 [Документация](../README.md) > Возможности > Propper | [Французский](../../fr/features/propper.md) | [Русский](../../ru/features/propper.md)
 

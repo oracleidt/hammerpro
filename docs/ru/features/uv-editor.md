@@ -1,4 +1,4 @@
-[English](../../en/features/uv-editor.md) | [Français](../../fr/features/uv-editor.md)
+[English](../../en/features/uv-editor.md) | [Français](../../fr/features/uv-editor.md) | [简体中文](../../zh/features/uv-editor.md)
 
 [Документация](../README.md) > Возможности > UV-редактор | [Французский](../../fr/features/uv-editor.md) | [Русский](../../ru/features/uv-editor.md)
 

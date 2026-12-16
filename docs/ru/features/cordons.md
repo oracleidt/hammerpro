@@ -1,4 +1,4 @@
-[English](../../en/features/cordons.md) | [Français](../../fr/features/cordons.md)
+[English](../../en/features/cordons.md) | [Français](../../fr/features/cordons.md) | [简体中文](../../zh/features/cordons.md)
 
 [Документация](../README.md) > Возможности > Кордоны | [Французский](../../fr/features/cordons.md) | [Русский](../../ru/features/cordons.md)
 

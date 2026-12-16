@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Features > I/O and logical view | [Français](../../fr/features/io-logical-view.md) | [Русский](../../ru/features/io-logical-view.md)
+[Documentation](../README.md) > Features > I/O and logical view | [Français](../../fr/features/io-logical-view.md) | [Русский](../../ru/features/io-logical-view.md) | [简体中文](../../zh/features/io-logical-view.md)
 
 # I/O and logical view
 

@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Guides > World Machine and Gaea | [Français](../../fr/guides/world-machine-gaea.md) | [Русский](../../ru/guides/world-machine-gaea.md)
+[Documentation](../README.md) > Guides > World Machine and Gaea | [Français](../../fr/guides/world-machine-gaea.md) | [Русский](../../ru/guides/world-machine-gaea.md) | [简体中文](../../zh/guides/world-machine-gaea.md)
 
 # World Machine and Gaea: heightmaps and blend masks
 

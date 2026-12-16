@@ -1,4 +1,4 @@
-[English](../../en/getting-started/interface-tour.md) | [Français](../../fr/getting-started/interface-tour.md)
+[English](../../en/getting-started/interface-tour.md) | [Français](../../fr/getting-started/interface-tour.md) | [简体中文](../../zh/getting-started/interface-tour.md)
 
 [Документация](../README.md) > Начало работы > Обзор интерфейса | [Французский](../../fr/getting-started/interface-tour.md) | [Русский](../../ru/getting-started/interface-tour.md)
 

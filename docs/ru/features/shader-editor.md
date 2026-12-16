@@ -1,4 +1,4 @@
-[English](../../en/features/shader-editor.md) | [Français](../../fr/features/shader-editor.md)
+[English](../../en/features/shader-editor.md) | [Français](../../fr/features/shader-editor.md) | [简体中文](../../zh/features/shader-editor.md)
 
 [Документация](../README.md) > Возможности > Редактор шейдеров | [Французский](../../fr/features/shader-editor.md) | [Русский](../../ru/features/shader-editor.md)
 

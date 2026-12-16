@@ -1,4 +1,4 @@
-[English](../../en/features/entity-tool.md) | [Français](../../fr/features/entity-tool.md)
+[English](../../en/features/entity-tool.md) | [Français](../../fr/features/entity-tool.md) | [简体中文](../../zh/features/entity-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент «Объекты» | [Французский](../../fr/features/entity-tool.md) | [Русский](../../ru/features/entity-tool.md)
 

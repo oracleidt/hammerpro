@@ -14,16 +14,18 @@ pub enum Lang {
     En,
     Fr,
     Ru,
+    Zh,
 }
 
 impl Lang {
-    pub const ALL: [Lang; 3] = [Lang::En, Lang::Fr, Lang::Ru];
+    pub const ALL: [Lang; 4] = [Lang::En, Lang::Fr, Lang::Ru, Lang::Zh];
 
     pub fn native_name(self) -> &'static str {
         match self {
             Lang::En => "English",
             Lang::Fr => "Français",
             Lang::Ru => "Русский",
+            Lang::Zh => "简体中文",
         }
     }
 
@@ -32,6 +34,7 @@ impl Lang {
             Lang::En => "en",
             Lang::Fr => "fr",
             Lang::Ru => "ru",
+            Lang::Zh => "zh",
         }
     }
 
@@ -39,6 +42,7 @@ impl Lang {
         match sys_locale::get_locale() {
             Some(l) if l.to_ascii_lowercase().starts_with("fr") => Lang::Fr,
             Some(l) if l.to_ascii_lowercase().starts_with("ru") => Lang::Ru,
+            Some(l) if l.to_ascii_lowercase().starts_with("zh") => Lang::Zh,
             _ => Lang::En,
         }
     }
@@ -72,6 +76,7 @@ pub fn lang() -> Lang {
     match CURRENT.load(Ordering::Relaxed) {
         1 => Lang::Fr,
         2 => Lang::Ru,
+        3 => Lang::Zh,
         _ => Lang::En,
     }
 }
@@ -148,11 +153,16 @@ pub fn tr_in(key: &str, lang: Lang) -> &'static str {
     {
         return text;
     }
+    if lang == Lang::Zh
+        && let Some(text) = chinese().get(key).filter(|s| !s.is_empty())
+    {
+        return text;
+    }
     {
         let reg = registry().read();
         if let Some(&(en, fr)) = reg.map.get(key) {
             return match lang {
-                Lang::En | Lang::Ru => en,
+                Lang::En | Lang::Ru | Lang::Zh => en,
                 Lang::Fr => {
                     if fr.is_empty() {
                         en
@@ -186,8 +196,22 @@ fn russian() -> &'static HashMap<String, String> {
     })
 }
 
+fn chinese() -> &'static HashMap<String, String> {
+    static ZH: OnceLock<HashMap<String, String>> = OnceLock::new();
+    ZH.get_or_init(|| {
+        serde_json::from_str(include_str!("i18n/zh.json")).unwrap_or_else(|error| {
+            log::error!("cannot read the Simplified Chinese interface catalog: {error}");
+            HashMap::new()
+        })
+    })
+}
+
 pub fn has_translation(key: &str, lang: Lang) -> bool {
-    if lang == Lang::Ru { russian().get(key).is_some_and(|text| !text.is_empty()) } else { has_key(key) }
+    match lang {
+        Lang::Ru => russian().get(key).is_some_and(|text| !text.is_empty()),
+        Lang::Zh => chinese().get(key).is_some_and(|text| !text.is_empty()),
+        Lang::En | Lang::Fr => has_key(key),
+    }
 }
 
 pub fn has_key(key: &str) -> bool {
@@ -320,6 +344,11 @@ mod tests {
         assert_eq!(Lang::Ru.native_name(), "Русский");
         assert_eq!(Lang::Ru.code(), "ru");
         assert_eq!(serde_json::from_str::<Lang>("\"Ru\"").ok(), Some(Lang::Ru));
+        assert_eq!(tr_in("test.hello", Lang::Zh), "Hello");
+        assert_eq!(tr_in("common.cancel", Lang::Zh), "取消");
+        assert_eq!(Lang::Zh.native_name(), "简体中文");
+        assert_eq!(Lang::Zh.code(), "zh");
+        assert_eq!(serde_json::from_str::<Lang>("\"Zh\"").ok(), Some(Lang::Zh));
     }
 
     #[test]
@@ -332,6 +361,9 @@ mod tests {
             });
             assert_eq!(inner.0, Lang::Fr);
             assert_eq!(inner.1, "Отмена");
+            let zh = with_lang(Lang::Zh, || (lang(), tr("common.cancel").to_owned()));
+            assert_eq!(zh.0, Lang::Zh);
+            assert_eq!(zh.1, "取消");
             assert_eq!(lang(), Lang::En);
         });
     }
@@ -339,6 +371,20 @@ mod tests {
     #[test]
     fn russian_catalog_parses_without_empty_or_damaged_strings() {
         let parsed = serde_json::from_str::<HashMap<String, String>>(include_str!("i18n/ru.json"));
+        assert!(parsed.is_ok());
+        let catalog = parsed.unwrap_or_default();
+        assert!(catalog.len() > 8000);
+        for (key, text) in catalog {
+            assert!(!text.is_empty(), "{key}");
+            assert!(!text.contains('\u{fffd}'), "{key}");
+            assert!(!text.contains('⟦'), "{key}: unrestored technical token");
+            assert!(!text.contains('\u{2013}') && !text.contains('\u{2014}'), "{key}");
+        }
+    }
+
+    #[test]
+    fn chinese_catalog_parses_without_empty_or_damaged_strings() {
+        let parsed = serde_json::from_str::<HashMap<String, String>>(include_str!("i18n/zh.json"));
         assert!(parsed.is_ok());
         let catalog = parsed.unwrap_or_default();
         assert!(catalog.len() > 8000);

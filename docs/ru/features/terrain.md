@@ -1,4 +1,4 @@
-[English](../../en/features/terrain.md) | [Français](../../fr/features/terrain.md)
+[English](../../en/features/terrain.md) | [Français](../../fr/features/terrain.md) | [简体中文](../../zh/features/terrain.md)
 
 [Документация](../README.md) > Возможности > Ландшафт | [Французский](../../fr/features/terrain.md) | [Русский](../../ru/features/terrain.md)
 

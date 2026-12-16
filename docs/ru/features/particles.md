@@ -1,4 +1,4 @@
-[English](../../en/features/particles.md) | [Français](../../fr/features/particles.md)
+[English](../../en/features/particles.md) | [Français](../../fr/features/particles.md) | [简体中文](../../zh/features/particles.md)
 
 [Документация](../README.md) > Возможности > Частицы | [Французский](../../fr/features/particles.md) | [Русский](../../ru/features/particles.md)
 

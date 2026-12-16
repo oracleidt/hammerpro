@@ -2,7 +2,7 @@
 
 # Hammer Pro
 
-[Русский](README.ru.md) | [Documentation en russe](docs/ru/README.md)
+[Русский](README.ru.md) | [简体中文](README.zh.md) | [Documentation en russe](docs/ru/README.md) | [Documentation en chinois simplifié](docs/zh/README.md)
 
 **Un éditeur de maps moderne et rapide pour le moteur Source, pensé d'abord pour Garry's Mod.**
 
@@ -88,8 +88,9 @@ L'exécutable est `target/release/hammerpro.exe`. Il faut Rust 1.95 ou plus réc
 
 ## Documentation
 
-- [Team Mapping](docs/fr/features/team-mapping.md) : sessions, invitations, participants, sécurité et limites. [English](docs/en/features/team-mapping.md) | [Русский](docs/ru/features/team-mapping.md).
+- [Team Mapping](docs/fr/features/team-mapping.md) : sessions, invitations, participants, sécurité et limites. [English](docs/en/features/team-mapping.md) | [Русский](docs/ru/features/team-mapping.md) | [简体中文](docs/zh/features/team-mapping.md).
 - [Documentation en russe](docs/ru/README.md).
+- [Documentation en chinois simplifié](docs/zh/README.md).
 
 - [Documentation en français](docs/fr/README.md) : prise en main, une page par fonctionnalité, le compilateur, les références (paramètres, raccourcis, ligne de commande, scripts, MCP), des guides, le dépannage et le développement.
 - [English documentation](docs/en/README.md).
@@ -102,7 +103,7 @@ L'exécutable est `target/release/hammerpro.exe`. Il faut Rust 1.95 ou plus réc
 
 ## Contribuer
 
-Les contributions sont les bienvenues. Lisez d'abord [CONTRIBUTING.md](CONTRIBUTING.md). Les traductions anglaises et françaises se trouvent dans la table `TR` de chaque crate. Le catalogue russe est intégré dans `crates/hp-app/src/i18n/ru.json` ; la documentation est disponible dans `docs/en`, `docs/fr` et `docs/ru`.
+Les contributions sont les bienvenues. Lisez d'abord [CONTRIBUTING.md](CONTRIBUTING.md). Les traductions anglaises et françaises se trouvent dans la table `TR` de chaque crate. Les catalogues russe et chinois simplifié sont intégrés dans `crates/hp-app/src/i18n/ru.json` et `crates/hp-app/src/i18n/zh.json` ; la documentation est disponible dans `docs/en`, `docs/fr`, `docs/ru` et `docs/zh`.
 
 ## Licence
 

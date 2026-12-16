@@ -1,4 +1,4 @@
-[English](../../en/features/prefabs.md) | [Français](../../fr/features/prefabs.md)
+[English](../../en/features/prefabs.md) | [Français](../../fr/features/prefabs.md) | [简体中文](../../zh/features/prefabs.md)
 
 [Документация](../README.md) > Возможности > Префабы | [Французский](../../fr/features/prefabs.md) | [Русский](../../ru/features/prefabs.md)
 

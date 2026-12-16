@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Instances | [English](../../en/features/instances.md) | [Русский](../../ru/features/instances.md)
+[Documentation](../README.md) > Fonctionnalités > Instances | [English](../../en/features/instances.md) | [Русский](../../ru/features/instances.md) | [简体中文](../../zh/features/instances.md)
 
 # Instances
 

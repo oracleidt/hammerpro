@@ -1,4 +1,4 @@
-[English](../../en/features/outliner.md) | [Français](../../fr/features/outliner.md)
+[English](../../en/features/outliner.md) | [Français](../../fr/features/outliner.md) | [简体中文](../../zh/features/outliner.md)
 
 [Документация](../README.md) > Возможности > Outliner | [Французский](../../fr/features/outliner.md) | [Русский](../../ru/features/outliner.md)
 

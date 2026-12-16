@@ -1,4 +1,4 @@
-[English](../../en/features/block-tool.md) | [Français](../../fr/features/block-tool.md)
+[English](../../en/features/block-tool.md) | [Français](../../fr/features/block-tool.md) | [简体中文](../../zh/features/block-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент «Блок» | [Французский](../../fr/features/block-tool.md) | [Русский](../../ru/features/block-tool.md)
 

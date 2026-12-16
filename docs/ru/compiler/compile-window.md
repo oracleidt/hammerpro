@@ -1,4 +1,4 @@
-[English](../../en/compiler/compile-window.md) | [Français](../../fr/compiler/compile-window.md)
+[English](../../en/compiler/compile-window.md) | [Français](../../fr/compiler/compile-window.md) | [简体中文](../../zh/compiler/compile-window.md)
 
 [Документация](../README.md) > Компилятор > Окно компиляции и запуска | [Французский](../../fr/compiler/compile-window.md) | [Русский](../../ru/compiler/compile-window.md)
 

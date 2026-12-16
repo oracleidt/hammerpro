@@ -1,4 +1,4 @@
-[English](../../en/getting-started/vmf-compatibility.md) | [Français](../../fr/getting-started/vmf-compatibility.md)
+[English](../../en/getting-started/vmf-compatibility.md) | [Français](../../fr/getting-started/vmf-compatibility.md) | [简体中文](../../zh/getting-started/vmf-compatibility.md)
 
 [Документация](../README.md) > Начало работы > Совместимость с VMF | [Французский](../../fr/getting-started/vmf-compatibility.md) | [Русский](../../ru/getting-started/vmf-compatibility.md)
 

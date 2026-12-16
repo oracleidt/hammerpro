@@ -1,4 +1,4 @@
-[English](../../en/features/clip-tool.md) | [Français](../../fr/features/clip-tool.md)
+[English](../../en/features/clip-tool.md) | [Français](../../fr/features/clip-tool.md) | [简体中文](../../zh/features/clip-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент «Обрезка» | [Французский](../../fr/features/clip-tool.md) | [Русский](../../ru/features/clip-tool.md)
 

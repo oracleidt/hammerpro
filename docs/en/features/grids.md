@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Features > Grids | [Français](../../fr/features/grids.md) | [Русский](../../ru/features/grids.md)
+[Documentation](../README.md) > Features > Grids | [Français](../../fr/features/grids.md) | [Русский](../../ru/features/grids.md) | [简体中文](../../zh/features/grids.md)
 
 # Grids
 

@@ -1,4 +1,4 @@
-[English](../../en/compiler/command-line.md) | [Français](../../fr/compiler/command-line.md)
+[English](../../en/compiler/command-line.md) | [Français](../../fr/compiler/command-line.md) | [简体中文](../../zh/compiler/command-line.md)
 
 [Документация](../README.md) > Компилятор > Командная строка | [Французский](../../fr/compiler/command-line.md) | [Русский](../../ru/compiler/command-line.md)
 

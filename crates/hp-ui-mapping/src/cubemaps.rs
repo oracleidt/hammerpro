@@ -266,7 +266,7 @@ mod tests {
             ..Default::default()
         };
         state.runtime.cubemaps.store(report, 1);
-        for lang in [hp_app::i18n::Lang::En, hp_app::i18n::Lang::Fr, hp_app::i18n::Lang::Ru] {
+        for lang in hp_app::i18n::Lang::ALL {
             hp_app::i18n::set_lang(lang);
             run_ctx(&mut state, |ctx, state| w.show(ctx, state));
             assert!(!suggestion_text(&new).is_empty() && !suggestion_text(&sides).is_empty());

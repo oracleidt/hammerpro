@@ -1,4 +1,4 @@
-[English](../../en/features/custom-texture-folders.md) | [Français](../../fr/features/custom-texture-folders.md)
+[English](../../en/features/custom-texture-folders.md) | [Français](../../fr/features/custom-texture-folders.md) | [简体中文](../../zh/features/custom-texture-folders.md)
 
 [Документация](../README.md) > Возможности > Пользовательские папки с текстурами | [Французский](../../fr/features/custom-texture-folders.md) | [Русский](../../ru/features/custom-texture-folders.md)
 

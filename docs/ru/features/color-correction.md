@@ -1,4 +1,4 @@
-[English](../../en/features/color-correction.md) | [Français](../../fr/features/color-correction.md)
+[English](../../en/features/color-correction.md) | [Français](../../fr/features/color-correction.md) | [简体中文](../../zh/features/color-correction.md)
 
 [Документация](../README.md) > Возможности > Цветокоррекция | [Французский](../../fr/features/color-correction.md) | [Русский](../../ru/features/color-correction.md)
 

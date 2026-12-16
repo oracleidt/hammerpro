@@ -1,4 +1,4 @@
-[English](../../en/features/autosave-crash.md) | [Français](../../fr/features/autosave-crash.md)
+[English](../../en/features/autosave-crash.md) | [Français](../../fr/features/autosave-crash.md) | [简体中文](../../zh/features/autosave-crash.md)
 
 [Документация](../README.md) > Возможности > Автосохранение и восстановление после сбоя | [Французский](../../fr/features/autosave-crash.md) | [Русский](../../ru/features/autosave-crash.md)
 
