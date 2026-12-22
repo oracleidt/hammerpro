@@ -1,7 +1,6 @@
 mod bevel;
 mod boolean;
 pub mod bridge;
-pub mod trim;
 mod create;
 mod csg;
 mod daynight;
@@ -16,6 +15,7 @@ mod inset;
 mod material;
 pub mod skybox;
 mod transform;
+pub mod trim;
 
 mod find_replace;
 mod instance;

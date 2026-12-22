@@ -313,7 +313,7 @@ pub(crate) fn bake_within(
         let cube = jobs.iter().find(|j| j.origin == Some(p.origin)).map_or(DEFAULT_SIZE, |j| j.size);
         let size = depth_size(cube);
         let o = Vec3A::new(p.origin[0] as f32, p.origin[1] as f32, p.origin[2] as f32);
-        let faces = scene.render_depth(o, size, p.lo.as_vec3a(), p.hi.as_vec3a());
+        let faces = scene.render_depth(o, size, (p.lo.as_vec3a(), p.hi.as_vec3a()), p.yaw);
         let name = crate::cubemap::boxproj::depth_name(&map, p.origin);
         files.push((format!("materials/{name}.vtf"), crate::cubemap::boxproj::depth_vtf(&faces, size)));
     }

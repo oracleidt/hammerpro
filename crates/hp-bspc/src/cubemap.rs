@@ -47,7 +47,7 @@ pub struct Cubemaps<'a> {
     auto: bool,
     props: Vec<DVec3>,
     served: Vec<Served>,
-    boxes: Vec<Option<(DVec3, DVec3)>>,
+    boxes: Vec<Option<boxproj::ProbeBox>>,
     box_on: bool,
     depth_on: bool,
     box_patches: AHashMap<String, (usize, String)>,
@@ -327,7 +327,9 @@ impl<'a> Cubemaps<'a> {
         let Some(b) = self.boxes.get(sample).copied().flatten() else { return false };
         let Some(w) = winding.filter(|w| !w.points.is_empty()) else { return false };
         let center = w.points.iter().fold(DVec3::ZERO, |a, p| a + *p) / w.points.len() as f64 + offset;
-        if !boxproj::inside(b, center) {
+        let o = self.samples[sample].origin;
+        let origin = DVec3::new(f64::from(o[0]), f64::from(o[1]), f64::from(o[2]));
+        if !boxproj::inside(&b, origin, center) {
             return false;
         }
         let info = self.info(material, None);
@@ -369,7 +371,7 @@ impl<'a> Cubemaps<'a> {
         if let Some(d) = &depth {
             self.add_file(&format!("materials/{d}.vtf"), boxproj::depth_placeholder(), false);
         }
-        let vmt = boxproj::overlay_vmt(&look, mask.as_deref(), &cubemap, depth.as_deref(), b, origin);
+        let vmt = boxproj::overlay_vmt(&look, mask.as_deref(), &cubemap, depth.as_deref(), &b, origin);
         self.add_file(&format!("materials/{overlay}.vmt"), vmt.into_bytes(), true);
         if !self.shaders_added {
             for (path, data) in boxproj::SHADER_FILES {
@@ -1796,10 +1798,9 @@ entity
         }
         let lit = crate::rad::light_bsp(&out.bsp, &crate::rad::RadOptions::default(), &mut |_| {}).unwrap();
         let mut log = Vec::new();
-        let built = crate::rad::build_cubemaps(lit, &crate::props::NoModels, false, Some(16), &mut |l| {
-            log.push(l.to_owned())
-        })
-        .unwrap();
+        let built =
+            crate::rad::build_cubemaps(lit, &crate::props::NoModels, false, Some(16), &mut |l| log.push(l.to_owned()))
+                .unwrap();
         assert!(log.iter().any(|l| l.contains("1 distance maps rendered")), "{log:?}");
         let bsp = hp_bsp::Bsp::from_vec(built).unwrap();
         let data = bsp.pakfile().unwrap().read_name(name).ok().flatten().expect("distance map").into_owned();

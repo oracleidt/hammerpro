@@ -77,7 +77,10 @@ fn auto_section(ui: &mut Ui, state: &mut AppState) {
                 if rt.auto_running {
                     hp_app::widgets::spinner(ui);
                     ui.label(t!("optimize.running"));
-                } else if ui.button(t!("optimize.auto.preview")).on_hover_text(t!("optimize.auto.preview_tip")).clicked()
+                } else if ui
+                    .button(t!("optimize.auto.preview"))
+                    .on_hover_text(t!("optimize.auto.preview_tip"))
+                    .clicked()
                 {
                     rt.auto_request = true;
                 }

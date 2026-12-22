@@ -615,6 +615,14 @@ mod tests {
 ",
             occ,
         );
+        let across = block(&mut id, [-40.0, -20.0, 0.0], [40.0, 0.0, 100.0], "tools/toolsoccluder");
+        ent(
+            &mut id,
+            "	\"classname\" \"func_occluder\"
+	\"hp_auto\" \"1\"
+",
+            across,
+        );
         let vc = block(&mut id, [-500.0, -250.0, 0.0], [-320.0, 250.0, 250.0], "tools/toolstrigger");
         ent(
             &mut id,
@@ -697,7 +705,11 @@ world
         assert_eq!(occ.get("occludernumber"), Some("0"));
         assert!(occ.get("model").is_none_or(|m| m.is_empty()));
         let occlusion = get(crate::emit::lump::OCCLUSION);
-        assert_eq!(i32_at(&occlusion, 0), 1);
+        assert_eq!(i32_at(&occlusion, 0), 2);
+        assert_eq!(i32_at(&occlusion, 4 + 40 + 8), 0, "an automatic occluder across two areas is left out");
+        assert!(!lines.iter().any(|l| l.contains("straddles")), "{lines:?}");
+        assert!(lines.iter().any(|l| l.contains("1 occluders left out")), "{lines:?}");
+        assert!(ents.iter().all(|e| e.get("hp_auto").is_none()));
         assert_eq!(i32_at(&occlusion, 4 + 8), 6);
         let area = i32_at(&occlusion, 4 + 36);
         assert!(area == 1 || area == 2, "{area}");

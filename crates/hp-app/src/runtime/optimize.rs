@@ -34,7 +34,8 @@ pub enum AutoKind {
 }
 
 impl AutoKind {
-    pub const ALL: [AutoKind; 4] = [AutoKind::MergedProps, AutoKind::Occluder, AutoKind::TerrainOccluder, AutoKind::Fade];
+    pub const ALL: [AutoKind; 4] =
+        [AutoKind::MergedProps, AutoKind::Occluder, AutoKind::TerrainOccluder, AutoKind::Fade];
 
     pub fn id(self) -> &'static str {
         match self {

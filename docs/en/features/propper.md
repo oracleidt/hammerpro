@@ -87,6 +87,7 @@ The window shows the number of props, the triangles, the draw calls before and a
 | **Origin** | **Center** of the selection or **Bottom** (bottom center, handy for drop to floor). |
 | **Collision** | Merge the collision of the props: the convex pieces of each `.phy`, or a convex hull of the mesh when a model has none. Props with `solid 0` add no collision. |
 | **Collision pieces (max)** | Above this count (default 32, at most 128), the pieces of each prop, then of nearby props, are merged into convex hulls. |
+| **Levels of detail (LOD)** | Turn it off to keep the full detail of the merged model at every distance. The compile option `-mergenolod` does the same for `-mergestaticprops`. |
 | **Keep the originals (hidden)** | The original props go to the hidden visgroup `Combined props (originals)` instead of being deleted. With **Compile hidden objects** on they would be compiled too: the window warns. |
 
 What happens:

@@ -49,13 +49,12 @@ pub(crate) fn layout(faces: &[LitFace], lights: &[FaceLight]) -> Layout {
     layout_with(faces, lights, false)
 }
 
-pub(crate) const NO_SUN: [u8; 4] = [128, 128, 128, 0];
+pub(crate) const NO_SUN: [u8; 4] = [0; 4];
 
-pub(crate) fn sun_texel(toward_sun: Vec3A, seen: f32) -> [u8; 4] {
+pub(crate) fn sun_texel(seen: f32, bump: bool) -> [u8; 4] {
     let seen = if seen.is_finite() { seen.clamp(0.0, 1.0) } else { 0.0 };
-    let v = toward_sun.normalize_or_zero() * seen;
-    let b = |x: f32| ((x * 0.5 + 0.5) * 255.0 + 0.5).clamp(0.0, 255.0) as u8;
-    [b(v.x), b(v.y), b(v.z), (seen * 255.0 + 0.5) as u8]
+    let v = (seen * 255.0 + 0.5) as u8;
+    if bump { [v; 4] } else { [v, 0, 0, 0] }
 }
 
 pub(crate) fn layout_with(faces: &[LitFace], lights: &[FaceLight], alpha: bool) -> Layout {

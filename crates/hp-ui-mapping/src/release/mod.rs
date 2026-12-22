@@ -404,6 +404,7 @@ impl ReleaseWindow {
                 roots: Vec::new(),
                 cache_dir: Settings::cache_dir().join("pack"),
                 content_dir: Settings::cache_dir().join("compile_content"),
+                unchecked: crate::mapassets::unchecked_entries(state),
             }
         });
         let (thumb_png, icon_jpg) = match &self.thumb {

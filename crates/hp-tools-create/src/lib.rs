@@ -32,6 +32,7 @@ mod slice;
 pub mod spline;
 mod sprinkle;
 pub mod sprinkle_def;
+mod sprinkle_editor;
 
 #[cfg(test)]
 mod fuzz3d;
@@ -75,7 +76,8 @@ pub use slice::{
     MAX_SEGMENTS, Orientation, SLICE_TR, SliceLayout, SliceTool, orientation_axis, snap_position, view_basis,
 };
 pub use spline::{SPLINE_TR, SplineTool};
-pub use sprinkle::{SPRINKLE_TR, SprinkleTool, user_sprinkle_dir};
+pub use sprinkle::{SPRINKLE_TR, SprinkleTool, sprinkle_sources, user_sprinkle_dir};
+pub use sprinkle_editor::SprinkleEditor;
 pub use tr::TR;
 
 pub fn register_translations() {

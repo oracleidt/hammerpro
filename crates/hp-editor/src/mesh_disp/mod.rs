@@ -15,13 +15,12 @@ pub use select::{TileSelectionOptions, TileSelectionResult};
 
 use sample::{LocalTri, Sampler};
 
-pub const MAX_TILES: usize = 4096;
-pub const MAX_NODES: usize = 3_000_000;
+pub const MAX_TILES: usize = 131_072;
+pub const MAX_NODES: usize = 24_000_000;
 pub const MAX_SMOOTH: u32 = 64;
 pub const MAX_MARGIN: u32 = 8;
 pub const MIN_TILE: f64 = 16.0;
 pub const MAX_TILE: f64 = 4096.0;
-pub const DISP_LIMIT: usize = 2048;
 const SNAP: f64 = 1e-6;
 
 pub type Tri = [DVec3; 3];
@@ -269,7 +268,6 @@ impl Frame {
 pub struct Warnings {
     pub overhang_nodes: usize,
     pub filled_nodes: usize,
-    pub over_limit: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -701,7 +699,7 @@ pub fn plan(world: &[Tri], opts: &MeshDispOptions) -> Result<TilePlan, MeshDispE
         return Err(MeshDispError::BadBase(base, plane));
     }
     let skipped = candidate.iter().zip(&kept).filter(|(c, k)| **c && !**k).count();
-    let mut plan = TilePlan {
+    let plan = TilePlan {
         frame,
         power,
         tile,
@@ -716,9 +714,7 @@ pub fn plan(world: &[Tri], opts: &MeshDispOptions) -> Result<TilePlan, MeshDispE
         base,
         thickness: opts.thickness,
         skipped,
-        warnings: Warnings { overhang_nodes, filled_nodes, over_limit: false },
+        warnings: Warnings { overhang_nodes, filled_nodes },
     };
-    let solids = plan.tile_count() + if opts.skirt { plan.edge_count() } else { 0 };
-    plan.warnings.over_limit = solids > DISP_LIMIT;
     Ok(plan)
 }

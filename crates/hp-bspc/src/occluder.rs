@@ -9,6 +9,8 @@ use crate::portals::Portals;
 use crate::texinfo::TexInfos;
 use crate::tree::Tree;
 
+pub const AUTO_KEY: &str = "hp_auto";
+
 pub fn is_occluder_class(class: &str) -> bool {
     class.eq_ignore_ascii_case("func_occluder")
 }
@@ -89,7 +91,9 @@ pub fn build(
         out.list.push(occ);
     }
     let out_vertices = out.vertices.clone();
+    let mut dropped = 0;
     for occ in &mut out.list {
+        let auto = entities.get(occ.entity).is_some_and(|e| e.get(AUTO_KEY).is_some());
         let name = entities.get(occ.entity).and_then(|e| e.get("targetname")).unwrap_or("").to_owned();
         let mut warned = false;
         let mut found = -1i32;
@@ -102,7 +106,9 @@ pub fn build(
                             found = area;
                         } else if area != 0 && found != area && !warned {
                             warned = true;
-                            log(&format!("Occluder \"{name}\" straddles multiple areas. This is invalid!"));
+                            if !auto {
+                                log(&format!("Occluder \"{name}\" straddles multiple areas. This is invalid!"));
+                            }
                         }
                     };
                     set(world.nodes[leaf].area);
@@ -124,9 +130,17 @@ pub fn build(
             }
         }
         occ.area = found;
+        if auto && (warned || found <= 0) {
+            occ.polys.clear();
+            occ.area = 0;
+            dropped += 1;
+        }
+    }
+    if dropped > 0 {
+        log(&format!("-autooccluders: {dropped} occluders left out, they would touch several areas"));
     }
     let polys: usize = out.list.iter().map(|o| o.polys.len()).sum();
-    log(&format!("{} occluders, {polys} occluder polygons", out.list.len()));
+    log(&format!("{} occluders, {polys} occluder polygons", out.list.len() - dropped));
     Some(out)
 }
 
@@ -156,6 +170,9 @@ impl Occluders {
                     indices.push(v);
                 }
                 poly_count += 1;
+            }
+            if occ.polys.is_empty() {
+                (lo, hi) = (DVec3::ZERO, DVec3::ZERO);
             }
             data.i32(0);
             data.i32(first);

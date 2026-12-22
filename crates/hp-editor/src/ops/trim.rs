@@ -22,13 +22,7 @@ pub struct TrimOptions {
 
 impl Default for TrimOptions {
     fn default() -> Self {
-        Self {
-            width: DEFAULT_TRIM_WIDTH,
-            thickness: DEFAULT_TRIM_THICKNESS,
-            vertical: true,
-            top: false,
-            bottom: false,
-        }
+        Self { width: DEFAULT_TRIM_WIDTH, thickness: DEFAULT_TRIM_THICKNESS, vertical: true, top: false, bottom: false }
     }
 }
 
@@ -67,7 +61,8 @@ fn wanted(kind: EdgeKind, o: &TrimOptions) -> bool {
 }
 
 fn key(a: DVec3, b: DVec3) -> [i64; 6] {
-    let q = |p: DVec3| [(p.x / KEY_STEP).round() as i64, (p.y / KEY_STEP).round() as i64, (p.z / KEY_STEP).round() as i64];
+    let q =
+        |p: DVec3| [(p.x / KEY_STEP).round() as i64, (p.y / KEY_STEP).round() as i64, (p.z / KEY_STEP).round() as i64];
     let (qa, qb) = (q(a), q(b));
     let (lo, hi) = if qa <= qb { (qa, qb) } else { (qb, qa) };
     [lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]]
@@ -191,8 +186,12 @@ impl Document {
                 if bounds.size().min_element() < 0.05 {
                     continue;
                 }
-                let params =
-                    PrimitiveParams { kind: Primitive::Block, bounds, material: material.to_owned(), ..PrimitiveParams::default() };
+                let params = PrimitiveParams {
+                    kind: Primitive::Block,
+                    bounds,
+                    material: material.to_owned(),
+                    ..PrimitiveParams::default()
+                };
                 let made = doc.create_primitive(&params, Owner::World)?;
                 let id = *made.first().ok_or(EditError::Nothing("no solid created"))?;
                 doc.set_solid_vertices(id, points)?;
@@ -248,9 +247,16 @@ mod tests {
         let boards = trim_boards(&[front, right], &o);
         assert_eq!(boards.len(), 5, "two ends per wall, one shared corner post");
         let post = boards.iter().map(bounds).find(|b| b.min.x >= 255.9 && b.max.y <= 0.1).expect("corner post");
-        assert!((post.size().x - 2.0).abs() < 1e-9 && (post.size().y - 2.0).abs() < 1e-9 && (post.size().z - 128.0).abs() < 1e-9);
-        let corner_front =
-            boards.iter().map(bounds).find(|b| b.max.x >= 255.9 && b.min.x >= 247.9 && b.max.y <= 0.1).expect("front board");
+        assert!(
+            (post.size().x - 2.0).abs() < 1e-9
+                && (post.size().y - 2.0).abs() < 1e-9
+                && (post.size().z - 128.0).abs() < 1e-9
+        );
+        let corner_front = boards
+            .iter()
+            .map(bounds)
+            .find(|b| b.max.x >= 255.9 && b.min.x >= 247.9 && b.max.y <= 0.1)
+            .expect("front board");
         assert_eq!((corner_front.size().x, corner_front.size().y), (8.0, 2.0), "8 wide on the wall, 2 thick outward");
         assert!(corner_front.max.y <= 0.0 + 1e-9, "the board sits on the outside of the wall");
     }
@@ -260,11 +266,13 @@ mod tests {
         let back = wall(0.0, 256.0, 256.0, DVec3::NEG_Y);
         let left = side(0.0, 0.0, 256.0, DVec3::X);
         let boards = trim_boards(&[back, left], &TrimOptions::default());
-        let at_corner: Vec<Aabb> =
-            boards.iter().map(bounds).filter(|b| b.min.x < 16.0 && b.max.y > 240.0).collect();
+        let at_corner: Vec<Aabb> = boards.iter().map(bounds).filter(|b| b.min.x < 16.0 && b.max.y > 240.0).collect();
         assert_eq!(at_corner.len(), 2);
         let (a, b) = (at_corner[0], at_corner[1]);
-        let overlap = a.min.x < b.max.x - 1e-6 && b.min.x < a.max.x - 1e-6 && a.min.y < b.max.y - 1e-6 && b.min.y < a.max.y - 1e-6;
+        let overlap = a.min.x < b.max.x - 1e-6
+            && b.min.x < a.max.x - 1e-6
+            && a.min.y < b.max.y - 1e-6
+            && b.min.y < a.max.y - 1e-6;
         assert!(!overlap, "{a:?} {b:?}");
     }
 
@@ -276,7 +284,8 @@ mod tests {
         assert_eq!(boards.len(), 4);
         let top = boards.iter().map(bounds).find(|b| b.max.z >= 127.9 && b.min.z >= 119.9).expect("top");
         assert_eq!((top.min.x, top.max.x), (8.0, 248.0));
-        let floor = TrimFace { points: front.points.iter().map(|p| DVec3::new(p.x, p.z, 0.0)).collect(), normal: DVec3::Z };
+        let floor =
+            TrimFace { points: front.points.iter().map(|p| DVec3::new(p.x, p.z, 0.0)).collect(), normal: DVec3::Z };
         assert!(trim_boards(&[floor], &o).is_empty(), "floors and roofs are not walls");
         assert!(trim_boards(&[front], &TrimOptions { width: 0.0, ..o }).is_empty());
     }

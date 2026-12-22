@@ -87,6 +87,7 @@ La fenêtre montre le nombre de props, les triangles, les appels de rendu avant 
 | **Origine** | **Centre** de la sélection ou **Bas** (centre du bas, pratique pour poser au sol). |
 | **Collision** | Fusionne la collision des props : les morceaux convexes de chaque `.phy`, ou une enveloppe convexe du maillage quand un modèle n'en a pas. Les props avec `solid 0` n'ajoutent pas de collision. |
 | **Morceaux de collision (max)** | Au-delà (32 par défaut, 128 au plus), les morceaux de chaque prop, puis des props voisins, sont fusionnés en enveloppes convexes. |
+| **Niveaux de détail (LOD)** | Décochez pour garder tous les détails du modèle fusionné à toute distance. L'option de compilation `-mergenolod` fait de même pour `-mergestaticprops`. |
 | **Garder les originaux (cachés)** | Les props d'origine vont dans le visgroup caché `Combined props (originals)` au lieu d'être supprimés. Avec **Compiler les objets cachés** activé ils seraient aussi compilés : la fenêtre vous prévient. |
 
 Ce qui se passe :

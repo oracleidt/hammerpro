@@ -30,6 +30,7 @@ const CORE: &[(&str, &str)] = &[
     ("select_element_edge", "Shift+2"),
     ("select_element_face", "Shift+3"),
     ("find_entities", "Ctrl+Shift+F"),
+    ("browse_textures", "Shift+F9"),
     ("replace_textures", "Ctrl+Shift+R"),
     ("properties", "Alt+Enter"),
     ("command_palette", "Ctrl+P"),

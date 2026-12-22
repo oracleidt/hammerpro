@@ -387,7 +387,7 @@ How the heights are made:
 - Every tile uses the same power and the tiles share one lattice of samples, so the vertices on a shared edge have exactly the same height: the seams are closed without sewing. All tile faces lie on one plane, at the lowest height of the surface, so neighbouring tiles are real neighbours for the compiler.
 - Each vertex is set with the displacement distance along the face normal. Skirts use the displacement offsets instead (their top row is the tile edge, their bottom row is flat at the base height).
 - An overhang (a surface that faces up above another one, like a roof over a floor, further apart than two vertex spacings) keeps the top surface, and a warning gives the number of vertices. A solid mesh is not an overhang: its underside faces down.
-- More than 2048 displacements triggers a warning: the engine accepts about that many in one map. More than 4096 tiles are refused: use a bigger tile size.
+- A warning shows when the map nears or passes what the game loads: 16384 displacements for Garry's Mod, 32768 for Counter-Strike: Source, Day of Defeat: Source and Half-Life 2: Deathmatch, 2048 for the other games. **Create** stays available.
 
 #### Conform to mesh
 

@@ -170,17 +170,16 @@ fn axis_name(plan: &TilePlan) -> &'static str {
     ["x", "y", "z"][plan.frame.axis()]
 }
 
-fn layout_json(plan: &TilePlan, opts: &MeshDispOptions, label: &str) -> Value {
+fn layout_json(plan: &TilePlan, opts: &MeshDispOptions, label: &str, (existing, game): (usize, &str)) -> Value {
     let w = plan.warnings;
     let mut warnings = Vec::new();
     if w.overhang_nodes > 0 {
         warnings.push(format!("{} vertices have an overhang: only the top surface is kept", w.overhang_nodes));
     }
-    if w.over_limit {
-        warnings.push(format!(
-            "more than {} displacements: the engine accepts about that many in one map",
-            mesh_disp::DISP_LIMIT
-        ));
+    let total = existing + crate::dispatch::mesh_disp::planned_displacements(plan, opts);
+    let max = hp_fs::games::displacement_limit(game);
+    if total * 5 >= max * 4 {
+        warnings.push(format!("the map holds {total} displacements with these, the game loads at most {max}"));
     }
     json!({
         "mesh": label,
@@ -200,8 +199,8 @@ fn layout_json(plan: &TilePlan, opts: &MeshDispOptions, label: &str) -> Value {
     })
 }
 
-fn created_json(plan: &TilePlan, opts: &MeshDispOptions, label: &str, r: &MeshDispResult) -> Value {
-    let mut v = layout_json(plan, opts, label);
+fn created_json(plan: &TilePlan, opts: &MeshDispOptions, label: &str, r: &MeshDispResult, map: (usize, &str)) -> Value {
+    let mut v = layout_json(plan, opts, label, map);
     let ids: Vec<u32> = r.solids.iter().copied().take(MAX_LISTED).collect();
     v["created"] = json!({
         "tiles": r.tiles,
@@ -224,6 +223,8 @@ fn mesh_to_displacement(state: &mut AppState, a: &Args<'_>) -> R<Outcome> {
     if !dry_run && state.doc.in_transaction() {
         return Err("Hammer Pro is in the middle of another edit (a drag in a view?); try again".to_owned());
     }
+    let existing = crate::dispatch::mesh_disp::displacements_in(&state.doc);
+    let game = state.settings.game.active_game().to_owned();
     Ok(Worker::spawn_then("mesh_to_displacement", move || {
         let fail = |e: String| (ToolResult::error(format!("mesh_to_displacement: {e}")), None);
         let source = match src {
@@ -240,12 +241,12 @@ fn mesh_to_displacement(state: &mut AppState, a: &Args<'_>) -> R<Outcome> {
         };
         let label = source.label.clone();
         if dry_run {
-            return (ToolResult::json(layout_json(&plan, &opts, &label)), None);
+            return (ToolResult::json(layout_json(&plan, &opts, &label, (existing, &game))), None);
         }
         let apply: ApplyFn = Box::new(move |state: &mut AppState| {
             let made = edit(state, "mesh_to_displacement", |doc| doc.create_mesh_displacements(&plan, &opts));
             Some(match made {
-                Ok(r) => ToolResult::json(created_json(&plan, &opts, &label, &r)),
+                Ok(r) => ToolResult::json(created_json(&plan, &opts, &label, &r, (existing, &game))),
                 Err(e) => ToolResult::error(format!("mesh_to_displacement: {e}")),
             })
         });

@@ -287,6 +287,7 @@ pub(crate) struct PrepInput {
     pub roots: Vec<hp_fs::deps::DepRoot>,
     pub cache_dir: PathBuf,
     pub content_dir: PathBuf,
+    pub unchecked: HashSet<String>,
 }
 
 pub(crate) struct PrepOutput {
@@ -422,7 +423,10 @@ pub(crate) fn prepare(input: PrepInput) -> PrepOutput {
         match &input.fs {
             Some(fs) => {
                 let map = input.vmf.file_stem().and_then(|n| n.to_str()).unwrap_or_default();
-                let pack = fs.pack_plan(&input.materials, &input.models, &input.roots, map, &input.cache_dir);
+                let pack =
+                    fs.pack_plan(&input.materials, &input.models, &input.roots, map, &input.cache_dir, &|graph| {
+                        crate::mapassets::unticked_files(graph, &input.unchecked)
+                    });
                 messages.extend(pack_notes(&pack));
                 pack_files = pack.files;
             }
@@ -466,6 +470,9 @@ pub(crate) fn prepare(input: PrepInput) -> PrepOutput {
 pub(crate) fn pack_notes(pack: &hp_fs::PackPlan) -> Vec<(LogSeverity, String)> {
     let n = pack.files.len();
     let mut notes = vec![(LogSeverity::Info, tf!(plural(n, "compile.pack_count_one", "compile.pack_count"), n))];
+    if pack.left_out > 0 {
+        notes.push((LogSeverity::Info, tf!("compile.pack_left_out", pack.left_out)));
+    }
     for (source, files) in pack.mounted_by_source() {
         notes.push((LogSeverity::Warning, tf!("compile.pack_mount_summary", files.len(), source)));
         for file in files {
@@ -648,6 +655,7 @@ mod tests {
                 (hp_fs::deps::DepKind::Model, "models/gone.mdl".into()),
                 (hp_fs::deps::DepKind::ParticleSystem, "gone_fx".into()),
             ],
+            left_out: 0,
         };
         let notes = pack_notes(&pack);
         let lines: Vec<&str> = notes.iter().map(|(_, l)| l.as_str()).collect();
@@ -898,6 +906,7 @@ mod tests {
             roots: Vec::new(),
             cache_dir: dir.join("cache"),
             content_dir: dir.join("content"),
+            unchecked: HashSet::new(),
         };
         let out = prepare(input);
         assert!(out.result.is_err());
@@ -948,6 +957,7 @@ mod tests {
             roots: Vec::new(),
             cache_dir: dir.join("cache"),
             content_dir: dir.join("content"),
+            unchecked: HashSet::new(),
         };
         let out = prepare(input);
         let lines: Vec<&str> = out.messages.iter().map(|(_, l)| l.as_str()).collect();

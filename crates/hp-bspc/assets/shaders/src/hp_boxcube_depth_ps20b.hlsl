@@ -17,11 +17,20 @@ struct PS_INPUT
     float3 eye : TEXCOORD4;
 };
 
-float BoxExit(float3 p, float3 d)
+float3 ToRoom(float3 d)
 {
-    float3 safe = d + (abs(d) < 1e-5) * 1e-5;
+    float s, c;
+    sincos(cTint.w, s, c);
+    return float3(d.x * c + d.y * s, d.y * c - d.x * s, d.z);
+}
+
+float RoomExit(float3 p, float3 d)
+{
+    float3 a = ToRoom(p - cOrigin.xyz) + cOrigin.xyz;
+    float3 r = ToRoom(d);
+    float3 safe = r + (abs(r) < 1e-5) * 1e-5;
     float3 inv = 1.0 / safe;
-    float3 tf = max((cBoxMax.xyz - p) * inv, (cBoxMin.xyz - p) * inv);
+    float3 tf = max((cBoxMax.xyz - a) * inv, (cBoxMin.xyz - a) * inv);
     return max(min(min(tf.x, tf.y), tf.z), 0.0);
 }
 
@@ -29,16 +38,16 @@ float3 Refine(float3 p, float3 r, float3 q)
 {
     float3 dir = normalize(q - cOrigin.xyz);
     float ratio = texCUBE(DepthSampler, dir).r;
-    float3 h = cOrigin.xyz + dir * (ratio * BoxExit(cOrigin.xyz, dir));
+    float3 h = cOrigin.xyz + dir * (ratio * RoomExit(cOrigin.xyz, dir));
     return p + r * max(dot(h - p, r), 0.0);
 }
 
 float4 main(PS_INPUT i) : COLOR
 {
-    float3 n = normalize(i.normal);
     float3 v = normalize(i.eye);
+    float3 n = normalize(i.normal);
     float3 r = reflect(-v, n);
-    float3 q = i.world + r * BoxExit(i.world, r);
+    float3 q = i.world + r * RoomExit(i.world, r);
     q = Refine(i.world, r, q);
     q = Refine(i.world, r, q);
     float3 spec = texCUBE(EnvSampler, q - cOrigin.xyz).rgb;

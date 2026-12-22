@@ -308,10 +308,8 @@ fn preview_auto_optimizations(state: &mut AppState, a: &Args<'_>) -> R<Outcome> 
     let map = state.doc.to_map();
     let fs = state.assets.fs().cloned();
     let revision = state.doc.revision();
-    let on: Vec<(&'static str, bool)> = hp_app::runtime::AutoKind::ALL
-        .iter()
-        .map(|k| (k.id(), setting(k.flag()).is_some()))
-        .collect();
+    let on: Vec<(&'static str, bool)> =
+        hp_app::runtime::AutoKind::ALL.iter().map(|k| (k.id(), setting(k.flag()).is_some())).collect();
     Ok(Worker::spawn_then("preview_auto_optimizations", move || {
         let items = hp_editor::background::run(|| {
             crate::dispatch::health::auto_preview::compute(&map, fs.as_ref(), occluder_max, &skip)

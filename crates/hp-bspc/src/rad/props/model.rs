@@ -15,7 +15,7 @@ fn f32_at(d: &[u8], o: usize) -> Option<f32> {
     i32_at(d, o).map(|v| f32::from_bits(v as u32))
 }
 
-fn vec_at(d: &[u8], o: usize) -> Option<[f32; 3]> {
+pub(crate) fn vec_at(d: &[u8], o: usize) -> Option<[f32; 3]> {
     Some([f32_at(d, o)?, f32_at(d, o + 4)?, f32_at(d, o + 8)?])
 }
 

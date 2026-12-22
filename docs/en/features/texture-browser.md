@@ -10,6 +10,7 @@ Blend material thumbnails show both base textures across a diagonal transition; 
 
 - Click the **Textures** tab of the right dock.
 - **View > Panels > Texture browser** shows the tab and puts the cursor in the search box. There is no default shortcut.
+- **Tools > Textures > Browse textures...** (`Shift+F9`), or **Large view** in the tab, opens the browser in its own window, like the Browse window of Hammer: a big grid, the folders of `materials/` on the left, the size of the thumbnails and **Mark**, **Replace** and **Apply to selection** at the bottom. A double click takes the texture, puts it on the selection and closes the window.
 - In the texture tool, **Browse...** of the **Face edit** panel opens the browser: the next material you pick is applied to the selected faces, then the panel comes back (see [Texture tool](texture-tool.md)).
 - When a material key of the entity panel asks for a material, a banner at the top of the browser says **Pick a material for ...**: double click a material (or press `Enter` in the search) to give it to the key, **Use the current material** gives the current one, **Cancel** goes back to the entity panel.
 

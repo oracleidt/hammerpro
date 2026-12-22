@@ -46,8 +46,8 @@ pub const TR: TrTable = &[
     ("mapassets.empty", "Nothing matches these filters.", "Rien ne correspond à ces filtres."),
     (
         "mapassets.check_tip",
-        "Collect this entry and everything it needs",
-        "Collecter cette entrée et tout ce dont elle a besoin",
+        "Pack and collect this entry with everything it needs. An unticked entry is left out of the compiled map, of the release and of the collected folder.",
+        "Intégrer et collecter cette entrée avec tout ce dont elle a besoin. Une entrée décochée n'est mise ni dans la map compilée, ni dans la release, ni dans le dossier collecté.",
     ),
     ("mapassets.copy_path", "Copy the path", "Copier le chemin"),
     ("mapassets.from_generated", "Generated", "Généré"),

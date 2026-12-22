@@ -22,6 +22,7 @@ type Write = Receiver<(PathBuf, Result<(), String>)>;
 #[derive(Default)]
 pub(crate) struct State {
     prefabs: hp_ui_mapping::prefabs::PrefabTab,
+    sprinkle: hp_tools_create::SprinkleEditor,
     pending_insert: Option<PendingInsert>,
     writes: Vec<Write>,
     pub(crate) ops: super::placement_ops::State,
@@ -44,6 +45,7 @@ const HANDLED: &[Action] = &[
     Action::CreatePrefab,
     Action::InsertOriginalPrefab,
     Action::ScatterByMaterial,
+    Action::SprinkleTypes,
     Action::PlaceOnTop,
     Action::PlaceAgainstWall,
     Action::PlaceAgainstWallAway,
@@ -63,6 +65,10 @@ impl Package for Placement {
         match action {
             Action::ShowPrefabs => show_prefabs(app),
             Action::ScatterByMaterial => app.state.ui.show_scatter = true,
+            Action::SprinkleTypes => {
+                let open = &mut app.state.runtime.placement.sprinkle_editor;
+                *open = !*open;
+            }
             Action::CreatePrefab => {
                 if app.require_selection() {
                     app.state.runtime.placement.create_open = true;
@@ -91,6 +97,7 @@ impl Package for Placement {
 
     fn dialogs(&self, app: &mut HammerProApp, ctx: &egui::Context) {
         super::placement_ops::dialogs(app, ctx);
+        app.pkg.placement.sprinkle.show(ctx, &mut app.state);
     }
 
     fn init(&self, app: &mut HammerProApp) {
@@ -99,6 +106,10 @@ impl Package for Placement {
         if hp_compile::sandbox::is_sandboxed() && app.state.settings.placement.prefab_library.is_none() {
             let dir = std::env::temp_dir().join(format!("hammerpro_sandbox_{}", std::process::id())).join("prefabs");
             app.state.settings.placement.prefab_library = Some(dir);
+        }
+        if hp_compile::sandbox::is_sandboxed() {
+            let dir = std::env::temp_dir().join(format!("hammerpro_sandbox_{}", std::process::id())).join("sprinkle");
+            app.state.runtime.placement.sprinkle_dir = Some(dir);
         }
     }
 

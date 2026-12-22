@@ -254,6 +254,7 @@ pub(crate) enum Req {
     OptionalTexture,
     EditorTexture,
     Model,
+    IncludeModel,
     Sound,
     ModelSound,
     Soundscape,
@@ -335,7 +336,7 @@ const OPTIONAL_MATERIAL_KEYS: &[&str] = &["$fallbackmaterial"];
 const NON_FILE_KEYS: &[&str] =
     &["$surfaceprop", "$surfaceprop2", "%keywords", "$model", "%tooltexture", "%compilekeywords"];
 
-const MODEL_PARTS: &[&str] = &[".vvd", ".dx90.vtx", ".dx80.vtx", ".vtx", ".phy", ".ani"];
+const MODEL_PARTS: &[&str] = &[".vvd", ".dx90.vtx", ".dx80.vtx", ".sw.vtx", ".vtx", ".phy", ".ani"];
 
 const SKY_FACES: [&str; 6] = ["up", "dn", "lf", "rt", "ft", "bk"];
 
@@ -345,7 +346,7 @@ fn not_a_file(value: &str) -> bool {
         || v.starts_with(['[', '{', '$', '%', '-', '.'])
         || v.parse::<f64>().is_ok()
         || v.eq_ignore_ascii_case("env_cubemap")
-        || v.contains(' ')
+        || v.split_ascii_whitespace().all(|t| t.parse::<f64>().is_ok())
         || v.to_ascii_lowercase().starts_with("_rt_")
 }
 
@@ -425,7 +426,8 @@ impl<'a> Ctx<'a> {
         match r.req {
             Req::Material | Req::OptionalMaterial => self.material(&r.name, r.req == Req::Material),
             Req::Texture | Req::OptionalTexture | Req::EditorTexture => self.texture(&r.name, r.req == Req::Texture),
-            Req::Model => self.model(&r.name),
+            Req::Model => self.model(&r.name, true),
+            Req::IncludeModel => self.model(&r.name, false),
             Req::Sound => self.sound(&r.name, true),
             Req::ModelSound => self.sound(&r.name, false),
             Req::Soundscape => self.soundscape(&r.name),
@@ -489,7 +491,7 @@ impl<'a> Ctx<'a> {
         e
     }
 
-    fn model(&self, vpath: &str) -> Expansion<'a> {
+    fn model(&self, vpath: &str, drawn: bool) -> Expansion<'a> {
         let mut e = Expansion::default();
         let Some(source) = self.find(vpath) else {
             e.missing.push((DepKind::Model, vpath.to_owned()));
@@ -507,11 +509,11 @@ impl<'a> Ctx<'a> {
             if let Some(s) = self.find(&part) {
                 has_vtx |= ext.ends_with(".vtx");
                 e.hits.push(self.hit(part, DepKind::ModelPart, s));
-            } else if *ext == ".vvd" {
+            } else if *ext == ".vvd" && drawn {
                 e.missing.push((DepKind::ModelPart, part));
             }
         }
-        if !has_vtx {
+        if !has_vtx && drawn {
             e.missing.push((DepKind::ModelPart, format!("{stem}.dx90.vtx")));
         }
         let phy = format!("{stem}.phy");
@@ -529,7 +531,7 @@ impl<'a> Ctx<'a> {
                 for candidates in deps.material_candidates() {
                     children.push((Req::Material, candidates.join("\n")));
                 }
-                children.extend(deps.include_models.into_iter().map(|m| (Req::Model, m)));
+                children.extend(deps.include_models.into_iter().map(|m| (Req::IncludeModel, m)));
                 children.extend(deps.sounds.into_iter().map(|s| (Req::ModelSound, s)));
                 Parsed::Children(children)
             }
@@ -1433,7 +1435,7 @@ mod tests {
         let tmp = TempDir::new("deps-mount-cfg");
         let fs = mounted_games(&tmp, true);
         let cache = tmp.mkdir("cache");
-        let plan = fs.pack_plan(&[], &[], &mounted_roots(), "gm_m", &cache);
+        let plan = fs.pack_plan(&[], &[], &mounted_roots(), "gm_m", &cache, &|_| HashSet::new());
         let mut names: Vec<&str> = plan.files.iter().map(|(v, _)| v.as_str()).collect();
         names.sort_unstable();
         let mut want: Vec<String> = [
@@ -1489,7 +1491,7 @@ mod tests {
         let tmp = TempDir::new("deps-mount-cfg-off");
         let fs = mounted_games(&tmp, false);
         let cache = tmp.mkdir("cache");
-        let plan = fs.pack_plan(&[], &[], &mounted_roots(), "gm_m", &cache);
+        let plan = fs.pack_plan(&[], &[], &mounted_roots(), "gm_m", &cache, &|_| HashSet::new());
         assert!(plan.files.is_empty(), "{:?}", plan.files);
         let missing: Vec<&str> = plan.missing.iter().map(|(_, n)| n.as_str()).collect();
         assert!(missing.contains(&"models/css/probe.mdl"), "{missing:?}");
@@ -1518,5 +1520,39 @@ mod tests {
         assert!(!node.ships(PackPolicy { workshop: true, mounted: false }));
         node.origin = Some(SourceOrigin::Extra);
         assert!(node.ships(all), "games mounted from the settings ship like mount.cfg ones");
+    }
+
+    #[test]
+    fn paths_with_spaces_ship_and_animation_models_need_no_mesh_files() {
+        let tmp = TempDir::new("deps-spaces");
+        let mut mdl = PROBE_MDL.to_vec();
+        let at = mdl.len();
+        mdl.extend_from_slice(&0i32.to_le_bytes());
+        mdl.extend_from_slice(&8i32.to_le_bytes());
+        mdl.extend_from_slice(b"models/anim/m_anm.mdl\0");
+        mdl[336..340].copy_from_slice(&1i32.to_le_bytes());
+        mdl[340..344].copy_from_slice(&(at as i32).to_le_bytes());
+        let tex = vtf(4, 4, [90, 90, 90, 255]);
+        tmp.write("External Drive/props/models/body.mdl", &mdl);
+        tmp.write("External Drive/props/models/body.vvd", b"IDSV");
+        tmp.write("External Drive/props/models/body.dx90.vtx", b"vtx");
+        tmp.write("External Drive/props/models/anim/m_anm.mdl", PROBE_MDL);
+        tmp.write(
+            "External Drive/props/materials/my pack/old wall.vmt",
+            b"\"LightmappedGeneric\" { \"$basetexture\" \"my pack/old wall\" \"$envmaptint\" \"1 1 1\" }",
+        );
+        tmp.write("External Drive/props/materials/my pack/old wall.vtf", &tex);
+        let fs = mounted_games(&tmp, true);
+        let roots = [root(RootKind::Model, "models/body.mdl"), root(RootKind::Material, "my pack/old wall")];
+        let cache = tmp.mkdir("cache");
+        let plan = fs.pack_plan(&[], &[], &roots, "gm_m", &cache, &|_| HashSet::new());
+        let has = |plan: &crate::PackPlan, n: &str| plan.files.iter().any(|(v, _)| v == n);
+        assert!(has(&plan, "materials/my pack/old wall.vtf"), "{:?}", plan.files);
+        assert!(has(&plan, "models/anim/m_anm.mdl"));
+        assert!(!plan.missing.iter().any(|(_, n)| n.contains("m_anm")), "{:?}", plan.missing);
+        let left = |_: &DependencyGraph| HashSet::from(["materials/my pack/old wall.vtf".to_owned()]);
+        let plan = fs.pack_plan(&[], &[], &roots, "gm_m", &cache, &left);
+        assert!(!has(&plan, "materials/my pack/old wall.vtf") && has(&plan, "materials/my pack/old wall.vmt"));
+        assert_eq!(plan.left_out, 1);
     }
 }

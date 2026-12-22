@@ -239,6 +239,8 @@ enum FolderAction {
 const MODEL_SHADER: &str = "vertexlitgeneric";
 
 pub struct TextureBrowser {
+    salt: &'static str,
+    applied: bool,
     search: String,
     query: Query,
     query_text: Option<String>,
@@ -276,6 +278,8 @@ pub struct TextureBrowser {
 impl Default for TextureBrowser {
     fn default() -> Self {
         Self {
+            salt: "",
+            applied: false,
             search: String::new(),
             query: Query::default(),
             query_text: None,
@@ -315,6 +319,14 @@ impl Default for TextureBrowser {
 impl TextureBrowser {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub fn with_salt(salt: &'static str) -> Self {
+        Self { salt, ..Self::default() }
+    }
+
+    pub fn take_applied(&mut self) -> bool {
+        std::mem::take(&mut self.applied)
     }
 
     pub fn search(&self) -> &str {
@@ -665,7 +677,34 @@ impl TextureBrowser {
         }
     }
 
+    pub fn window_search(&mut self, ui: &mut egui::Ui, state: &mut AppState) {
+        self.pick_banner(ui, state);
+        self.search_ui(ui, state);
+        self.category_row(ui, state);
+        self.filters_ui(ui, state);
+        self.count_row(ui);
+    }
+
+    pub fn window_grid(&mut self, ui: &mut egui::Ui, state: &mut AppState) {
+        self.grid_ui(ui, state);
+    }
+
     pub fn ui(&mut self, ui: &mut egui::Ui, state: &mut AppState) {
+        self.refresh(ui, state);
+        self.pick_banner(ui, state);
+        self.header_ui(ui, state);
+        ui.separator();
+        self.search_ui(ui, state);
+        self.category_row(ui, state);
+        self.filters_ui(ui, state);
+        self.count_row(ui);
+        self.folders_ui(ui, state);
+        self.status_ui(ui, state);
+        ui.separator();
+        self.grid_ui(ui, state);
+    }
+
+    pub fn refresh(&mut self, ui: &mut egui::Ui, state: &mut AppState) {
         let ctx = ui.ctx().clone();
         if state.tool != ToolId::Texture && crate::shared::browse_for_faces(&ctx) {
             crate::shared::set_browse_for_faces(&ctx, false);
@@ -687,17 +726,6 @@ impl TextureBrowser {
         }
 
         ui.spacing_mut().item_spacing = vec2(6.0, 4.0);
-        self.pick_banner(ui, state);
-        self.header_ui(ui, state);
-        ui.separator();
-        self.search_ui(ui, state);
-        self.category_row(ui, state);
-        self.filters_ui(ui, state);
-        self.count_row(ui);
-        self.folders_ui(ui, state);
-        self.status_ui(ui, state);
-        ui.separator();
-        self.grid_ui(ui, state);
     }
 
     fn pick_banner(&mut self, ui: &mut egui::Ui, state: &mut AppState) {
@@ -883,11 +911,14 @@ impl TextureBrowser {
             {
                 mark_material(state, &name);
             }
+            if ui.button(t!("tex.window.open")).on_hover_text(t!("tex.window.open_tip")).clicked() {
+                state.ui.show_texture_window = true;
+            }
         });
     }
 
     fn search_ui(&mut self, ui: &mut egui::Ui, state: &mut AppState) {
-        let id = egui::Id::unique("hp_texture_search");
+        let id = egui::Id::unique(("hp_texture_search", self.salt));
         ui.horizontal(|ui| {
             let width = (ui.available_width() - 28.0).max(60.0);
             let r = ui.add(
@@ -1071,25 +1102,29 @@ impl TextureBrowser {
                 state.settings.browser.show_alpha = alpha;
                 state.settings_dirty = true;
             }
-            let mut size = state.settings.ui.thumbnail_size.clamp(48.0, 256.0);
-            let side = ui.spacing().interact_size.y;
-            let slider_w = ui.spacing().slider_width;
-            let unit = vec2(side + ui.spacing().item_spacing.x + slider_w, side);
-            let layout = egui::Layout::left_to_right(egui::Align::Center);
-            let changed = ui
-                .allocate_ui_with_layout(unit, layout, |ui| {
-                    let (icon_rect, _) = ui.allocate_exact_size(Vec2::splat(side), Sense::hover());
-                    paint_icon(ui.painter(), icon_rect.shrink(3.0), Icon::Image, ui.visuals().weak_text_color());
-                    ui.add(egui::Slider::new(&mut size, 48.0..=256.0).show_value(false).step_by(8.0))
-                        .on_hover_text(t!("tex.browser.size"))
-                        .changed()
-                })
-                .inner;
-            if changed {
-                state.settings.ui.thumbnail_size = size;
-                state.settings_dirty = true;
-            }
+            self.size_slider(ui, state);
         });
+    }
+
+    pub fn size_slider(&mut self, ui: &mut egui::Ui, state: &mut AppState) {
+        let mut size = state.settings.ui.thumbnail_size.clamp(48.0, 256.0);
+        let side = ui.spacing().interact_size.y;
+        let slider_w = ui.spacing().slider_width;
+        let unit = vec2(side + ui.spacing().item_spacing.x + slider_w, side);
+        let layout = egui::Layout::left_to_right(egui::Align::Center);
+        let changed = ui
+            .allocate_ui_with_layout(unit, layout, |ui| {
+                let (icon_rect, _) = ui.allocate_exact_size(Vec2::splat(side), Sense::hover());
+                paint_icon(ui.painter(), icon_rect.shrink(3.0), Icon::Image, ui.visuals().weak_text_color());
+                ui.add(egui::Slider::new(&mut size, 48.0..=256.0).show_value(false).step_by(8.0))
+                    .on_hover_text(t!("tex.browser.size"))
+                    .changed()
+            })
+            .inner;
+        if changed {
+            state.settings.ui.thumbnail_size = size;
+            state.settings_dirty = true;
+        }
     }
 
     fn count_row(&mut self, ui: &mut egui::Ui) {
@@ -1431,7 +1466,7 @@ impl TextureBrowser {
                     let Some(entry) = self.filtered.get(&list, index) else { continue };
                     let (x, y) = layout.cell_offset(index);
                     let rect = Rect::from_min_size(origin + vec2(x, y), vec2(layout.cell_width, layout.cell_height));
-                    let id = egui::Id::unique(("hp_tex_cell", entry.name.as_str()));
+                    let id = egui::Id::unique(("hp_tex_cell", self.salt, entry.name.as_str()));
                     let resp = ui.interact(rect, id, Sense::CLICK | Sense::DRAG);
                     let missing = entry.source == MISSING_SOURCE;
                     let is_current = entry.name == state.current_material;
@@ -1637,6 +1672,7 @@ impl TextureBrowser {
                 }
             }
             CellAction::Apply(name) => {
+                self.applied = true;
                 state.use_material(&name);
                 self.last_current = state.current_material.clone();
                 if pending_material_pick(state).is_some() {

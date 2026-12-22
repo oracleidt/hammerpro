@@ -610,6 +610,18 @@ fn run_with(
         stage(report, "detail props", t);
         report.detail_lit = *n;
     }
+    let mut games = detail.map(|(g, _)| g);
+    if opts.props.ignore_walls {
+        let mut all = match games.take() {
+            Some(g) => Some(g),
+            None => src.game_lumps().ok(),
+        };
+        if let Some(g) = all.as_mut() {
+            let moved = props::walls::move_lighting_origins(g, &map, models)?;
+            log(&format!("-propsinwalls: the lighting origin of {moved} static props moved out of the walls"));
+        }
+        games = all;
+    }
     let t = Instant::now();
     let prop_files = if opts.props.lighting && static_props.len() > 0 {
         let bounced = opts.bounces > 0;
@@ -728,7 +740,7 @@ fn run_with(
         all.extend(std::mem::take(&mut fx_out.entities));
         edit.set_entities(&all).map_err(fail)?;
     }
-    if let Some((games, _)) = detail {
+    if let Some(games) = games {
         edit.set_game_lumps(games);
     }
     if let Some(v) = &probes {

@@ -33,6 +33,7 @@ action_list! { shell_actions {
     SelectElementEdge => "select_element_edge", Edit, EditSelectElement, sc(SHIFT, Key::Num2), Ready;
     SelectElementFace => "select_element_face", Edit, EditSelectElement, sc(SHIFT, Key::Num3), Ready;
     FindEntities => "find_entities", Edit, EditFind, sc(CTRL_SHIFT, Key::F), Ready;
+    BrowseTextures => "browse_textures", Tools, ToolsTextures, sc(SHIFT, Key::F9), Ready;
     ReplaceTextures => "replace_textures", Tools, ToolsTextures, sc(CTRL_SHIFT, Key::R), Ready;
     Properties => "properties", Edit, EditProperties, sc(ALT, Key::Enter), Ready;
     CommandPalette => "command_palette", Tools, ToolsApp, sc(CTRL, Key::P), Ready;

@@ -49,6 +49,7 @@ pub(crate) struct State {
     preview_key: u64,
     plan: Option<Result<TilePlan, MeshDispError>>,
     pending_since: Option<f64>,
+    existing: usize,
 }
 
 impl State {
@@ -424,6 +425,7 @@ fn mesh_window(app: &mut HammerProApp, ctx: &egui::Context) {
     let mut close = false;
     let mut changed = false;
     let mut opts = st.mesh_opts().clone();
+    let game = app.state.settings.game.active_game().to_owned();
     let open = window_frame(ctx, t!("mesh_disp.title"), "hp_mesh_disp_window", |ui| {
         let (a, c) = source_ui(ui, &mut st, prop, true);
         act = a;
@@ -506,7 +508,7 @@ fn mesh_window(app: &mut HammerProApp, ctx: &egui::Context) {
             ui.checkbox(&mut opts.group, t!("mesh_disp.group")).on_hover_text(t!("mesh_disp.group_tip")).changed();
         ui.separator();
         match &st.plan {
-            Some(Ok(plan)) => summary_ui(ui, plan, &opts),
+            Some(Ok(plan)) => summary_ui(ui, plan, &opts, st.existing, &game),
             Some(Err(e)) => {
                 ui.colored_label(hp_app::theme::error(), error_text(e));
             }
@@ -561,6 +563,7 @@ fn refresh_plan(app: &mut HammerProApp, opts: &MeshDispOptions, changed: bool, n
         Ok(p) => Some(Arc::new(preview::plan_lines(p, opts.skirt, opts.bottom))),
         Err(_) => None,
     };
+    app.pkg.mesh_disp.existing = displacements_in(&app.state.doc);
     app.pkg.mesh_disp.plan = Some(plan);
 }
 
@@ -570,7 +573,24 @@ fn error_text(e: &MeshDispError) -> String {
     hp_app::i18n::tf(e.key(), &shown)
 }
 
-fn summary_ui(ui: &mut egui::Ui, plan: &TilePlan, opts: &MeshDispOptions) {
+pub(crate) fn displacements_in(doc: &hp_editor::Document) -> usize {
+    doc.scene().solids().values().map(|n| n.solid.sides.iter().filter(|s| s.disp.is_some()).count()).sum()
+}
+
+pub(crate) fn planned_displacements(plan: &TilePlan, opts: &MeshDispOptions) -> usize {
+    plan.tile_count() + if opts.skirt { plan.edge_count() } else { 0 }
+}
+
+pub(crate) fn limit_warning(total: usize, game: &str) -> Option<String> {
+    let max = hp_fs::games::displacement_limit(game);
+    if total * 5 < max * 4 {
+        return None;
+    }
+    let key = if total > max { "mesh_disp.warn_limit" } else { "mesh_disp.near_limit" };
+    Some(hp_app::i18n::tf(key, &[&total, &max]))
+}
+
+fn summary_ui(ui: &mut egui::Ui, plan: &TilePlan, opts: &MeshDispOptions, existing: usize, game: &str) {
     let tiles = plan.tile_count();
     let extra = if opts.skirt { plan.edge_count() } else { 0 };
     ui.label(tf!("mesh_disp.summary", tiles, plan.power, plan.spacing, plan.plane));
@@ -590,8 +610,8 @@ fn summary_ui(ui: &mut egui::Ui, plan: &TilePlan, opts: &MeshDispOptions) {
     if w.filled_nodes > 0 {
         ui.label(egui::RichText::new(tf!("mesh_disp.filled", w.filled_nodes)).weak());
     }
-    if w.over_limit {
-        warn(ui, tf!("mesh_disp.warn_limit", mesh_disp::DISP_LIMIT));
+    if let Some(text) = limit_warning(existing + planned_displacements(plan, opts), game) {
+        warn(ui, text);
     }
 }
 
@@ -614,6 +634,9 @@ fn create_from_window(app: &mut HammerProApp, opts: &MeshDispOptions) {
                 Severity::Success,
                 tf!("mesh_disp.created", c.result.tiles, c.result.skirts, c.result.bottoms, c.plan.power),
             );
+            if let Some(text) = limit_warning(displacements_in(&app.state.doc), app.state.settings.game.active_game()) {
+                app.state.notify(Severity::Warning, text);
+            }
             if c.plan.warnings.overhang_nodes > 0 {
                 app.state.notify(Severity::Warning, tf!("mesh_disp.warn_overhang", c.plan.warnings.overhang_nodes));
             }
@@ -782,6 +805,10 @@ fn tile_window(app: &mut HammerProApp, ctx: &egui::Context) {
         match tile_selection(&mut app.state, &opts) {
             Ok(r) => {
                 app.state.notify(Severity::Success, tf!("mesh_disp.tiled", r.tiles, r.sources));
+                let total = displacements_in(&app.state.doc);
+                if let Some(text) = limit_warning(total, app.state.settings.game.active_game()) {
+                    app.state.notify(Severity::Warning, text);
+                }
                 if r.skipped_faces > 0 {
                     app.state.notify(Severity::Info, tf!("mesh_disp.tile_skipped", r.skipped_faces));
                 }
@@ -998,8 +1025,13 @@ pub(crate) const TR: TrTable = &[
     ),
     (
         "mesh_disp.warn_limit",
-        "More than {0} displacements: the game engine accepts about that many in one map.",
-        "Plus de {0} displacements : le moteur du jeu en accepte à peu près autant dans une map.",
+        "The map would hold {0} displacements and the game loads at most {1}. You can still create them, but the map will not run until some are removed.",
+        "La map aurait {0} displacements et le jeu en charge au plus {1}. Vous pouvez quand même les créer, mais la map ne se lancera pas tant qu'il n'y en a pas moins.",
+    ),
+    (
+        "mesh_disp.near_limit",
+        "The map would hold {0} of the {1} displacements the game loads at most.",
+        "La map aurait {0} des {1} displacements que le jeu charge au plus.",
     ),
     ("mesh_disp.create", "Create the tiles", "Créer les dalles"),
     (

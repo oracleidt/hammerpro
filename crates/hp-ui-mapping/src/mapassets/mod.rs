@@ -36,6 +36,19 @@ pub fn unchecked_entries(state: &AppState) -> HashSet<String> {
     state.sidecar.get::<MapAssetsSidecar>().unchecked.into_iter().collect()
 }
 
+pub fn unchecked_of_map(vmf: &std::path::Path) -> HashSet<String> {
+    let dir = hp_app::sidecar::Sidecar::default_dir();
+    hp_app::sidecar::Sidecar::open(Some(&dir), Some(vmf)).get::<MapAssetsSidecar>().unchecked.into_iter().collect()
+}
+
+pub(crate) fn unticked_files(graph: &hp_fs::deps::DependencyGraph, unchecked: &HashSet<String>) -> HashSet<String> {
+    if unchecked.is_empty() {
+        return HashSet::new();
+    }
+    let left = AssetTree::build(Arc::new(graph.clone())).left_out(unchecked);
+    left.nodes.into_iter().chain(left.missing).collect()
+}
+
 pub fn set_unchecked_entries(state: &mut AppState, names: &HashSet<String>) {
     let mut unchecked: Vec<String> = names.iter().cloned().collect();
     unchecked.sort_unstable();

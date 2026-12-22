@@ -2,6 +2,7 @@ use glam::{DVec3, Vec3A};
 
 use super::super::tests::{compile_vmf, luxel_at, room_with};
 use super::super::{PropOptions, RadOptions, RadQuality, light_bsp_with};
+use super::{SPRP, USE_LIGHTING_ORIGIN};
 use crate::emit::lump;
 
 const CHECKSUM: i32 = 0x0123_4567;
@@ -452,4 +453,42 @@ fn prop_alpha_holds_the_share_of_sunlight_like_vrad_plus_plus() {
     let plain = light_bsp_with(&bsp, &opts(true), &models, &mut |_| {}).expect("light");
     let g = pak_file(&plain, "sp_0.vhv").expect("vhv");
     assert!((0..24).all(|v| g[512 + v * 4 + 3] == 255), "without -propalpha the alpha stays opaque");
+}
+
+#[test]
+fn a_prop_half_inside_a_wall_keeps_its_light_with_propsinwalls() {
+    let models = BoxModel { files: box_files() };
+    let detail = super::super::tests::block(
+        &mut 900,
+        glam::DVec3::new(100.0, 128.0, 0.0),
+        glam::DVec3::new(160.0, 200.0, 200.0),
+        "DEV/DEV_MEASUREGENERIC01B",
+        "DEV/DEV_MEASUREGENERIC01B",
+    );
+    let ents = format!(
+        "entity\n{{\n\t\"id\" \"500\"\n\t\"classname\" \"light\"\n\t\"origin\" \"128 32 100\"\n\t\"_light\" \"255 255 255 200\"\n}}\n\
+         entity\n{{\n\t\"id\" \"501\"\n\t\"classname\" \"prop_static\"\n\t\"model\" \"models/test/box.mdl\"\n\t\"origin\" \"128 132 0\"\n\t\"angles\" \"0 0 0\"\n\t\"solid\" \"6\"\n}}\n\
+         entity\n{{\n\t\"id\" \"899\"\n\t\"classname\" \"func_detail\"\n{detail}}}\n"
+    );
+    let bsp = compile_vmf(&room_with("DEV/DEV_MEASUREGENERIC01B", "TOOLS/TOOLSSKYBOX", &ents));
+    let run = |on: bool| {
+        let mut o = opts(true);
+        o.props.ignore_walls = on;
+        let mut lines = Vec::new();
+        let out = light_bsp_with(&bsp, &o, &models, &mut |l| lines.push(l.to_owned())).expect("light");
+        (out, lines)
+    };
+    let dark = |b: &[u8]| {
+        let f = pak_file(b, "sp_0.vhv").expect("vhv");
+        (0..24).filter(|v| f[512 + v * 4 + 1] < 8).count()
+    };
+    let ((plain, _), (open, lines)) = (run(false), run(true));
+    assert!(dark(&open) < dark(&plain), "{} dark vertices against {}", dark(&open), dark(&plain));
+    assert!(lines.iter().any(|l| l.contains("lighting origin of 1 static props")), "{lines:?}");
+    let src = hp_bsp::Bsp::from_vec(open).unwrap();
+    let games = src.game_lumps().unwrap();
+    let g = games.get(SPRP).unwrap();
+    let (lump, _) = hp_bsp::staticprops::StaticPropLump::parse(&g.data().unwrap(), g.version, None).unwrap();
+    assert!(lump.props[0].flags & USE_LIGHTING_ORIGIN != 0);
+    assert!(lump.props[0].lighting_origin[1] < 128.0, "out of the wall: {:?}", lump.props[0].lighting_origin);
 }

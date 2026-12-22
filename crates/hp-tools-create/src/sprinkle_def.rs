@@ -151,6 +151,161 @@ impl SprinkleType {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct SprinkleDraft {
+    pub name: String,
+    pub base: Vec<(String, String)>,
+    pub grid: [f64; 2],
+    pub entries: Vec<SprinkleEntry>,
+}
+
+impl Default for SprinkleDraft {
+    fn default() -> Self {
+        Self {
+            name: String::new(),
+            base: vec![("classname".to_owned(), "prop_static".to_owned())],
+            grid: [DEFAULT_GRID, DEFAULT_GRID],
+            entries: Vec::new(),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DraftIssue {
+    Name,
+    Class,
+    Entries,
+}
+
+fn clean(text: &str) -> String {
+    text.trim().chars().filter(|c| *c != '"' && !c.is_control()).collect()
+}
+
+fn number(v: f64) -> String {
+    let r = (v * 1000.0).round() / 1000.0;
+    format!("{r}")
+}
+
+impl SprinkleDraft {
+    pub fn of(t: &SprinkleType) -> Self {
+        Self { name: t.name.clone(), base: t.base.clone(), grid: t.grid_or_default(), entries: t.entries.clone() }
+    }
+
+    pub fn class(&self) -> &str {
+        self.base.iter().find(|(k, _)| k.eq_ignore_ascii_case("classname")).map_or("", |(_, v)| v.trim())
+    }
+
+    pub fn set_class(&mut self, class: &str) {
+        set_kv(&mut self.base, "classname", class.trim());
+    }
+
+    pub fn add_model(&mut self, model: &str, skin: u32) {
+        let mut keyvalues = vec![("model".to_owned(), clean(model).replace('\\', "/"))];
+        if skin > 0 {
+            keyvalues.push(("skin".to_owned(), skin.to_string()));
+        }
+        if !self.entries.iter().any(|e| e.keyvalues == keyvalues) && self.entries.len() < MAX_ENTRIES {
+            self.entries.push(SprinkleEntry { weight: 1.0, keyvalues });
+        }
+    }
+
+    pub fn issue(&self) -> Option<DraftIssue> {
+        if clean(&self.name).is_empty() {
+            return Some(DraftIssue::Name);
+        }
+        if !self.entries.iter().any(|e| e.weight.is_finite() && e.weight > 0.0) {
+            return Some(DraftIssue::Entries);
+        }
+        let own_class = |e: &SprinkleEntry| {
+            e.keyvalues.iter().any(|(k, v)| k.eq_ignore_ascii_case("classname") && !v.trim().is_empty())
+        };
+        (self.class().is_empty() && !self.entries.iter().all(own_class)).then_some(DraftIssue::Class)
+    }
+
+    pub fn text(&self) -> String {
+        let mut out = format!("\"{}\"\r\n{{\r\n\tbase\r\n\t{{\r\n", clean(&self.name));
+        let pairs = |list: &[(String, String)], out: &mut String| {
+            for (k, v) in list {
+                let k = clean(k);
+                if !k.is_empty() && !reserved(&k) {
+                    out.push_str(&format!("\t\t\"{k}\" \"{}\"\r\n", clean(v)));
+                }
+            }
+        };
+        pairs(&self.base, &mut out);
+        out.push_str(&format!("\t\t\"grid\" \"{} {}\"\r\n\t}}\r\n", number(self.grid[0]), number(self.grid[1])));
+        for e in self.entries.iter().filter(|e| e.weight.is_finite() && e.weight > 0.0) {
+            out.push_str(&format!("\t\"{}\"\r\n\t{{\r\n", number(e.weight)));
+            pairs(&e.keyvalues, &mut out);
+            out.push_str("\t}\r\n");
+        }
+        out.push_str("}\r\n");
+        out
+    }
+}
+
+pub fn is_own(t: &SprinkleType, user_dir: &Path) -> bool {
+    matches!(&t.source, SprinkleSource::Disk(p) if p.starts_with(user_dir))
+}
+
+fn file_drafts(path: &Path) -> Vec<SprinkleDraft> {
+    let Ok(bytes) = std::fs::read(path) else { return Vec::new() };
+    let text = hp_kv::decode(&bytes).0.into_owned();
+    let (types, _) = parse_checked(&text, &SprinkleSource::Disk(path.to_path_buf()));
+    types.iter().map(SprinkleDraft::of).collect()
+}
+
+fn write_drafts(path: &Path, drafts: &[SprinkleDraft]) -> std::io::Result<()> {
+    if path.is_file() {
+        std::fs::copy(path, path.with_extension("txt.bak"))?;
+    }
+    if drafts.is_empty() {
+        return std::fs::remove_file(path);
+    }
+    let text: String = drafts.iter().map(SprinkleDraft::text).collect::<Vec<_>>().join("\r\n");
+    let temp = path.with_extension("txt.tmp");
+    std::fs::write(&temp, text)?;
+    std::fs::rename(&temp, path)
+}
+
+pub fn save_draft(draft: &SprinkleDraft, replaces: Option<&SprinkleType>, user_dir: &Path) -> std::io::Result<PathBuf> {
+    std::fs::create_dir_all(user_dir)?;
+    let own = replaces.filter(|t| is_own(t, user_dir));
+    let path = match own.and_then(|t| t.source.disk_path()) {
+        Some(p) => p.to_path_buf(),
+        None => {
+            let stem: String = clean(&draft.name)
+                .to_lowercase()
+                .chars()
+                .map(|c| if c.is_alphanumeric() || c == '-' { c } else { '_' })
+                .take(60)
+                .collect();
+            user_dir.join(format!("{stem}.txt"))
+        }
+    };
+    let mut drafts = file_drafts(&path);
+    let old = own.map(|t| t.name.clone());
+    let at = drafts.iter().position(|d| old.as_deref().is_some_and(|o| d.name.eq_ignore_ascii_case(o)));
+    match at {
+        Some(i) => drafts[i] = draft.clone(),
+        None => {
+            drafts.retain(|d| !d.name.eq_ignore_ascii_case(&draft.name));
+            drafts.push(draft.clone());
+        }
+    }
+    write_drafts(&path, &drafts)?;
+    Ok(path)
+}
+
+pub fn delete_type(t: &SprinkleType, user_dir: &Path) -> std::io::Result<()> {
+    let Some(path) = t.source.disk_path().filter(|_| is_own(t, user_dir)) else {
+        return Err(std::io::Error::other("this type does not come from the Hammer Pro folder"));
+    };
+    let mut drafts = file_drafts(path);
+    drafts.retain(|d| !d.name.eq_ignore_ascii_case(&t.name));
+    write_drafts(path, &drafts)
+}
+
 pub fn parse_file(text: &str, source: &SprinkleSource) -> (Vec<SprinkleType>, Vec<String>) {
     let (root, _) = hp_kv::parse_with_issues(text);
     let mut types = Vec::new();
@@ -218,6 +373,7 @@ pub struct ScanCache {
 pub struct ScanSources {
     pub fs: Option<hp_fs::GameFs>,
     pub dirs: Vec<PathBuf>,
+    pub user: Option<PathBuf>,
 }
 
 pub fn default_dirs(gmod_root: Option<&Path>, user_dir: &Path) -> Vec<PathBuf> {
@@ -351,7 +507,9 @@ pub fn scan(sources: &ScanSources, cache: &mut ScanCache) -> SprinkleLibrary {
         }
     }
     let mut lib = s.lib;
-    lib.types.sort_by_key(|t| t.name.to_ascii_lowercase());
+    let own = |t: &SprinkleType| matches!(&t.source, SprinkleSource::Disk(p) if sources.user.as_deref().is_some_and(|u| p.starts_with(u)));
+    lib.types.sort_by_key(|t| (t.name.to_ascii_lowercase(), !own(t)));
+    lib.types.dedup_by(|b, a| a.name.eq_ignore_ascii_case(&b.name));
     lib
 }
 
@@ -452,7 +610,7 @@ mod tests {
         std::fs::write(dir.join("a.txt"), EXAMPLE).expect("write");
         std::fs::write(dir.join("b.TXT"), "\"Zeta\" { 1 { \"classname\" \"info_target\" } }").expect("write");
         std::fs::write(dir.join("c.cfg"), "\"Ignored\" { 1 { \"classname\" \"x\" } }").expect("write");
-        let sources = ScanSources { fs: None, dirs: vec![dir.clone(), dir.join("missing")] };
+        let sources = ScanSources { fs: None, dirs: vec![dir.clone(), dir.join("missing")], user: None };
         let mut cache = ScanCache::default();
         let lib = scan(&sources, &mut cache);
         let names: Vec<&str> = lib.types.iter().map(|t| t.name.as_str()).collect();
@@ -462,5 +620,42 @@ mod tests {
         let again = scan(&sources, &mut cache);
         assert_eq!(again.types.len(), 3);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn drafts_round_trip_and_own_files_win() {
+        let dir = std::env::temp_dir().join(format!("hp_sprinkle_{}", std::process::id()));
+        let (own, other) = (dir.join("own"), dir.join("other"));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&other).unwrap();
+        std::fs::write(other.join("rocks.txt"), EXAMPLE).unwrap();
+        let sources = ScanSources { fs: None, dirs: vec![other.clone(), own.clone()], user: Some(own.clone()) };
+        let lib = scan(&sources, &mut ScanCache::default());
+        let rocks = lib.find("Rocks").expect("rocks").clone();
+        let mut draft = SprinkleDraft::of(&rocks);
+        draft.grid = [96.0, 48.0];
+        draft.add_model("models\\new\"rock.mdl", 2);
+        assert_eq!(draft.issue(), None);
+        let path = save_draft(&draft, Some(&rocks), &own).expect("saved");
+        assert!(path.starts_with(&own), "a type of another folder is copied, its file is never touched");
+        let lib = scan(&sources, &mut ScanCache::default());
+        assert_eq!(lib.types.iter().filter(|t| t.name == "Rocks").count(), 1);
+        let mine = lib.find("Rocks").expect("rocks").clone();
+        assert!(is_own(&mine, &own));
+        assert_eq!(mine.grid, Some([96.0, 48.0]));
+        assert_eq!(
+            mine.entity_keyvalues(1)[1..],
+            [("model".to_owned(), "models/newrock.mdl".to_owned()), ("skin".to_owned(), "2".to_owned())]
+        );
+        let mut renamed = SprinkleDraft::of(&mine);
+        renamed.name = "Big rocks".to_owned();
+        assert_eq!(save_draft(&renamed, Some(&mine), &own).expect("renamed"), path);
+        let lib = scan(&sources, &mut ScanCache::default());
+        let big = lib.find("Big rocks").expect("renamed").clone();
+        delete_type(&big, &own).expect("deleted");
+        assert!(!path.exists() && path.with_extension("txt.bak").is_file());
+        assert!(delete_type(&rocks, &own).is_err());
+        assert_eq!(SprinkleDraft::default().issue(), Some(DraftIssue::Name));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

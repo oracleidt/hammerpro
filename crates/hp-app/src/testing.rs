@@ -298,6 +298,8 @@ pub fn test_state_with_assets(assets: MockAssets) -> AppState {
 fn test_state_with(assets: MockAssets) -> AppState {
     crate::register_translations();
     let mut state = AppState::new(Settings::default(), Box::new(assets));
+    let scratch = std::env::temp_dir().join(format!("hammerpro_test_{}", std::process::id()));
+    state.runtime.placement.sprinkle_dir = Some(scratch.join("sprinkle"));
     match hp_vmf::parse(TEST_VMF) {
         Ok(map) => state.doc = hp_editor::Document::from_map(map),
         Err(e) => panic!("TEST_VMF must parse: {e}"),

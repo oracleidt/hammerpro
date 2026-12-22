@@ -34,10 +34,10 @@ pub use launch::{DEFAULT_GAME_ARGS, DEFAULT_STEAM_URL, LaunchMethod, game_args_f
 pub use log::{LogLocation, Severity, describe_exit_code, is_leak_line, parse_log_line};
 pub use notice::{CrashKind, Notice, crash_kind, format_bytes, format_exit_code};
 pub use plan::{
-    BUILD_CUBEMAPS_FLAG, BspMode, CompilePlan, CubemapMode, DeferredFiles, DeferredSender, Lighting,
-    NO_BUILD_CUBEMAPS_FLAG, PARALLAX_CUBEMAPS_FLAG, CUBEMAP_SIZE_FLAG, CUBEMAP_SIZES, cubemap_size_of, forced_cubemap_size, PackNote, PlanNotice, PlanOptions, Preset, RadMode, Step,
-    StepAction, StepKind, StepModes, VisMode, command_line_string, quote_arg, rad_step_flags, split_args,
-    validated_map_name,
+    BUILD_CUBEMAPS_FLAG, BspMode, CUBEMAP_SIZE_FLAG, CUBEMAP_SIZES, CompilePlan, CubemapMode, DeferredFiles,
+    DeferredSender, Lighting, NO_BUILD_CUBEMAPS_FLAG, PARALLAX_CUBEMAPS_FLAG, PackNote, PlanNotice, PlanOptions,
+    Preset, RadMode, Step, StepAction, StepKind, StepModes, VisMode, command_line_string, cubemap_size_of,
+    forced_cubemap_size, quote_arg, rad_step_flags, split_args, validated_map_name,
 };
 pub use pointfile::{find_pointfile, parse_pointfile, read_pointfile};
 pub use progress::{LightProgress, parse_light_progress};

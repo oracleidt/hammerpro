@@ -139,6 +139,7 @@ fn run(
         roots: snapshot::pack_roots(&map),
         cache_dir: Settings::cache_dir().join("pack"),
         content_dir: Settings::cache_dir().join("compile_content"),
+        unchecked: Default::default(),
     });
     let (mut plan, workdir) = out.result?;
     let bsp = plan.bsp_path();

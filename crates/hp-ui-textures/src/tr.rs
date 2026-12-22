@@ -28,6 +28,19 @@ pub const TR: TrTable = &[
         "Edit the VMT parameters (several materials with Ctrl+click)",
         "Modifier les paramètres VMT (plusieurs matériaux avec Ctrl+clic)",
     ),
+    ("tex.window.title", "Texture browser", "Navigateur de textures"),
+    ("tex.window.open", "Large view", "Grande vue"),
+    (
+        "tex.window.open_tip",
+        "Open the texture browser in its own window, like the Browse window of Hammer",
+        "Ouvrir le navigateur de textures dans sa propre fenêtre, comme la fenêtre Browse de Hammer",
+    ),
+    ("tex.window.folders", "Folders", "Dossiers"),
+    (
+        "tex.window.double_click",
+        "Double click a texture to take it, put it on the selection and close this window",
+        "Double-cliquez sur une texture pour la prendre, la poser sur la sélection et fermer cette fenêtre",
+    ),
     ("tex.browser.mark", "Mark", "Marquer"),
     (
         "tex.browser.mark_tip",

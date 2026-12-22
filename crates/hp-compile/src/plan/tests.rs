@@ -570,7 +570,10 @@ fn the_cubemap_size_reaches_the_cubemap_step() {
     let typed = PlanOptions { extra_rad_args: "-cubemapsize 200".to_owned(), ..on.clone() };
     let p = CompilePlan::preset(Preset::Normal, &tools(), &vmf(), &typed).unwrap();
     assert_eq!(size_of(&p).as_deref(), Some("256"), "a size typed in the lighting arguments reaches the cubemap step");
-    assert_eq!((forced_cubemap_size(0), forced_cubemap_size(100), forced_cubemap_size(5000)), (None, Some(128), Some(1024)));
+    assert_eq!(
+        (forced_cubemap_size(0), forced_cubemap_size(100), forced_cubemap_size(5000)),
+        (None, Some(128), Some(1024))
+    );
 }
 
 #[test]

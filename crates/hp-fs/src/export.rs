@@ -37,6 +37,7 @@ pub struct PackPlan {
     pub files: Vec<(String, PathBuf)>,
     pub mounted: Vec<MountedFile>,
     pub missing: Vec<(crate::deps::DepKind, String)>,
+    pub left_out: usize,
 }
 
 impl PackPlan {
@@ -358,7 +359,7 @@ impl GameFs {
         map_name: &str,
         cache_dir: &Path,
     ) -> Vec<(String, PathBuf)> {
-        self.pack_plan(used_materials, used_models, other_roots, map_name, cache_dir).files
+        self.pack_plan(used_materials, used_models, other_roots, map_name, cache_dir, &|_| Default::default()).files
     }
 
     pub fn pack_plan(
@@ -368,6 +369,7 @@ impl GameFs {
         other_roots: &[crate::deps::DepRoot],
         map_name: &str,
         cache_dir: &Path,
+        leave_out: &dyn Fn(&crate::deps::DependencyGraph) -> HashSet<String>,
     ) -> PackPlan {
         use crate::deps::{DepRoot, DepsCache, PackPolicy, ResolveOptions, RootKind};
         let root = |kind, name: &String| DepRoot { kind, name: name.clone(), why: String::new() };
@@ -380,7 +382,8 @@ impl GameFs {
         let opts = ResolveOptions { map_name, ..ResolveOptions::default() };
         let graph = self.resolve_dependencies(&roots, &opts, &DepsCache::new());
         let policy = PackPolicy { workshop: true, mounted: true };
-        let nodes: Vec<&crate::deps::DepNode> = graph.shipped(policy).collect();
+        let left = leave_out(&graph);
+        let nodes: Vec<&crate::deps::DepNode> = graph.shipped(policy).filter(|n| !left.contains(&n.vpath)).collect();
         let packed: Vec<(String, PathBuf, Option<String>)> = nodes
             .into_par_iter()
             .filter_map(|node| match self.materialize_dependency(node, cache_dir) {
@@ -401,7 +404,9 @@ impl GameFs {
             }
             plan.files.push((vpath, path));
         }
-        plan.missing = graph.missing.iter().map(|m| (m.kind, m.name.clone())).collect();
+        plan.left_out = graph.shipped(policy).filter(|n| left.contains(&n.vpath)).count();
+        plan.missing =
+            graph.missing.iter().filter(|m| !left.contains(&m.name)).map(|m| (m.kind, m.name.clone())).collect();
         plan
     }
 

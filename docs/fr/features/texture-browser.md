@@ -10,6 +10,7 @@ Les vignettes des matériaux blend montrent les deux textures de base avec une t
 
 - Cliquez sur l'onglet **Textures** du dock de droite.
 - **Affichage > Panneaux > Navigateur de textures** affiche l'onglet et place le curseur dans la recherche. Aucun raccourci par défaut.
+- **Outils > Textures > Parcourir les textures...** (`Maj+F9`), ou **Grande vue** dans l'onglet, ouvre le navigateur dans sa propre fenêtre, comme la fenêtre Browse de Hammer : une grande grille, les dossiers de `materials/` à gauche, la taille des vignettes et **Marquer**, **Remplacer** et **Appliquer à la sélection** en bas. Un double clic prend la texture, la pose sur la sélection et ferme la fenêtre.
 - Avec l'outil de texture, **Parcourir...** du panneau **Édition des faces** ouvre le navigateur : le prochain matériau choisi est appliqué aux faces sélectionnées, puis le panneau revient (voir [Outil de texture](texture-tool.md)).
 - Quand une clé matériau du panneau d'entité attend un matériau, un bandeau en haut du navigateur indique **Choisissez un matériau pour ...** : double-cliquez sur un matériau (ou Entrée dans la recherche) pour le donner à la clé, **Utiliser le matériau actuel** donne le matériau actuel, **Annuler** revient au panneau d'entité.
 

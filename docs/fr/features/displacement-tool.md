@@ -387,7 +387,7 @@ Comment les hauteurs sont faites :
 - Toutes les dalles ont la même puissance et partagent un seul réseau d'échantillons : les sommets d'une arête commune ont exactement la même hauteur, donc les raccords sont fermés sans couture à faire. Toutes les faces des dalles sont dans un même plan, à la hauteur la plus basse de la surface, donc les dalles voisines sont de vraies voisines pour le compilateur.
 - Chaque sommet est réglé avec la distance du displacement le long de la normale de la face. Les jupes utilisent les décalages du displacement (leur rangée du haut est l'arête de la dalle, leur rangée du bas est plate à la hauteur de base).
 - Un surplomb (une surface tournée vers le haut au-dessus d'une autre, comme un toit au-dessus d'un sol, à plus de deux espacements de sommets) garde la surface du dessus, et un avertissement donne le nombre de sommets. Un maillage plein n'est pas un surplomb : son dessous est tourné vers le bas.
-- Plus de 2048 displacements déclenche un avertissement : le moteur en accepte à peu près autant dans une map. Plus de 4096 dalles sont refusées : utilisez une plus grande taille de dalle.
+- Un avertissement s'affiche quand la map approche ou dépasse ce que le jeu charge : 16384 displacements pour Garry's Mod, 32768 pour Counter-Strike: Source, Day of Defeat: Source et Half-Life 2: Deathmatch, 2048 pour les autres jeux. **Créer** reste disponible.
 
 #### Plaquer sur un maillage
 

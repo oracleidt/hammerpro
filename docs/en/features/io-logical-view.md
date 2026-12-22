@@ -91,6 +91,12 @@ Colors (the legend is in **Settings > Helpers**):
 
 Special targets (`!activator`, `!player`...) are resolved at run time, so they get no line.
 
+## Where a door or a moving brush goes
+
+Select a `func_door`, `func_button`, `func_movelinear`, `func_water_analog`, `func_door_rotating` or `func_rot_button`: a thick orange arrow shows its movement in every 2D and 3D view, from the edge that moves first to where it stops, with the distance in units (or the angle, along the arc of a rotating door). The outline shows the brush at the end of its movement. In a view that looks along the movement, the arrow becomes a circle: a dot comes toward you, a cross goes away.
+
+The arrow follows `movedir`, `lip`, `movedistance`, `distance` and the flags while you change them. It belongs to the entity helpers (**View > Display options > Show editor objects**).
+
 ## Logical view
 
 The logical view shows the entities of the map and their outputs as a schematic. It exists as a floating window (**View > View type > Logical view**, titled **Logical view**) and as a view type of the four views (**2D Logical**, like Hammer). Each quadrant showing it has its own pan, zoom, search and filter. The selection is the map's selection, so it follows the other views both ways.

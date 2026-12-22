@@ -265,6 +265,7 @@ Keys that are not actions (flying the 3D camera with `W A S D`, mouse gestures, 
 
 | Command | Id | Default | Hammer | Hammer++ |
 |---|---|---|---|---|
+| Browse textures... | `browse_textures` | `Shift+F9` |  |  |
 | Find and replace textures... | `replace_textures` | `Ctrl+Shift+R` | (none) | (none) |
 | Group | `group` | `Ctrl+G` |  |  |
 | Ungroup | `ungroup` | `Ctrl+U` |  |  |

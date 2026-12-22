@@ -478,6 +478,9 @@ impl CombineDialog {
             ui.label(t!("propper.combine_keep"));
             changed |= ui.checkbox(&mut s.keep_originals, "").on_hover_text(t!("propper.combine_keep_tip")).changed();
             ui.end_row();
+            ui.label("");
+            changed |= hp_app::widgets::model_lod_toggle(ui, &mut s.lod);
+            ui.end_row();
         });
         if changed {
             let lab = &mut state.settings.lab;
@@ -485,6 +488,7 @@ impl CombineDialog {
             lab.combine_collision = s.collision;
             lab.combine_max_pieces = s.max_pieces as u32;
             lab.combine_keep_originals = s.keep_originals;
+            lab.model_lod.enabled = s.lod.enabled;
             state.settings_dirty = true;
         }
         ui.separator();

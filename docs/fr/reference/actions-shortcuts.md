@@ -265,6 +265,7 @@ Les touches qui ne sont pas des actions (voler dans la vue 3D avec `Z Q S D`, le
 
 | Commande | Id | Par défaut | Hammer | Hammer++ |
 |---|---|---|---|---|
+| Parcourir les textures... | `browse_textures` | `Maj+F9` |  |  |
 | Rechercher et remplacer des textures... | `replace_textures` | `Ctrl+Maj+R` | (aucun) | (aucun) |
 | Grouper | `group` | `Ctrl+G` |  |  |
 | Dégrouper | `ungroup` | `Ctrl+U` |  |  |

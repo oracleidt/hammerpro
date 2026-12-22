@@ -59,6 +59,23 @@ The options are saved in `settings.toml` under `[placement.sprinkle]`.
 
 When the grid is too small for the radius (more than 40,000 cells under the brush), nothing is placed and **The grid is too small for this radius: nothing was sprinkled** is shown: raise the grid or lower the radius.
 
+## Making and editing types
+
+**Edit types...** in the options bar, or **Tools > Sprinkle types...**, opens the **Sprinkle types** window. The list on the left holds every type found, **New type** starts an empty one.
+
+| Control | What it does |
+| --- | --- |
+| **Name**, **Class**, **Grid** | Name in the **Type:** list, class of the entities (`prop_static` for a new type), size of a cell. |
+| **Add selected props** | Adds the model and skin of every selected prop. |
+| **Add current model** | Adds the model picked in the model browser. Models can also be dragged from the browser onto the list. |
+| Number | Weight of the entry; the share next to it is its chance to come out. |
+| **Keys** | Extra keys of one entry, for example `skin` or `modelscale`. |
+| **Keys of every entity** | Keys all the entities get. |
+| **Save** | Writes the type in `%APPDATA%\HammerPro\sprinkle` and makes it the current one. |
+| **Delete type** | Asks for a second click. Only your own types can be deleted. |
+
+A type of the game or of Hammer++ is never changed in place: saving it makes your own copy, which wins over the original of the same name. The file from before each save is kept next to it as `.txt.bak`.
+
 ## Definition files
 
 A definition file is a `.txt` file holding one or more types:
@@ -94,7 +111,7 @@ Only `.txt` files are read, without subfolders, up to 1 MB per file and 512 file
 
 - Use **Overwrite** with a low density to thin out and reshuffle an area in one pass.
 - For grass on a slope, turn on **Align to normal** and give a small negative **Z offset:** so the base does not float.
-- AI assistants can scatter entities through MCP with the `sprinkle` tool (weighted items, count, spacing, random yaw, alignment, maximum slope), and read or change the tool options with `get_tool_options` / `set_tool_options` (tool `sprinkle`). See the [MCP tool reference](../../MCP.md).
+- AI assistants can scatter entities through MCP with the `sprinkle` tool (weighted items, count, spacing, random yaw, alignment, maximum slope), and read or change the tool options with `get_tool_options` / `set_tool_options` (tool `sprinkle`). `list_sprinkle_types` and `edit_sprinkle_type` read and make types. See the [MCP tool reference](../../MCP.md).
 
 ## FAQ
 

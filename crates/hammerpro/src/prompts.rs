@@ -227,11 +227,19 @@ impl TrimPrompt {
                 ui.add_space(4.0);
                 egui::Grid::new("hp_trim_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
                     ui.label(t!("brush.trim_width"));
-                    ui.add(egui::Slider::new(&mut self.opts.width, 1.0..=128.0).logarithmic(true).suffix(" u").max_decimals(1));
+                    ui.add(
+                        egui::Slider::new(&mut self.opts.width, 1.0..=128.0)
+                            .logarithmic(true)
+                            .suffix(" u")
+                            .max_decimals(1),
+                    );
                     ui.end_row();
                     ui.label(t!("brush.trim_thickness"));
                     ui.add(
-                        egui::Slider::new(&mut self.opts.thickness, 0.25..=32.0).logarithmic(true).suffix(" u").max_decimals(2),
+                        egui::Slider::new(&mut self.opts.thickness, 0.25..=32.0)
+                            .logarithmic(true)
+                            .suffix(" u")
+                            .max_decimals(2),
                     );
                     ui.end_row();
                     ui.label(t!("brush.trim_edges"));

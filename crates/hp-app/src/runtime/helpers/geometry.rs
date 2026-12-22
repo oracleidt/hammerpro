@@ -74,8 +74,32 @@ pub struct HelperText {
     pub color: Rgb,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Movement {
+    Slide { from: DVec3, to: DVec3 },
+    Turn { pivot: DVec3, axis: DVec3, from: DVec3, degrees: f64 },
+}
+
+impl Movement {
+    pub fn point(&self, p: DVec3, t: f64) -> DVec3 {
+        match *self {
+            Movement::Slide { from, to } => p + (to - from) * t,
+            Movement::Turn { pivot, axis, degrees, .. } => {
+                pivot + glam::DQuat::from_axis_angle(axis, degrees.to_radians() * t) * (p - pivot)
+            }
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct HelperMove {
+    pub movement: Movement,
+    pub ghost: Vec<(DVec3, DVec3)>,
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct HelperGeometry {
+    pub moves: Vec<HelperMove>,
     pub lines: Vec<HelperLine>,
     pub spheres: Vec<HelperSphere>,
     pub handles: Vec<HelperHandle>,
@@ -85,6 +109,7 @@ pub struct HelperGeometry {
 
 impl HelperGeometry {
     pub fn clear(&mut self) {
+        self.moves.clear();
         self.lines.clear();
         self.spheres.clear();
         self.handles.clear();
@@ -93,7 +118,8 @@ impl HelperGeometry {
     }
 
     pub fn is_empty(&self) -> bool {
-        self.lines.is_empty()
+        self.moves.is_empty()
+            && self.lines.is_empty()
             && self.spheres.is_empty()
             && self.handles.is_empty()
             && self.texts.is_empty()
@@ -336,8 +362,10 @@ const DRAWN_HELPERS: [&str; 14] = [
     "worldtext",
 ];
 
-const VISUALIZED: [&str; 21] = [
+const VISUALIZED: [&str; 23] = [
     "func_door",
+    "func_door_rotating",
+    "func_rot_button",
     "func_button",
     "func_movelinear",
     "func_conveyor",
@@ -686,10 +714,73 @@ fn text_helper(e: &Entity, origin: DVec3, out: &mut HelperGeometry) {
     out.texts.push(HelperText { pos: origin, text, size, color });
 }
 
-fn extent_along(doc: &Document, id: Id, dir: DVec3) -> Option<f64> {
-    let b = doc.scene().entity_solid_bounds(id).filter(|b| !b.is_empty())?;
-    let size = b.size();
-    Some((size * dir.abs()).element_sum())
+const MAX_GHOST_EDGES: usize = 1200;
+
+fn movement_of(e: &Entity, class: &str, bounds: &hp_geom::Aabb, origin: DVec3) -> Option<Movement> {
+    let flags = key_num(e, "spawnflags").unwrap_or(0.0) as i64;
+    let center = bounds.center();
+    if matches!(class, "func_door_rotating" | "func_rot_button") {
+        let axis = if flags & 64 != 0 {
+            DVec3::X
+        } else if flags & 128 != 0 {
+            DVec3::Y
+        } else {
+            DVec3::Z
+        };
+        let sign = if flags & 2 != 0 { -1.0 } else { 1.0 };
+        let degrees = key_num(e, "distance").unwrap_or(90.0).clamp(-360.0, 360.0) * sign;
+        let arm = center - origin;
+        let arm = arm - axis * arm.dot(axis);
+        let from = if arm.length() > 4.0 {
+            origin + arm * 2.0
+        } else {
+            let half = bounds.size() * 0.5 * (DVec3::ONE - axis);
+            let widest = half.max_position();
+            let mut arm = DVec3::ZERO;
+            arm[widest] = half[widest];
+            origin + arm
+        };
+        return (degrees.abs() > 0.5 && from.distance(origin) > 1.0).then_some(Movement::Turn {
+            pivot: origin,
+            axis,
+            from,
+            degrees,
+        });
+    }
+    let d = forward(key_angles(e, "movedir").unwrap_or(DVec3::ZERO));
+    let across = (bounds.size() * d.abs()).element_sum();
+    let lip = key_num(e, "lip").unwrap_or(0.0);
+    let len = match class {
+        "func_door" => across - lip,
+        "func_button" if flags & 1 == 0 => across - lip,
+        "func_movelinear" | "func_water_analog" => key_num(e, "movedistance").unwrap_or(100.0),
+        _ => return None,
+    };
+    let from = center + d * across * 0.5;
+    (len.is_finite() && len.abs() > 0.5).then(|| Movement::Slide { from, to: from + d * len.min(MAX_EXTENT) })
+}
+
+fn moving_brush(cx: &HelperContext<'_>, e: &Entity, class: &str, id: Id, origin: DVec3) -> Option<HelperMove> {
+    let scene = cx.doc.scene();
+    let bounds = scene.entity_solid_bounds(id)?;
+    let origin = e.origin().filter(|o| o.is_finite()).unwrap_or(origin);
+    let movement = movement_of(e, class, &bounds, origin)?;
+    let mut ghost: Vec<(DVec3, DVec3)> = Vec::new();
+    'solids: for node in scene.entity_solid_ids(id).into_iter().filter_map(|s| scene.solid(s)) {
+        for f in &node.geom.faces {
+            for k in 0..f.vertices.len() {
+                let (a, b) = (f.vertices[k], f.vertices[(k + 1) % f.vertices.len()]);
+                if (a.x, a.y, a.z) > (b.x, b.y, b.z) {
+                    continue;
+                }
+                ghost.push((movement.point(a, 1.0), movement.point(b, 1.0)));
+                if ghost.len() >= MAX_GHOST_EDGES {
+                    break 'solids;
+                }
+            }
+        }
+    }
+    Some(HelperMove { movement, ghost })
 }
 
 fn visualizers(
@@ -709,17 +800,11 @@ fn visualizers(
     let angles = e.angles().filter(|a| a.is_finite()).unwrap_or(DVec3::ZERO);
     const DIR: Rgb = [255, 200, 60];
     match class {
-        "func_door" | "func_button" | "func_movelinear" | "func_conveyor" | "func_water_analog" => {
+        "func_door" | "func_button" | "func_movelinear" | "func_water_analog" | "func_door_rotating"
+        | "func_rot_button" => out.moves.extend(moving_brush(cx, e, class, id, origin)),
+        "func_conveyor" => {
             let d = forward(angles_key("movedir").unwrap_or(DVec3::ZERO));
-            let len = match class {
-                "func_door" => {
-                    let lip = key_num(e, "lip").unwrap_or(0.0);
-                    extent_along(cx.doc, id, d).map_or(64.0, |x| (x - lip).max(8.0))
-                }
-                "func_movelinear" | "func_water_analog" => key_num(e, "movedistance").unwrap_or(64.0).abs().max(8.0),
-                _ => 64.0,
-            };
-            out.arrow(origin, origin + d * len.min(MAX_EXTENT), DIR);
+            out.arrow(origin, origin + d * 64.0, DIR);
         }
         "trigger_push" => {
             let d = forward(angles_key("pushdir").unwrap_or(DVec3::ZERO));
@@ -1274,5 +1359,27 @@ mod tests {
         assert_eq!(pts.len(), 11);
         assert!((pts[10].z - (300.0 - 300.0)).abs() < 1e-9);
         assert!((pts[10].x - 100.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn doors_show_where_they_end() {
+        let bounds = hp_geom::Aabb::new(DVec3::new(-32.0, -4.0, 0.0), DVec3::new(32.0, 4.0, 128.0));
+        let door = |class: &str, props: &[(&str, &str)]| {
+            let e = Entity {
+                classname: class.to_owned(),
+                props: props.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect(),
+                ..Entity::default()
+            };
+            movement_of(&e, class, &bounds, DVec3::new(-32.0, 0.0, 64.0))
+        };
+        let up = door("func_door", &[("movedir", "-90 0 0"), ("lip", "8")]).expect("a slide");
+        assert!(up.point(DVec3::ZERO, 1.0).distance(DVec3::Z * 120.0) < 1e-6, "{up:?}");
+        let swing = door("func_door_rotating", &[("distance", "90")]).expect("a swing");
+        let hinge = DVec3::new(-32.0, 0.0, 64.0);
+        assert!(swing.point(DVec3::new(32.0, 0.0, 64.0), 1.0).distance(hinge + DVec3::Y * 64.0) < 1e-6);
+        let back = door("func_door_rotating", &[("distance", "90"), ("spawnflags", "2")]).expect("a swing");
+        assert!(back.point(DVec3::new(32.0, 0.0, 64.0), 1.0).distance(hinge - DVec3::Y * 64.0) < 1e-6);
+        assert!(door("func_button", &[("spawnflags", "1")]).is_none(), "this button does not move");
+        assert!(door("func_movelinear", &[("movedir", "0 90 0"), ("movedistance", "48")]).is_some());
     }
 }

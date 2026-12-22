@@ -145,7 +145,12 @@ pub const PROP_OBJECT: &str = "HPPROP_";
 pub const BRUSH_OBJECT: &str = "HPBRUSHES";
 
 fn model_path_of(state: &AppState, id: u32) -> String {
-    state.doc.scene().entity(id).map(|n| n.entity.get("model").unwrap_or_default().replace('\\', "/")).unwrap_or_default()
+    state
+        .doc
+        .scene()
+        .entity(id)
+        .map(|n| n.entity.get("model").unwrap_or_default().replace('\\', "/"))
+        .unwrap_or_default()
 }
 
 fn has_displacement(state: &AppState, id: u32) -> bool {
@@ -198,8 +203,7 @@ fn mixed_source(state: &mut AppState, props: &[u32], disp_faces: &[hp_editor::Fa
     if disp_faces.len() > MAX_DISPLACEMENTS {
         return Err(tf!("blender.too_many_disps", disp_faces.len(), MAX_DISPLACEMENTS));
     }
-    let mut model =
-        Model { up: UpAxis::Z, meters_per_unit: 1.0 / UNITS_PER_METER, ..Model::default() };
+    let mut model = Model { up: UpAxis::Z, meters_per_unit: 1.0 / UNITS_PER_METER, ..Model::default() };
     let mut sent = Vec::new();
     if !disp_faces.is_empty() {
         let wanted: HashSet<(u32, usize)> = disp_faces.iter().map(|f| (f.solid, f.side)).collect();
@@ -228,7 +232,8 @@ fn mixed_source(state: &mut AppState, props: &[u32], disp_faces: &[hp_editor::Fa
             match prop_model(&fs, &entity) {
                 Ok(mut m) => {
                     placed_prop(&mut m, &entity);
-                    let name = format!("{PROP_OBJECT}{id}_{}", blender_model_name(entity.get("model").unwrap_or_default()));
+                    let name =
+                        format!("{PROP_OBJECT}{id}_{}", blender_model_name(entity.get("model").unwrap_or_default()));
                     append_model(&mut model, m, Some(name));
                     placed.push(*id);
                 }
@@ -253,7 +258,8 @@ pub fn selection_source(state: &mut AppState) -> Result<Source, String> {
     let props = selected_model_props(state);
     let disp_faces = hp_tools_mesh::disp::commands::targets(&state.doc);
     let plain_solids = selected_solids(state).into_iter().any(|id| !has_displacement(state, id));
-    let one_model = props.iter().all(|id| model_path_of(state, *id).eq_ignore_ascii_case(&model_path_of(state, props[0])));
+    let one_model =
+        props.iter().all(|id| model_path_of(state, *id).eq_ignore_ascii_case(&model_path_of(state, props[0])));
     let kinds = usize::from(!props.is_empty()) + usize::from(!disp_faces.is_empty()) + usize::from(plain_solids);
     if kinds > 1 || (!props.is_empty() && !one_model) {
         return mixed_source(state, &props, &disp_faces);

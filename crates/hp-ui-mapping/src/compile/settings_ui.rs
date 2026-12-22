@@ -222,6 +222,7 @@ impl PreviewCache {
             dry_run: true,
             snapshot_ms: 0,
             launch_flags: Vec::new(),
+            unchecked: Default::default(),
         };
         let (tx, rx) = mpsc::channel();
         let repaint = ctx.clone();

@@ -92,6 +92,14 @@ const fn unsupported(
 
 pub const GMOD_ID: &str = "gmod";
 
+pub fn displacement_limit(game: &str) -> usize {
+    match game.trim().to_ascii_lowercase().as_str() {
+        GMOD_ID => 16_384,
+        "hl2mp" | "cstrike" | "dod" => 32_768,
+        _ => 2_048,
+    }
+}
+
 pub const SDK2013_SP_APP_ID: u32 = 243_730;
 pub const SDK2013_MP_APP_ID: u32 = 243_750;
 pub const SDK2007_APP_ID: u32 = 218;

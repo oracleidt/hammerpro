@@ -194,6 +194,8 @@ pub struct PlacementRuntime {
     pub library_serial: u64,
     pub open_path: Option<PathBuf>,
     pub sprinkle_refresh: bool,
+    pub sprinkle_editor: bool,
+    pub sprinkle_dir: Option<PathBuf>,
     pub real_dims: Option<RealDims>,
     pub shape_preview_open: bool,
     pub shape_preview_model: Option<String>,

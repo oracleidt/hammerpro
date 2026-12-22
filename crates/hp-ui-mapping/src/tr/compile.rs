@@ -174,6 +174,11 @@ pub const TR: TrTable = &[
         "{0} fichier personnalisé sera intégré à la map",
     ),
     (
+        "compile.pack_left_out",
+        "{0} files unticked in Map resources are left out of the map",
+        "{0} fichiers décochés dans les ressources de la map ne sont pas intégrés",
+    ),
+    (
         "compile.pack_count",
         "{0} custom files will be packed into the map",
         "{0} fichiers personnalisés seront intégrés à la map",
@@ -1476,6 +1481,11 @@ pub const TR: TrTable = &[
         "Option de Hammer Pro : nombre maximal de modèles fusionnés que -mergestaticprops peut construire (96 par défaut, de 1 à 1024). Les très grandes maps avec beaucoup de props statiques peuvent l'augmenter ; chaque groupe demande un passage de plus du compilateur de modèles.",
     ),
     (
+        "compile.flag.mergenolod",
+        "Hammer Pro option: the models -mergestaticprops builds keep their full detail at every distance, without automatic LOD levels. Use it when merged props look too simple from afar; the game draws more triangles.",
+        "Option de Hammer Pro : les modèles construits par -mergestaticprops gardent tous leurs détails à toute distance, sans niveaux de LOD automatiques. À utiliser quand les props fusionnés paraissent trop simplifiés de loin ; le jeu dessine plus de triangles.",
+    ),
+    (
         "compile.flag.terrainoccluders",
         "Hammer Pro option: with -autooccluders, also put func_occluder walls inside displacement mountains and hills, under their ridge, so props and buildings behind them are not drawn. Slower compile.",
         "Option de Hammer Pro : avec -autooccluders, place aussi des func_occluder à l'intérieur des montagnes et collines en displacements, sous leur crête, pour que les props et bâtiments derrière ne soient pas dessinés. Compilation plus lente.",
@@ -1670,8 +1680,13 @@ pub const TR: TrTable = &[
     ),
     (
         "compile.flag.lightmapformat",
-        "Like VRAD++: layout of the lighting lump. rgbe (default) writes the colours only; rgbeastyle3 adds after the colours of every light style a block of 4 bytes per luxel, the direction toward the sun (x, y, z) and how much of the sun reaches the luxel (0 to 255), for cascaded shadow map (CSM) addons that replace the baked sun with real time shadows.",
-        "Comme VRAD++ : disposition du lump d'éclairage. rgbe (par défaut) écrit seulement les couleurs ; rgbeastyle3 ajoute après les couleurs de chaque style de lumière un bloc de 4 octets par luxel, la direction du soleil (x, y, z) et la part du soleil qui atteint le luxel (0 à 255), pour les addons d'ombres en cascade (CSM) qui remplacent le soleil précalculé par des ombres en temps réel.",
+        "Like VRAD++: layout of the lighting lump. rgbe (default) writes the colours only; rgbeastyle3 adds after the colours of every light style a block of 4 bytes per luxel, how much of the sun reaches it (0 to 255) for the flat lightmap and for each of the three bump directions, for cascaded shadow map (CSM) addons that replace the baked sun with real time shadows.",
+        "Comme VRAD++ : disposition du lump d'éclairage. rgbe (par défaut) écrit seulement les couleurs ; rgbeastyle3 ajoute après les couleurs de chaque style de lumière un bloc de 4 octets par luxel, la part du soleil qui l'atteint (0 à 255) pour la lightmap plate et pour chacune des trois directions de bump, pour les addons d'ombres en cascade (CSM) qui remplacent le soleil précalculé par des ombres en temps réel.",
+    ),
+    (
+        "compile.flag.propsinwalls",
+        "Static props partly inside a wall, a func_detail or another prop keep their light: the hidden vertices take the light of the nearest visible part of the prop, and a prop whose lighting origin sits in a wall gets one in the open. Props that already use info_lighting are left alone.",
+        "Les props statiques en partie dans un mur, un func_detail ou un autre prop gardent leur lumière : les sommets cachés prennent la lumière de la partie visible la plus proche du prop, et un prop dont l'origine d'éclairage est dans un mur en reçoit une à l'air libre. Les props qui utilisent déjà info_lighting ne changent pas.",
     ),
     (
         "compile.flag.propalpha",

@@ -739,8 +739,7 @@ fn a_brush_with_nodraw_sides_gets_displacements_on_every_textured_side() {
     let mut state = state_with(&[FLOOR, WALL]);
     let wall = state.doc.scene().solid(WALL).expect("wall");
     let sides: Vec<(usize, DVec3)> = wall.geom.faces.iter().map(|f| (f.side_index, f.normal())).collect();
-    let outward: Vec<usize> =
-        sides.iter().filter(|(_, n)| n.y < -0.9 || n.z > 0.9).map(|(i, _)| *i).collect();
+    let outward: Vec<usize> = sides.iter().filter(|(_, n)| n.y < -0.9 || n.z > 0.9).map(|(i, _)| *i).collect();
     assert_eq!(outward.len(), 2);
     state
         .doc

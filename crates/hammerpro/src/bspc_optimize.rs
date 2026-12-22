@@ -44,6 +44,7 @@ pub(crate) struct OptimizeArgs {
     pub(crate) occluders: bool,
     pub(crate) occluder_max: Option<usize>,
     pub(crate) merge_max: Option<usize>,
+    pub(crate) merge_no_lod: bool,
     pub(crate) terrain_occluders: bool,
     pub(crate) model_compiler: Option<PathBuf>,
     pub(crate) model_compiler_args: String,
@@ -223,10 +224,7 @@ pub(crate) struct FadeReport {
 }
 
 pub(crate) fn fade_patterns(text: &str) -> Vec<String> {
-    text.split([';', ','])
-        .map(|p| p.trim().replace('\\', "/").to_ascii_lowercase())
-        .filter(|p| !p.is_empty())
-        .collect()
+    text.split([';', ',']).map(|p| p.trim().replace('\\', "/").to_ascii_lowercase()).filter(|p| !p.is_empty()).collect()
 }
 
 fn glob(pattern: &str, text: &str) -> bool {
@@ -629,7 +627,10 @@ pub(crate) fn add_occluders(map: &mut Map, list: &[Occluder]) -> usize {
         map.entities.push(Entity {
             id: ids.0,
             classname: "func_occluder".to_owned(),
-            props: vec![("StartActive".to_owned(), "1".to_owned())],
+            props: vec![
+                ("StartActive".to_owned(), "1".to_owned()),
+                (hp_bspc::occluder::AUTO_KEY.to_owned(), "1".to_owned()),
+            ],
             solids: vec![solid],
             ..Entity::default()
         });
@@ -650,7 +651,8 @@ pub(crate) struct PreviewInputs<'a> {
 }
 
 fn prop_aabb(e: &Entity, bounds: &dyn Fn(&str) -> Option<(DVec3, DVec3)>) -> Option<Aabb> {
-    let b = prop_box(e, bounds).or_else(|| e.origin().filter(|o| o.is_finite()).map(|o| PropBox { center: o, radius: 16.0 }))?;
+    let b = prop_box(e, bounds)
+        .or_else(|| e.origin().filter(|o| o.is_finite()).map(|o| PropBox { center: o, radius: 16.0 }))?;
     Some(Aabb::new(b.center - DVec3::splat(b.radius), b.center + DVec3::splat(b.radius)))
 }
 
@@ -686,7 +688,13 @@ pub(crate) fn preview_auto(map: &Map, input: &PreviewInputs<'_>) -> Vec<hp_app::
     }
     if left > 0 {
         for o in plan_terrain_occluders(map, left) {
-            out.push(AutoItem { kind: AutoKind::TerrainOccluder, bounds: o.slab, count: 0, ids: Vec::new(), fade: None });
+            out.push(AutoItem {
+                kind: AutoKind::TerrainOccluder,
+                bounds: o.slab,
+                count: 0,
+                ids: Vec::new(),
+                fade: None,
+            });
         }
     }
     let mut faded = map.clone();
@@ -948,7 +956,7 @@ pub(crate) fn merge_static_props(
     out_dir: &Path,
     stem: &str,
     facts: &dyn Fn(&str) -> MaterialFacts,
-    max_models: usize,
+    (max_models, lod): (usize, bool),
     log: &(dyn Fn(&str) + Sync),
 ) -> MergeReport {
     use hp_ui_mapping::propper::combine;
@@ -1005,6 +1013,9 @@ pub(crate) fn merge_static_props(
             let mut keyed = list.clone();
             if let Some(first) = keyed.first_mut() {
                 first.props.push(("hp_merge_sources".to_owned(), sizes.join(",")));
+                if !lod {
+                    first.props.push(("hp_merge_lod".to_owned(), "0".to_owned()));
+                }
             }
             format!("{stem}_{:016x}", cluster_hash(&keyed))
         })
@@ -1025,7 +1036,7 @@ pub(crate) fn merge_static_props(
             model: format!("hammerpro/merged/{}", names[n]),
             destination: out_dir.to_path_buf(),
             source_dir: source_dir.clone(),
-            lod: hp_app::settings::ModelLodSettings::default(),
+            lod: hp_app::settings::ModelLodSettings { enabled: lod, ..Default::default() },
         };
         let planned = combine::plan_entities(fs, &entities[n], &settings, 0)?;
         let draw = planned.draw_calls;

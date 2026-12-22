@@ -132,6 +132,38 @@ domain! { "instances and prefabs";
             "view": choice("View whose grid is used with snap_to_grid (default top).", &["top", "front", "side"]),
             "preview": boolean("Only count what would be placed, change nothing (default false)."),
         }, ["items", "count"];
+    list_sprinkle_types: Read, "List sprinkle types",
+        "The types of the Sprinkle tool: name, file, whether it is one of the user's own types (own), class, grid and \
+        weighted entries with their keyvalues. The type painted now is current.",
+        { "filter": string("Name pattern with * and ?."), "limit": limit(), "offset": offset() }, [];
+    edit_sprinkle_type: Editor, "Make or change a sprinkle type",
+        "Create a type for the Sprinkle tool, change one or delete one (Sprinkle types window). A type of the game or \
+        of Hammer++ is never changed in place: the edited one is saved as the user's own copy, which wins over the \
+        original. Fields left out keep their value. The type becomes the current one of the tool.",
+        {
+            "name": string("Name of the type to change, or of the new type."),
+            "new_name": string("Rename the type."),
+            "delete": boolean("Delete the type (only the user's own types)."),
+            "classname": string("Class of the entities (default prop_static)."),
+            "grid": {
+                "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 16384 },
+                "minItems": 2, "maxItems": 2, "description": "Cell size [x, y]: each cell gets at most one entity (default 64 64).",
+            },
+            "keyvalues": keyvalues("Keys every entity gets (replaces the old ones, classname aside)."),
+            "entries": {
+                "type": "array", "minItems": 1, "maxItems": 1024,
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "model": { "type": "string", "description": "Model path, sets the model key." },
+                        "weight": { "type": "number", "minimum": 0.001, "maximum": 1000 },
+                        "keyvalues": { "type": "object", "additionalProperties": { "type": "string" } },
+                    },
+                    "additionalProperties": false,
+                },
+                "description": "What the type places: model, weight (default 1) and extra keyvalues (replaces the old list).",
+            },
+        }, ["name"];
     trace_ray: Read, "Trace a ray",
         "The first solid (and face) or point entity hit by a ray: object, face, point, normal, distance. Props and \
         other model entities are hit on their real mesh (exact false: on their bounding box).",
@@ -518,6 +550,106 @@ fn create_prefab(state: &mut AppState, a: &Args<'_>) -> R<ToolResult> {
     })))
 }
 
+fn sprinkle_library(state: &AppState) -> hp_tools_create::sprinkle_def::SprinkleLibrary {
+    hp_tools_create::sprinkle_def::scan(&hp_tools_create::sprinkle_sources(state), &mut Default::default())
+}
+
+fn list_sprinkle_types(state: &mut AppState, a: &Args<'_>) -> R<ToolResult> {
+    let filter = a.opt_str("filter", MAX_NAME)?.unwrap_or("*").to_owned();
+    let (limit, offset) =
+        (a.opt_u64("limit", 1, 1000)?.unwrap_or(100) as usize, a.opt_u64("offset", 0, 1 << 20)?.unwrap_or(0) as usize);
+    let user = hp_tools_create::user_sprinkle_dir(state);
+    let lib = sprinkle_library(state);
+    let current = state.settings.placement.sprinkle.kind.clone();
+    let pairs = |list: &[(String, String)]| -> Value {
+        list.iter().map(|(k, v)| (k.clone(), json!(v))).collect::<serde_json::Map<_, _>>().into()
+    };
+    let found: Vec<_> = lib.types.iter().filter(|t| hp_editor::glob_match(&filter, &t.name)).collect();
+    let types: Vec<Value> = found
+        .iter()
+        .skip(offset)
+        .take(limit)
+        .map(|t| {
+            json!({
+                "name": t.name,
+                "file": t.source.label(),
+                "own": hp_tools_create::sprinkle_def::is_own(t, &user),
+                "current": t.name.eq_ignore_ascii_case(&current),
+                "grid": t.grid_or_default(),
+                "keyvalues": pairs(&t.base),
+                "entries": t.entries.iter().map(|e| json!({ "weight": e.weight, "keyvalues": pairs(&e.keyvalues) })).collect::<Vec<_>>(),
+            })
+        })
+        .collect();
+    Ok(ToolResult::json(
+        json!({ "total": found.len(), "types": types, "problems": lib.warnings, "folder": user.display().to_string() }),
+    ))
+}
+
+fn edit_sprinkle_type(state: &mut AppState, a: &Args<'_>) -> R<ToolResult> {
+    use hp_tools_create::sprinkle_def::{DraftIssue, SprinkleDraft, SprinkleEntry, delete_type, save_draft};
+    let name =
+        a.opt_str("name", MAX_NAME)?.map(str::trim).filter(|n| !n.is_empty()).ok_or("name is required")?.to_owned();
+    let user = hp_tools_create::user_sprinkle_dir(state);
+    let lib = sprinkle_library(state);
+    let old = lib.find(&name).cloned();
+    if a.opt_bool("delete")?.unwrap_or(false) {
+        let t = old.ok_or_else(|| format!("no sprinkle type is named \"{name}\""))?;
+        delete_type(&t, &user).map_err(|e| e.to_string())?;
+        state.runtime.placement.sprinkle_refresh = true;
+        return Ok(ToolResult::json(json!({ "deleted": t.name })));
+    }
+    let mut draft = old.as_ref().map_or_else(SprinkleDraft::default, |t| SprinkleDraft::of(t));
+    draft.name = a.opt_str("new_name", MAX_NAME)?.map(str::trim).filter(|n| !n.is_empty()).unwrap_or(&name).to_owned();
+    if a.get("keyvalues").is_some() {
+        let class = draft.class().to_owned();
+        draft.base = a.keyvalues("keyvalues")?;
+        if draft.class().is_empty() {
+            draft.set_class(&class);
+        }
+    }
+    if let Some(class) = a.opt_str("classname", MAX_NAME)? {
+        check_class(class.trim())?;
+        draft.set_class(class);
+    }
+    if let Some(grid) = a.get("grid").and_then(Value::as_array) {
+        let v: Vec<f64> = grid.iter().filter_map(Value::as_f64).filter(|v| (1.0..=16384.0).contains(v)).collect();
+        let [x, y] = v[..] else { return Err("grid must be two numbers from 1 to 16384".to_owned()) };
+        draft.grid = [x, y];
+    }
+    if let Some(list) = a.get("entries").and_then(Value::as_array) {
+        draft.entries = list
+            .iter()
+            .map(|v| {
+                let ia =
+                    super::tools::args(v, &["model", "weight", "keyvalues"]).map_err(|e| format!("entries: {e}"))?;
+                let mut keyvalues = ia.keyvalues("keyvalues")?;
+                if let Some(model) = ia.opt_str("model", MAX_NAME)? {
+                    keyvalues.retain(|(k, _)| !k.eq_ignore_ascii_case("model"));
+                    keyvalues.insert(0, ("model".to_owned(), model.trim().replace('\\', "/")));
+                }
+                Ok(SprinkleEntry { weight: ia.opt_f64("weight", 0.001, 1000.0)?.unwrap_or(1.0), keyvalues })
+            })
+            .collect::<R<Vec<_>>>()?;
+    }
+    match draft.issue() {
+        Some(DraftIssue::Entries) => return Err("the type needs at least one entry (entries)".to_owned()),
+        Some(DraftIssue::Class) => return Err("the type needs a classname".to_owned()),
+        Some(DraftIssue::Name) => return Err("name is required".to_owned()),
+        None => {}
+    }
+    let path = save_draft(&draft, old.as_deref(), &user).map_err(|e| e.to_string())?;
+    state.settings.placement.sprinkle.kind.clone_from(&draft.name);
+    state.settings_dirty = true;
+    state.runtime.placement.sprinkle_refresh = true;
+    Ok(ToolResult::json(json!({
+        "saved": draft.name,
+        "file": path.display().to_string(),
+        "created": old.is_none(),
+        "entries": draft.entries.len(),
+    })))
+}
+
 fn sprinkle_items(a: &Args<'_>) -> R<Vec<ScatterItem>> {
     let list = a.get("items").and_then(Value::as_array).filter(|l| !l.is_empty() && l.len() <= 64);
     let list = list.ok_or("items must be 1 to 64 objects")?;
@@ -711,6 +843,23 @@ mod tests {
         assert_eq!(s.doc.undo_label(), Some("MCP: collapse_instances"));
         assert_eq!(s.doc.instance_entities().len(), 0);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn sprinkle_types_are_made_listed_and_deleted() {
+        let mut s = hp_app::testing::test_state();
+        let name = "MCP rocks";
+        let entries = json!([{ "model": "models/rock.mdl", "weight": 2 }, { "model": "models/rock2.mdl" }]);
+        let made = ok(&mut s, "edit_sprinkle_type", json!({ "name": name, "entries": entries, "grid": [48, 48] }));
+        assert_eq!((made["created"].clone(), made["entries"].clone()), (json!(true), json!(2)));
+        ok(&mut s, "edit_sprinkle_type", json!({ "name": name, "classname": "prop_physics" }));
+        let list = ok(&mut s, "list_sprinkle_types", json!({ "filter": "MCP*" }));
+        let t = &list["types"][0];
+        assert_eq!((&t["own"], &t["current"], &t["grid"]), (&json!(true), &json!(true), &json!([48.0, 48.0])));
+        assert_eq!(t["keyvalues"]["classname"], "prop_physics");
+        err(&mut s, "edit_sprinkle_type", json!({ "name": "MCP empty" }));
+        ok(&mut s, "edit_sprinkle_type", json!({ "name": name, "delete": true }));
+        assert_eq!(ok(&mut s, "list_sprinkle_types", json!({ "filter": "MCP*" }))["total"], 0);
     }
 
     #[test]

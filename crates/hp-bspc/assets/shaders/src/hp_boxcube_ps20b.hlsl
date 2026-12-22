@@ -16,22 +16,29 @@ struct PS_INPUT
     float3 eye : TEXCOORD4;
 };
 
+float3 ToRoom(float3 d)
+{
+    float s, c;
+    sincos(cTint.w, s, c);
+    return float3(d.x * c + d.y * s, d.y * c - d.x * s, d.z);
+}
+
+float RoomExit(float3 p, float3 d)
+{
+    float3 a = ToRoom(p - cOrigin.xyz) + cOrigin.xyz;
+    float3 r = ToRoom(d);
+    float3 safe = r + (abs(r) < 1e-5) * 1e-5;
+    float3 inv = 1.0 / safe;
+    float3 tf = max((cBoxMax.xyz - a) * inv, (cBoxMin.xyz - a) * inv);
+    return max(min(min(tf.x, tf.y), tf.z), 0.0);
+}
+
 float4 main(PS_INPUT i) : COLOR
 {
-    float3 n = normalize(i.normal);
     float3 v = normalize(i.eye);
+    float3 n = normalize(i.normal);
     float3 r = reflect(-v, n);
-    float3 dir = r;
-    if (cTint.w > 0.5)
-    {
-        float3 safe = r + (abs(r) < 1e-5) * 1e-5;
-        float3 inv = 1.0 / safe;
-        float3 t1 = (cBoxMax.xyz - i.world) * inv;
-        float3 t2 = (cBoxMin.xyz - i.world) * inv;
-        float3 tf = max(t1, t2);
-        float d = min(min(tf.x, tf.y), tf.z);
-        dir = i.world + r * max(d, 0.0) - cOrigin.xyz;
-    }
+    float3 dir = i.world + r * RoomExit(i.world, r) - cOrigin.xyz;
     float3 spec = texCUBE(EnvSampler, dir).rgb;
     spec = lerp(spec, spec * spec, cOrigin.w);
     float4 m = tex2D(MaskSampler, i.uv);

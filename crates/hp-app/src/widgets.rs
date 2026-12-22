@@ -469,10 +469,13 @@ pub fn action_button(ui: &mut Ui, label: &str, shortcut: Option<&egui::KeyboardS
     ui.add_enabled(enabled, b).clicked()
 }
 
+pub fn model_lod_toggle(ui: &mut Ui, lod: &mut crate::settings::ModelLodSettings) -> bool {
+    ui.checkbox(&mut lod.enabled, t!("lab.lod.enabled")).on_hover_text(t!("lab.lod.enabled_tip")).changed()
+}
+
 pub fn model_lod_ui(ui: &mut Ui, lod: &mut crate::settings::ModelLodSettings) -> bool {
     use crate::settings::ModelLodSettings as L;
-    let mut changed =
-        ui.checkbox(&mut lod.enabled, t!("lab.lod.enabled")).on_hover_text(t!("lab.lod.enabled_tip")).changed();
+    let mut changed = model_lod_toggle(ui, lod);
     ui.add_enabled_ui(lod.enabled, |ui| {
         ui.horizontal(|ui| {
             ui.label(t!("lab.lod.levels"));

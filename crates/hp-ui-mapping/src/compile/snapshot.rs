@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
@@ -88,6 +89,7 @@ pub(crate) struct SnapshotInput {
     pub background: bool,
     pub snapshot_ms: u64,
     pub launch_flags: Vec<&'static str>,
+    pub unchecked: HashSet<String>,
 }
 
 pub(crate) enum PrepError {
@@ -103,6 +105,7 @@ pub(crate) struct PackJob {
     pub map: String,
     pub fs: hp_fs::GameFs,
     pub cache_dir: PathBuf,
+    pub unchecked: HashSet<String>,
 }
 
 pub(crate) struct Prepared {
@@ -544,6 +547,7 @@ pub(crate) fn prepare_snapshot(mut input: SnapshotInput) -> SnapshotOutput {
                     map: input.target.name.clone(),
                     fs: fs.clone(),
                     cache_dir: input.cache_dir.clone(),
+                    unchecked: input.unchecked.clone(),
                 };
                 (Some(files), Some(job))
             }
@@ -671,7 +675,9 @@ fn estimate_modes(entries: &[HistoryEntry], modes: &StepModes) -> Option<u64> {
 }
 
 pub(crate) fn run_pack_job(job: PackJob) -> usize {
-    let mut pack = job.fs.pack_plan(&job.materials, &job.models, &job.roots, &job.map, &job.cache_dir);
+    let mut pack = job.fs.pack_plan(&job.materials, &job.models, &job.roots, &job.map, &job.cache_dir, &|graph| {
+        crate::mapassets::unticked_files(graph, &job.unchecked)
+    });
     pack.files
         .retain(|(_, disk)| !disk.components().any(|c| c.as_os_str().eq_ignore_ascii_case(super::devaddon::DEV_ADDON)));
     let notes = plan::pack_notes(&pack);
@@ -872,6 +878,7 @@ hidden { entity { "id" "5" "classname" "func_smokevolume" "material" "hidden/smo
             background: false,
             snapshot_ms: 0,
             launch_flags: Vec::new(),
+            unchecked: HashSet::new(),
         };
         let out = prepare_snapshot(input);
         assert!(matches!(out.result, Err(PrepError::Failed(_))));
@@ -922,6 +929,7 @@ hidden { entity { "id" "5" "classname" "func_smokevolume" "material" "hidden/smo
             background: false,
             snapshot_ms: 0,
             launch_flags: Vec::new(),
+            unchecked: HashSet::new(),
         };
         let _ = prepare_snapshot(input);
         assert!(untitled.join("untitled.vmf").is_file(), "the snapshot is written");
@@ -950,6 +958,7 @@ hidden { entity { "id" "5" "classname" "func_smokevolume" "material" "hidden/smo
             background: false,
             snapshot_ms: 0,
             launch_flags: Vec::new(),
+            unchecked: HashSet::new(),
         };
         assert!(matches!(prepare_snapshot(make(None)).result, Err(PrepError::Failed(_))));
         let mut d2 = hp_editor::Document::new_empty();

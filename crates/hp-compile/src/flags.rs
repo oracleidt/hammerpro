@@ -250,6 +250,12 @@ pub const FLAGS: &[FlagInfo] = &[
     ),
     info(
         StepKind::Bsp,
+        "-mergenolod",
+        false,
+        "Hammer Pro option: the models -mergestaticprops builds keep their full detail at every distance, without automatic LOD levels. Use it when merged props look too simple from afar; the game draws more triangles.",
+    ),
+    info(
+        StepKind::Bsp,
         "-terrainoccluders",
         false,
         "Hammer Pro option: with -autooccluders, also put func_occluder walls inside displacement mountains and hills, under their ridge, so props and buildings behind them are not drawn. Slower compile.",
@@ -475,13 +481,19 @@ pub const FLAGS: &[FlagInfo] = &[
         StepKind::Rad,
         "-lightmapformat",
         true,
-        "Like VRAD++: layout of the lighting lump. rgbe (default) writes the colours only; rgbeastyle3 adds after the colours of every light style a block of 4 bytes per luxel, the direction toward the sun (x, y, z) and how much of the sun reaches the luxel (0 to 255), for cascaded shadow map (CSM) addons that replace the baked sun with real time shadows.",
+        "Like VRAD++: layout of the lighting lump. rgbe (default) writes the colours only; rgbeastyle3 adds after the colours of every light style a block of 4 bytes per luxel, how much of the sun reaches it (0 to 255) for the flat lightmap and for each of the three bump directions, for cascaded shadow map (CSM) addons that replace the baked sun with real time shadows.",
     ),
     info(
         StepKind::Rad,
         "-propalpha",
         false,
         "Like VRAD++: write in the alpha channel of the static prop vertex lighting how much of each vertex's light comes from the sun (0 to 255), for cascaded shadow map (CSM) addons that replace the baked sun with real time shadows. Needs -StaticPropLighting.",
+    ),
+    info(
+        StepKind::Rad,
+        "-propsinwalls",
+        false,
+        "Static props partly inside a wall, a func_detail or another prop keep their light: the hidden vertices take the light of the nearest visible part of the prop, and a prop whose lighting origin sits in a wall gets one in the open. Props that already use info_lighting are left alone.",
     ),
     info(
         StepKind::Rad,
@@ -769,7 +781,7 @@ pub fn flag_group(step: StepKind, flag: &str) -> FlagGroup {
         (
             StepKind::Bsp,
             "-fulldetail" | "-forceskyvis" | "-radius_override" | "-nosort" | "-occludermax" | "-mergemax"
-            | "-autofadeskip",
+            | "-mergenolod" | "-autofadeskip",
         ) => FlagGroup::Visibility,
         (StepKind::Bsp, "-luxelscale" | "-minluxelscale" | "-defaultluxelsize" | "-maxlightmapdim" | "-bumpall")
         | (StepKind::Bsp, "-lightifmissing") => FlagGroup::Lightmaps,
@@ -786,7 +798,12 @@ pub fn flag_group(step: StepKind, flag: &str) -> FlagGroup {
         (StepKind::Rad, "-fast" | "-fastambient" | "-luxeldensity") => FlagGroup::Speed,
         (
             StepKind::Rad,
-            "-staticproplighting" | "-staticproppolys" | "-textureshadows" | "-nossprops" | "-propalpha"
+            "-staticproplighting"
+            | "-staticproppolys"
+            | "-textureshadows"
+            | "-nossprops"
+            | "-propalpha"
+            | "-propsinwalls"
             | "-lightmapformat",
         )
         | (StepKind::Rad, "-staticpropsamplescale") => FlagGroup::Props,

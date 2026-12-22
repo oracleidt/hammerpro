@@ -45,6 +45,7 @@ fn watch_fgd(app: &mut HammerProApp) {
 
 const HANDLED: &[Action] = &[
     Action::FindEntities,
+    Action::BrowseTextures,
     Action::ReplaceTextures,
     Action::EntityReport,
     Action::CopyKeyvalues,
@@ -80,6 +81,7 @@ impl Package for Entities {
     fn handle(&self, app: &mut HammerProApp, ctx: &egui::Context, action: Action) -> bool {
         match action {
             Action::FindEntities => app.state.ui.show_find_entities = true,
+            Action::BrowseTextures => app.state.ui.show_texture_window = !app.state.ui.show_texture_window,
             Action::ReplaceTextures => app.state.ui.show_replace_textures = true,
             Action::EntityReport => app.state.ui.show_entity_report = true,
             Action::CopyKeyvalues => {

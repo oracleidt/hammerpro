@@ -21,7 +21,12 @@ fn choice(state: &AppState, flag: &str) -> Option<String> {
         .map(|(_, c)| c.value.trim().to_owned())
 }
 
-pub(crate) fn compute(map: &hp_vmf::Map, fs: Option<&hp_fs::GameFs>, occluder_max: usize, skip: &str) -> Vec<hp_app::runtime::AutoItem> {
+pub(crate) fn compute(
+    map: &hp_vmf::Map,
+    fs: Option<&hp_fs::GameFs>,
+    occluder_max: usize,
+    skip: &str,
+) -> Vec<hp_app::runtime::AutoItem> {
     use hp_bspc::MaterialSource;
     use hp_bspc::props::ModelSource;
     let models = fs.map(|fs| crate::bspc_cli::GameModels { fs, allow_dynamic: true });
@@ -66,8 +71,7 @@ impl Job {
         let map = state.doc.to_map();
         let fs = state.assets.fs().cloned();
         let revision = state.doc.revision();
-        let occluder_max =
-            choice(state, "-occludermax").and_then(|v| v.parse::<usize>().ok()).unwrap_or(OCCLUDER_MAX);
+        let occluder_max = choice(state, "-occludermax").and_then(|v| v.parse::<usize>().ok()).unwrap_or(OCCLUDER_MAX);
         let skip = choice(state, "-autofadeskip").unwrap_or_default();
         let (tx, rx) = channel();
         let spawned = std::thread::Builder::new()

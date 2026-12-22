@@ -151,10 +151,11 @@ pub(crate) fn include_path(name: &str) -> Option<String> {
 pub fn read_dependencies(mdl: &[u8]) -> Result<MdlDependencies, MdlError> {
     let info = parse_header(mdl)?;
     let r = Reader::new(mdl, FileKind::Mdl);
-    let textures = parse_textures(&r)?;
-    let material_dirs = parse_cd_textures(&r)?;
+    let textures = parse_textures(&r).unwrap_or_default();
+    let material_dirs = parse_cd_textures(&r).unwrap_or_default();
     let skin_families = parse_skins(&r).unwrap_or_default();
-    let mut include_models: Vec<String> = parse_include_models(&r)?.iter().filter_map(|n| include_path(n)).collect();
+    let mut include_models: Vec<String> =
+        parse_include_models(&r).unwrap_or_default().iter().filter_map(|n| include_path(n)).collect();
     include_models.dedup();
     let sounds = sound_events(&r);
     Ok(MdlDependencies { textures, material_dirs, include_models, skin_families, flags: info.flags, sounds })
@@ -288,7 +289,9 @@ mod tests {
         }
         let mut bad = good.clone();
         i32_at(&mut bad, 336, 100_000);
-        assert!(read_dependencies(&bad).is_err());
+        let kept = read_dependencies(&bad).expect("a damaged include table keeps the materials");
+        assert_eq!(kept.material_candidates(), read_dependencies(&good).unwrap().material_candidates());
+        assert!(kept.include_models.is_empty());
         assert!(read_dependencies(b"IDST").is_err());
     }
 

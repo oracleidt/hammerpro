@@ -190,11 +190,7 @@ pub(crate) const TR: TrTable = &[
         "No game content mounted: choose the game and its folder below, or press Detect",
         "Aucun contenu de jeu monté : choisissez le jeu et son dossier ci-dessous, ou appuyez sur Détecter",
     ),
-    (
-        "shell.game.advanced",
-        "Advanced content sources",
-        "Sources de contenu avancées",
-    ),
+    ("shell.game.advanced", "Advanced content sources", "Sources de contenu avancées"),
     (
         "shell.game.advanced_tip",
         "Only needed for content outside the game: your own texture and model folders, other mod folders, other Steam games, and the content index that makes searches fast.",

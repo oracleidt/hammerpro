@@ -28,6 +28,79 @@ const WHEEL_STEP: f64 = 1.15;
 pub const SPRINKLE_TR: TrTable = &[
     ("sprinkle.type", "Type:", "Type :"),
     ("sprinkle.no_types", "No definition", "Aucune définition"),
+    ("sprinkle.edit_type", "Edit types...", "Modifier les types..."),
+    (
+        "sprinkle.edit_type_tip",
+        "Make and change sprinkle types: their models, weights, keys and grid",
+        "Créer et modifier les types sprinkle : leurs modèles, poids, clés et grille",
+    ),
+    ("sprinkle.editor.title", "Sprinkle types", "Types sprinkle"),
+    ("sprinkle.editor.new", "New type", "Nouveau type"),
+    ("sprinkle.editor.new_name", "New sprinkle", "Nouveau sprinkle"),
+    (
+        "sprinkle.editor.none",
+        "Pick a type on the left, or make a new one.",
+        "Choisissez un type à gauche, ou créez-en un.",
+    ),
+    ("sprinkle.editor.name", "Name", "Nom"),
+    ("sprinkle.editor.class", "Class", "Classe"),
+    ("sprinkle.editor.grid", "Grid", "Grille"),
+    (
+        "sprinkle.editor.grid_tip",
+        "Size of a cell. Each cell gets at most one entity, so a bigger grid spreads them out.",
+        "Taille d'une case. Chaque case reçoit au plus une entité, une plus grande grille les espace donc davantage.",
+    ),
+    ("sprinkle.editor.models", "What it places", "Ce qu'il pose"),
+    (
+        "sprinkle.editor.weight_tip",
+        "How often this one comes out, against the others",
+        "Fréquence de tirage, par rapport aux autres",
+    ),
+    ("sprinkle.editor.from_selection", "Add selected props", "Ajouter les props sélectionnés"),
+    (
+        "sprinkle.editor.from_selection_tip",
+        "Add the model and skin of every selected prop",
+        "Ajouter le modèle et la skin de chaque prop sélectionné",
+    ),
+    ("sprinkle.editor.from_browser", "Add current model", "Ajouter le modèle actuel"),
+    (
+        "sprinkle.editor.from_browser_tip",
+        "Add the model picked in the model browser. You can also drag models from the browser onto this list.",
+        "Ajouter le modèle choisi dans le navigateur de modèles. Vous pouvez aussi glisser des modèles du navigateur sur cette liste.",
+    ),
+    ("sprinkle.editor.add_blank", "Add entry", "Ajouter une entrée"),
+    (
+        "sprinkle.editor.empty",
+        "Nothing yet: add models or drop them here.",
+        "Rien pour l'instant : ajoutez des modèles ou déposez-les ici.",
+    ),
+    ("sprinkle.editor.keys", "Keys", "Clés"),
+    ("sprinkle.editor.shared_keys", "Keys of every entity", "Clés de toutes les entités"),
+    ("sprinkle.editor.add_key", "Add key", "Ajouter une clé"),
+    ("sprinkle.editor.key", "key", "clé"),
+    ("sprinkle.editor.value", "value", "valeur"),
+    ("sprinkle.editor.remove", "Remove", "Retirer"),
+    ("sprinkle.editor.save", "Save", "Enregistrer"),
+    ("sprinkle.editor.delete", "Delete type", "Supprimer le type"),
+    ("sprinkle.editor.delete_confirm", "Click again to delete", "Cliquez encore pour supprimer"),
+    ("sprinkle.editor.saved", "Sprinkle type saved: {0}", "Type sprinkle enregistré : {0}"),
+    ("sprinkle.editor.failed", "Cannot write the sprinkle type: {0}", "Impossible d'écrire le type sprinkle : {0}"),
+    (
+        "sprinkle.editor.copy",
+        "This type comes from {0}. Saving makes your own copy, the original file is not changed.",
+        "Ce type vient de {0}. Enregistrer crée votre propre copie, le fichier d'origine n'est pas modifié.",
+    ),
+    ("sprinkle.editor.issue_name", "Give the type a name.", "Donnez un nom au type."),
+    (
+        "sprinkle.editor.issue_class",
+        "Give the type a class, for example prop_static.",
+        "Donnez une classe au type, par exemple prop_static.",
+    ),
+    (
+        "sprinkle.editor.issue_entries",
+        "Add at least one entry with a weight above 0.",
+        "Ajoutez au moins une entrée avec un poids supérieur à 0.",
+    ),
     (
         "sprinkle.type_tip",
         "Sprinkle definitions: scripts/hammer/sprinkle/*.txt of the game, the Hammer++ folder and the Hammer Pro folder",
@@ -124,8 +197,17 @@ fn mode_key(mode: SprinkleMode) -> (&'static str, &'static str) {
     }
 }
 
-pub fn user_sprinkle_dir() -> std::path::PathBuf {
-    Settings::config_dir().join("sprinkle")
+pub fn user_sprinkle_dir(state: &AppState) -> std::path::PathBuf {
+    state.runtime.placement.sprinkle_dir.clone().unwrap_or_else(|| Settings::config_dir().join("sprinkle"))
+}
+
+pub fn sprinkle_sources(state: &AppState) -> ScanSources {
+    let fs = state.assets.fs().cloned();
+    let root = state.settings.game.gmod_root.clone().or_else(|| fs.as_ref().and_then(|f| f.root().map(Into::into)));
+    let user = user_sprinkle_dir(state);
+    let mut dirs = default_dirs(root.as_deref(), &user);
+    dirs.extend(state.settings.placement.sprinkle.extra_dirs.iter().cloned());
+    ScanSources { fs, dirs, user: Some(user) }
 }
 
 fn rand01(seed: u64, a: i64, b: i64, c: u64) -> f64 {
@@ -338,11 +420,7 @@ impl SprinkleTool {
     }
 
     pub fn refresh(&mut self, state: &AppState, repaint: Option<&egui::Context>) {
-        let fs = state.assets.fs().cloned();
-        let root = state.settings.game.gmod_root.clone().or_else(|| fs.as_ref().and_then(|f| f.root().map(Into::into)));
-        let mut dirs = default_dirs(root.as_deref(), &user_sprinkle_dir());
-        dirs.extend(state.settings.placement.sprinkle.extra_dirs.iter().cloned());
-        let sources = ScanSources { fs, dirs };
+        let sources = sprinkle_sources(state);
         let cache = Arc::clone(&self.cache);
         let (tx, rx) = std::sync::mpsc::channel();
         let repaint = repaint.cloned();
@@ -752,6 +830,9 @@ impl Tool for SprinkleTool {
             if ui.small_button("🔄").on_hover_text(t!("sprinkle.refresh_tip")).clicked() {
                 self.refresh(state, Some(ui.ctx()));
             }
+            if ui.button(t!("sprinkle.edit_type")).on_hover_text(t!("sprinkle.edit_type_tip")).clicked() {
+                state.runtime.placement.sprinkle_editor = true;
+            }
             let disk = current.as_ref().and_then(|k| k.source.disk_path().map(std::path::Path::to_path_buf));
             let tip = if current.is_some() && disk.is_none() {
                 "sprinkle.open_source_archive"
@@ -767,7 +848,7 @@ impl Tool for SprinkleTool {
                 state.runtime.placement.open_path = disk;
             }
             if ui.small_button("📂").on_hover_text(t!("sprinkle.folder_tip")).clicked() {
-                state.runtime.placement.open_path = Some(user_sprinkle_dir());
+                state.runtime.placement.open_path = Some(user_sprinkle_dir(state));
             }
             ui.separator();
             let s = &mut state.settings.placement.sprinkle;
@@ -817,7 +898,7 @@ impl Tool for SprinkleTool {
     fn status_hint(&self, state: &AppState) -> Option<String> {
         Some(match self.kind(state) {
             Some(k) => tf!("sprinkle.hint", k.name),
-            None => tf!("sprinkle.hint_none", user_sprinkle_dir().display()),
+            None => tf!("sprinkle.hint_none", user_sprinkle_dir(state).display()),
         })
     }
 
@@ -1012,7 +1093,7 @@ mod tests {
     fn translations() {
         let problems = hp_app::i18n::lint_table(SPRINKLE_TR);
         assert!(problems.is_empty(), "{problems:#?}");
-        let src = include_str!("sprinkle.rs");
+        let src = concat!(include_str!("sprinkle.rs"), include_str!("sprinkle_editor.rs"));
         for (k, en, fr) in SPRINKLE_TR {
             assert!(k.starts_with("sprinkle."), "{k}");
             assert!(src.matches(&format!("\"{k}\"")).count() >= 2, "unused key {k}");
@@ -1025,7 +1106,7 @@ mod tests {
         let mut out = glyphs_ctx.run_ui(egui::RawInput::default(), |_| {});
         out.textures_delta.clear();
         let font = egui::FontId::proportional(14.0);
-        for g in ["🔄", "📂", "✏", ToolId::Sprinkle.icon()] {
+        for g in ["🔄", "📂", "✏", "➕", "✖", ToolId::Sprinkle.icon()] {
             assert!(glyphs_ctx.fonts_mut(|f| f.has_glyphs(&font, g)), "missing glyph {g}");
         }
     }

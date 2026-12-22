@@ -538,7 +538,7 @@ pub(crate) fn box_exit(o: Vec3A, d: Vec3A, lo: Vec3A, hi: Vec3A) -> f32 {
 }
 
 impl Scene {
-    pub(crate) fn render_depth(&self, origin: Vec3A, size: u32, lo: Vec3A, hi: Vec3A) -> [Vec<u8>; 6] {
+    pub(crate) fn render_depth(&self, origin: Vec3A, size: u32, (lo, hi): (Vec3A, Vec3A), yaw: f64) -> [Vec<u8>; 6] {
         let size = size.max(1) as usize;
         std::array::from_fn(|face| {
             (0..size * size)
@@ -547,7 +547,7 @@ impl Scene {
                     let s = 2.0 * ((i % size) as f32 + 0.5) / size as f32 - 1.0;
                     let t = 2.0 * ((i / size) as f32 + 0.5) / size as f32 - 1.0;
                     let d = face_dir(face, s, t).normalize();
-                    let wall = box_exit(origin, d, lo, hi);
+                    let wall = box_exit(origin, crate::cubemap::boxproj::to_room(yaw, d.as_dvec3()).as_vec3a(), lo, hi);
                     if wall <= 1.0 || !self.usable() {
                         return 255;
                     }

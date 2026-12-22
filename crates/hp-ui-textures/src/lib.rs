@@ -24,6 +24,7 @@ pub(crate) mod uv_select;
 mod uv_texture;
 pub(crate) mod vmt_params;
 pub mod vtfedit;
+pub mod window;
 
 use hp_app::AppState;
 
@@ -44,6 +45,7 @@ pub struct TextureDialogs {
     import: import::ImportDialog,
     shader: shader::ShaderEditor,
     vtf: vtfedit::VtfEditor,
+    window: window::TextureWindow,
 }
 
 impl TextureDialogs {
@@ -57,6 +59,7 @@ impl TextureDialogs {
         self.import.show(ctx, state);
         self.shader.show(ctx, state);
         self.vtf.show(ctx, state);
+        self.window.show(ctx, state);
     }
 
     pub fn replace_dialog(&mut self) -> &mut replace::ReplaceDialog {

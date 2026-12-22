@@ -634,6 +634,7 @@ pub struct UiState {
     pub show_problems: bool,
     pub show_find_entities: bool,
     pub show_replace_textures: bool,
+    pub show_texture_window: bool,
     pub show_map_properties: bool,
     pub show_entity_report: bool,
     pub show_map_info: bool,

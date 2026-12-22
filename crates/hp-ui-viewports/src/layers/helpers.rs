@@ -5,8 +5,8 @@ use glam::DVec3;
 use hp_app::AppState;
 use hp_app::i18n::TrTable;
 use hp_app::runtime::helpers::geometry::{
-    ConnectionLink, HelperContext, HelperGeometry, HelperSphere, class_has_helpers, class_has_path_links,
-    entity_helpers, entity_outputs, incoming_outputs, path_links, rope_link,
+    ConnectionLink, HelperContext, HelperGeometry, HelperMove, HelperSphere, Movement, class_has_helpers,
+    class_has_path_links, entity_helpers, entity_outputs, incoming_outputs, path_links, rope_link,
 };
 use hp_app::settings::{ConnectionsMode, HelperScope};
 use hp_app::view::ViewInfo;
@@ -62,6 +62,83 @@ fn geometry_lines(view: &ViewInfo, g: &HelperGeometry, alpha: f32, out: &mut Vec
     for s in &g.spheres {
         sphere_lines(view, s, alpha, out);
     }
+}
+
+const MOVE_COLOR: [u8; 3] = [255, 176, 32];
+
+fn ghost_lines(moves: &[HelperMove], out: &mut Vec<OverlayLine>) {
+    for (a, b) in moves.iter().flat_map(|m| &m.ghost) {
+        out.push(OverlayLine { a: f3(*a), b: f3(*b), color: rgba(MOVE_COLOR, 0.55) });
+    }
+}
+
+fn move_label(m: &Movement) -> String {
+    match *m {
+        Movement::Slide { from, to } => format!("{:.0}", from.distance(to)),
+        Movement::Turn { degrees, .. } => format!("{:.0}°", degrees.abs()),
+    }
+}
+
+fn paint_move(view: &ViewInfo, m: &Movement, alpha: f32, painter: &egui::Painter) {
+    let fill = egui::Color32::from_rgb(MOVE_COLOR[0], MOVE_COLOR[1], MOVE_COLOR[2]).gamma_multiply(alpha);
+    let edge = egui::Color32::from_black_alpha((220.0 * alpha) as u8);
+    let (from, steps) = match *m {
+        Movement::Slide { from, .. } => (from, 1),
+        Movement::Turn { from, .. } => (from, 24),
+    };
+    let path: Vec<egui::Pos2> =
+        (0..=steps).filter_map(|k| view.world_to_screen(m.point(from, f64::from(k) / f64::from(steps)))).collect();
+    if path.len() <= steps as usize || !path.iter().any(|p| view.rect.expand(64.0).contains(*p)) {
+        return;
+    }
+    let (start, tip) = (path[0], path[path.len() - 1]);
+    let length: f32 = path.windows(2).map(|w| w[0].distance(w[1])).sum();
+    let label = |at: egui::Pos2| {
+        let text = move_label(m);
+        let font = crate::paint::small_font();
+        for d in [egui::vec2(1.0, 1.0), egui::vec2(-1.0, -1.0)] {
+            painter.text(at + d, egui::Align2::LEFT_CENTER, &text, font.clone(), edge);
+        }
+        painter.text(at, egui::Align2::LEFT_CENTER, text, font, fill);
+    };
+    if length < 14.0 {
+        let toward = if view.is_2d() { view.kind.toward_viewer() } else { view.cam3d.pos - from };
+        let ahead = (m.point(from, 0.05) - from).dot(toward) > 0.0;
+        painter.circle(start, 10.0, edge, egui::Stroke::new(2.5, fill));
+        if ahead {
+            painter.circle_filled(start, 3.5, fill);
+        } else {
+            let s = 10.0 * std::f32::consts::FRAC_1_SQRT_2;
+            painter.line_segment([start - egui::vec2(s, s), start + egui::vec2(s, s)], egui::Stroke::new(2.5, fill));
+            painter.line_segment([start - egui::vec2(s, -s), start + egui::vec2(s, -s)], egui::Stroke::new(2.5, fill));
+        }
+        label(start + egui::vec2(15.0, 0.0));
+        return;
+    }
+    let head = (length * 0.45).clamp(9.0, 20.0);
+    let mut cut = path.len() - 1;
+    let mut left = head;
+    let mut base = tip;
+    while cut > 0 {
+        let d = path[cut].distance(path[cut - 1]);
+        if d >= left {
+            base = path[cut] + (path[cut - 1] - path[cut]) * (left / d.max(1e-3));
+            break;
+        }
+        left -= d;
+        cut -= 1;
+        base = path[cut];
+    }
+    let dir = (tip - base).normalized();
+    let side = egui::vec2(-dir.y, dir.x) * head * 0.55;
+    let mut shaft: Vec<egui::Pos2> = path[..cut.max(1)].to_vec();
+    shaft.push(base);
+    painter.add(egui::Shape::line(shaft.clone(), egui::Stroke::new(8.0, edge)));
+    painter.add(egui::Shape::convex_polygon(vec![tip, base + side, base - side], fill, egui::Stroke::new(3.0, edge)));
+    painter.add(egui::Shape::line(shaft, egui::Stroke::new(4.5, fill)));
+    painter.add(egui::Shape::convex_polygon(vec![tip, base + side, base - side], fill, egui::Stroke::NONE));
+    painter.circle(start, 4.0, fill, egui::Stroke::new(1.5, edge));
+    label(tip + dir * 8.0 + egui::vec2(4.0, 0.0));
 }
 
 fn arrow_head(view: &ViewInfo, from: DVec3, tip: DVec3, size: f64, color: [f32; 4], out: &mut Vec<OverlayLine>) {
@@ -263,6 +340,7 @@ impl OverlayLayer for HelpersLayer {
             return;
         }
         geometry_lines(view, &self.selected, 1.0, &mut out.lines_on_top);
+        ghost_lines(&self.selected.moves, &mut out.lines_on_top);
         for h in &self.selected.handles {
             out.points.push(OverlayPoint { pos: f3(h.pos), color: HANDLE_COLOR, size_px: 7.0 });
         }
@@ -298,6 +376,14 @@ impl OverlayLayer for HelpersLayer {
     fn paint(&self, _state: &AppState, view: &ViewInfo, painter: &egui::Painter) {
         if !self.enabled {
             return;
+        }
+        if self.scope_all {
+            for m in self.all.moves.iter().filter(|m| !self.selected.moves.contains(m)).take(MAX_SELECTED) {
+                paint_move(view, &m.movement, 0.5, painter);
+            }
+        }
+        for m in &self.selected.moves {
+            paint_move(view, &m.movement, 1.0, painter);
         }
         for h in &self.selected.handles {
             if let Some(p) = view.world_to_screen(h.pos)

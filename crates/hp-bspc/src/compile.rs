@@ -52,6 +52,40 @@ pub struct CompileOptions {
 
 pub const RELAXED_NOTE: &str = "the game would refuse this map; this compile goes on";
 
+fn detail_on_path(brushes: &[MapBrush], ids: &[usize], planes: &PlaneSet, path: &[DVec3]) -> Option<u32> {
+    let detail: Vec<&MapBrush> = ids
+        .iter()
+        .map(|&i| &brushes[i])
+        .filter(|b| b.contents & contents::DETAIL != 0 && b.contents & contents::SOLID != 0)
+        .collect();
+    path.windows(2).find_map(|w| {
+        let (a, b) = (w[0], w[1]);
+        let (lo, hi) = (a.min(b), a.max(b));
+        detail
+            .iter()
+            .find(|m| {
+                if m.mins.cmpgt(hi).any() || m.maxs.cmplt(lo).any() {
+                    return false;
+                }
+                let (mut enter, mut leave) = (0.0f64, 1.0f64);
+                for s in m.sides.iter().filter(|s| !s.bevel) {
+                    let p = planes.get(s.plane);
+                    let (da, db) = (p.normal.dot(a) - p.dist, p.normal.dot(b) - p.dist);
+                    if da > 0.0 && db > 0.0 {
+                        return false;
+                    }
+                    if da > 0.0 {
+                        enter = enter.max(da / (da - db));
+                    } else if db > 0.0 {
+                        leave = leave.min(da / (da - db));
+                    }
+                }
+                enter < leave
+            })
+            .map(|m| m.id)
+    })
+}
+
 fn planes_need_leaning(errors: &[String], opts: &CompileOptions, displacements: bool) -> bool {
     !opts.lean_planes && displacements && errors.iter().any(|e| e.contains("MAX_MAP_PLANES") && e.contains("exceeded"))
 }
@@ -534,8 +568,7 @@ fn compile_once(
             class.to_ascii_lowercase().as_str(),
             "func_instance" | "func_instance_parms" | "func_instance_origin" | "func_instance_io_proxy"
         );
-        let key_origin =
-            if world_particles || editor_only { None } else { key(ent, "origin").and_then(parse_vec) };
+        let key_origin = if world_particles || editor_only { None } else { key(ent, "origin").and_then(parse_vec) };
         origins_of[ei] = key_origin;
         if areaportal && ent.solids.len() != 1 {
             return Err(CompileError::Failed(format!(
@@ -969,6 +1002,11 @@ fn compile_once(
                 first.x,
                 first.y,
                 first.z
+            ));
+        }
+        if let Some(id) = detail_on_path(&brushes, &world_brushes, &planes, &path) {
+            log(&format!(
+                "The leak goes through func_detail brush {id}: func_detail never seals the map, only world brushes do"
             ));
         }
         if opts.leak_test {
@@ -1461,6 +1499,13 @@ Probably too many areaportals"
         lumps.data.insert(crate::emit::lump::OCCLUSION, (data, 2));
     }
     lumps.finish(&planes, &tex);
+    let usual = hp_bsp::limits::DISPINFO.max_usize_in(opts.format.limits);
+    if disps.len() > usual && opts.format.branch == hp_bsp::Branch::Source2013 {
+        log(&format!(
+            "Warning: {} displacements: only Counter-Strike: Source, Day of Defeat: Source and Half-Life 2: Deathmatch load more than {usual}",
+            disps.len()
+        ));
+    }
     if lumps.dropped_vertices > 0 && opts.cull_verts {
         log(&format!("-cullverts: {} vertices no face uses removed", lumps.dropped_vertices));
     } else if lumps.dropped_vertices > 0 {
@@ -2217,6 +2262,7 @@ pub(crate) fn entity_list(
         set(l, "style", (32 + j).to_string());
     }
     for (ei, k) in occluders {
+        lists[ei].retain(|(key, _)| !key.eq_ignore_ascii_case(crate::occluder::AUTO_KEY));
         set(&mut lists[ei], "occludernumber", k.to_string());
     }
     if let Some(world) = lists.first_mut() {

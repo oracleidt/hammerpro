@@ -91,6 +91,12 @@ Couleurs (la légende est dans **Paramètres > Aides**) :
 
 Les cibles spéciales (`!activator`, `!player`...) ne sont résolues qu'en jeu : elles n'ont pas de ligne.
 
+## Où va une porte ou un brush mobile
+
+Sélectionnez un `func_door`, `func_button`, `func_movelinear`, `func_water_analog`, `func_door_rotating` ou `func_rot_button` : une grosse flèche orange montre son mouvement dans toutes les vues 2D et 3D, du bord qui avance jusqu'à l'endroit où il s'arrête, avec la distance en unités (ou l'angle, le long de l'arc d'une porte battante). Le contour montre le brush à la fin de son mouvement. Dans une vue qui regarde le long du mouvement, la flèche devient un cercle : un point vient vers vous, une croix s'éloigne.
+
+La flèche suit `movedir`, `lip`, `movedistance`, `distance` et les flags pendant que vous les changez. Elle fait partie des aides d'entités.
+
 ## Vue logique
 
 La vue logique montre les entités de la map et leurs sorties sous forme de schéma. Elle existe en fenêtre flottante (**Affichage > Type de vue > Vue logique**, titre **Vue logique**) et comme type de vue des quatre vues (**Logique 2D**, comme dans Hammer). Chaque quart d'écran qui l'affiche a son propre déplacement, zoom, recherche et filtre. La sélection est celle de la map : elle suit les autres vues dans les deux sens.

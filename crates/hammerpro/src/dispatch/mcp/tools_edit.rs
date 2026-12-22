@@ -1185,9 +1185,7 @@ fn add_trims(state: &mut AppState, a: &Args<'_>) -> R<ToolResult> {
                 .doc
                 .all_faces_of(&objs)
                 .into_iter()
-                .filter(|f| {
-                    state.doc.face_side(*f).is_some_and(|s| !hp_app::foliage::is_tool_material(&s.material))
-                })
+                .filter(|f| state.doc.face_side(*f).is_some_and(|s| !hp_app::foliage::is_tool_material(&s.material)))
                 .collect()
         }
         None => state.doc.trim_faces(&state.doc.selected_faces()),
@@ -2123,7 +2121,11 @@ mod tests {
         let id = block["solid_ids"][0].as_u64().unwrap();
         let dry = ok(&mut t, "add_trims", json!({ "solid_ids": [id], "dry_run": true }));
         assert_eq!(dry["boards"], 12, "two vertical edges on each of four walls, four corner posts");
-        let made = ok(&mut t, "add_trims", json!({ "solid_ids": [id], "width": 6, "thickness": 1, "top": true, "material": "wood/woodtrim001" }));
+        let made = ok(
+            &mut t,
+            "add_trims",
+            json!({ "solid_ids": [id], "width": 6, "thickness": 1, "top": true, "material": "wood/woodtrim001" }),
+        );
         assert_eq!(made["solid_ids"].as_array().unwrap().len(), 16, "and a top board per wall");
         assert_eq!(t.doc.undo_label(), Some("MCP: add_trims"));
         err(&mut t, "add_trims", json!({ "faces": [] }));

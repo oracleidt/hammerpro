@@ -246,7 +246,8 @@ fn a_click_on_the_gizmo_selects_the_object_behind_it() {
         .into_iter()
         .flat_map(|axis| [0.5, 0.7, 0.9].map(|f| scr(&v, g.center + axis * g.size * f)))
         .find(|p| {
-            g.hit(&v, *p, GizmoMode::Move).is_some() && front(&state, *p).is_some_and(|o| !o.is_empty() && o != vec![WALL])
+            g.hit(&v, *p, GizmoMode::Move).is_some()
+                && front(&state, *p).is_some_and(|o| !o.is_empty() && o != vec![WALL])
         })
         .expect("a gizmo arm in front of another object");
     tool.handle_event(&mut state, &v, PointerEvent::Click(behind), Modifiers::NONE);

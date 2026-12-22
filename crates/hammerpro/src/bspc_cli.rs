@@ -567,6 +567,7 @@ pub(crate) fn parse_bspc_args(args: &[String]) -> Result<BspcArgs, String> {
                     Some((number(i, arg)? as usize).clamp(1, crate::bspc_optimize::OCCLUDER_LIMIT));
                 i += 1;
             }
+            "-mergenolod" => a.optimize.merge_no_lod = true,
             "-mergemax" => {
                 a.optimize.merge_max =
                     Some((number(i, arg)? as usize).clamp(1, crate::bspc_optimize::MERGE_MODELS_LIMIT));
@@ -1196,7 +1197,7 @@ fn optimize_map(
         &dir,
         &stem,
         &facts,
-        o.merge_max.unwrap_or(crate::bspc_optimize::MERGE_MAX_MODELS),
+        (o.merge_max.unwrap_or(crate::bspc_optimize::MERGE_MAX_MODELS), !o.merge_no_lod),
         &say,
     );
     for e in r.failed.iter().take(8) {
@@ -1302,6 +1303,7 @@ pub(crate) fn parse_rad_args(args: &[String]) -> Result<RadArgs, String> {
             "-nostylebounce" => opts.no_style_bounce = true,
             "-buildcubemaps" => opts.cubemaps = Some(true),
             "-propalpha" => opts.props.sun_alpha = true,
+            "-propsinwalls" => opts.props.ignore_walls = true,
             "-cubemapsize" => {
                 let v = next().ok_or_else(|| "expected a size in pixels after '-cubemapsize'".to_owned())?;
                 opts.cubemap_size = Some(v.clamp(16, 1024));
@@ -2152,14 +2154,17 @@ mod tests {
         assert!(a.mount.mount_addons && !a.mount.mount_workshop && !a.mount.mount_downloads);
         assert!(parse_bspc_args(&args("-wsaddons map")).expect("parsed").mount.mount_workshop);
         let rad =
-            parse_rad_args(&args("-both -propalpha -cubemapsize 256 -lightmapformat rgbeastyle3 map")).expect("parsed");
+            parse_rad_args(&args("-both -propalpha -propsinwalls -cubemapsize 256 -lightmapformat rgbeastyle3 map"))
+                .expect("parsed");
         assert!(rad.opts.props.sun_alpha);
+        assert!(rad.opts.props.ignore_walls);
         assert_eq!(rad.opts.cubemap_size, Some(256));
         assert!(rad.opts.lightmap_alpha, "rgbeastyle3 writes the sun alpha of the lightmaps");
         assert!(!rad.notes.iter().any(|n| n.contains("-lightmapformat")), "{:?}", rad.notes);
         let other = parse_rad_args(&args("-both -lightmapformat rgbea map")).expect("parsed");
         assert!(!other.opts.lightmap_alpha && other.notes.iter().any(|n| n.contains("-lightmapformat rgbea")));
-        let merged = parse_bspc_args(&args("-mergestaticprops -mergemax 400 map")).expect("parsed");
+        let merged = parse_bspc_args(&args("-mergestaticprops -mergenolod -mergemax 400 map")).expect("parsed");
+        assert!(merged.optimize.merge_no_lod);
         assert_eq!(merged.optimize.merge_max, Some(400));
         assert_eq!(parse_bspc_args(&args("-mergemax 99999 map")).expect("parsed").optimize.merge_max, Some(1024));
         let a = parse_bspc_args(&args("-mount_appid 240 -mount_appid 440,220 map")).expect("parsed");

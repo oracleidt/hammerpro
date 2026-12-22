@@ -176,8 +176,12 @@ pub(crate) fn project_decal_layers(
                 let touches = inside_polygon(center, &face.vertices, n) || {
                     let (s, t) = decal_basis(n);
                     let (hw, hh) = (size.x * 0.5, size.y * 0.5);
-                    let quad =
-                        vec![center - s * hw - t * hh, center + s * hw - t * hh, center + s * hw + t * hh, center - s * hw + t * hh];
+                    let quad = vec![
+                        center - s * hw - t * hh,
+                        center + s * hw - t * hh,
+                        center + s * hw + t * hh,
+                        center - s * hw + t * hh,
+                    ];
                     !clip_polygon(quad, &face.vertices, n).is_empty()
                 };
                 if touches {
@@ -429,7 +433,8 @@ mod tests {
         let doc = doc();
         let off = project_decal(&doc, DVec3::new(0.0, 255.0 + 2.0, 64.0), DVec2::splat(32.0), 1.0);
         assert!(off.is_some_and(|m| (m.normal + DVec3::Y).length() < 1e-9), "a decal one or two units inside the wall");
-        let edge = project_decal(&doc, DVec3::new(262.0, 0.0, 2.0), DVec2::splat(32.0), 1.0).expect("half on the floor");
+        let edge =
+            project_decal(&doc, DVec3::new(262.0, 0.0, 2.0), DVec2::splat(32.0), 1.0).expect("half on the floor");
         let max_x = edge.polygons[0].iter().map(|(p, _)| p.x).fold(f64::MIN, f64::max);
         assert!((max_x - 256.0).abs() < 1e-9, "only the part over the floor is drawn: {max_x}");
     }

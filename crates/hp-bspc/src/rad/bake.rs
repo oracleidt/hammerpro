@@ -763,9 +763,9 @@ impl Ctx<'_> {
         samples
             .iter()
             .map(|s| {
-                let Some(sp) = s else { return super::output::sun_texel(toward, 0.0) };
+                let Some(sp) = s else { return super::output::NO_SUN };
                 if sp.normals[0].dot(toward) <= 0.0 {
-                    return super::output::sun_texel(toward, 0.0);
+                    return super::output::NO_SUN;
                 }
                 let mut seen = 0.0f32;
                 for k in 0..count {
@@ -775,7 +775,7 @@ impl Ctx<'_> {
                     }
                     seen += self.sees_sky(sp.pos, dir);
                 }
-                super::output::sun_texel(toward, seen / count as f32)
+                super::output::sun_texel(seen / count as f32, f.bump)
             })
             .collect()
     }

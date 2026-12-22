@@ -161,6 +161,7 @@ impl Background {
             dry_run: false,
             snapshot_ms,
             launch_flags: Vec::new(),
+            unchecked: crate::mapassets::unchecked_entries(state),
         };
         let (tx, rx) = mpsc::channel();
         let repaint = ctx.clone();

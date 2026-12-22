@@ -78,6 +78,23 @@ Un fichier de définitions est un fichier `.txt` qui contient un ou plusieurs ty
 - `grid`, `origin` et `id` ne sont jamais écrits sur les entités.
 - Un type sans entrée utilisable (pas de poids positif, ou pas de `classname`) est ignoré. Les problèmes trouvés sont comptés dans **{0} problèmes dans les définitions (voir la console)** et détaillés dans la console.
 
+### Créer et modifier des types dans l'éditeur
+
+**Modifier les types...** dans la barre d'options, ou **Outils > Types sprinkle...**, ouvre la fenêtre **Types sprinkle**. La liste à gauche contient tous les types trouvés, **Nouveau type** en commence un vide.
+
+| Contrôle | Effet |
+| --- | --- |
+| **Nom**, **Classe**, **Grille** | Nom dans la liste **Type :**, classe des entités (`prop_static` pour un nouveau type), taille d'une case. |
+| **Ajouter les props sélectionnés** | Ajoute le modèle et la skin de chaque prop sélectionné. |
+| **Ajouter le modèle actuel** | Ajoute le modèle choisi dans le navigateur de modèles. Les modèles se glissent aussi du navigateur sur la liste. |
+| Nombre | Poids de l'entrée ; la part à côté est sa chance de sortir. |
+| **Clés** | Clés en plus d'une entrée, par exemple `skin` ou `modelscale`. |
+| **Clés de toutes les entités** | Clés que reçoivent toutes les entités. |
+| **Enregistrer** | Écrit le type dans `%APPDATA%\HammerPro\sprinkle` et en fait le type actuel. |
+| **Supprimer le type** | Demande un second clic. Seuls vos propres types peuvent être supprimés. |
+
+Un type du jeu ou de Hammer++ n'est jamais modifié sur place : l'enregistrer crée votre propre copie, qui passe devant l'original du même nom. Le fichier d'avant chaque enregistrement est gardé à côté en `.txt.bak`.
+
 ### Où les définitions sont lues
 
 | Emplacement | Remarques |
@@ -94,7 +111,7 @@ Seuls les fichiers `.txt` sont lus, sans les sous-dossiers, jusqu'à 1 Mo par fi
 
 - Utilisez **Écraser** avec une densité faible pour éclaircir et remélanger une zone en un seul passage.
 - Pour de l'herbe sur une pente, cochez **Aligner sur la normale** et mettez un petit **Décalage Z :** négatif pour que la base ne flotte pas.
-- Les assistants IA peuvent répandre des entités par MCP avec l'outil `sprinkle` (éléments pondérés, nombre, espacement, lacet aléatoire, alignement, pente maximale), et lire ou changer les options de l'outil avec `get_tool_options` / `set_tool_options` (outil `sprinkle`). Voir la [référence des outils MCP](../../MCP.md) (en anglais).
+- Les assistants IA peuvent répandre des entités par MCP avec l'outil `sprinkle` (éléments pondérés, nombre, espacement, lacet aléatoire, alignement, pente maximale), et lire ou changer les options de l'outil avec `get_tool_options` / `set_tool_options` (outil `sprinkle`). `list_sprinkle_types` et `edit_sprinkle_type` lisent et créent des types. Voir la [référence des outils MCP](../../MCP.md) (en anglais).
 
 ## FAQ
 

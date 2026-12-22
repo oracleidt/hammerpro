@@ -103,6 +103,7 @@ impl Buf {
 }
 
 pub const MAX_MAP_VERTS: usize = hp_bsp::limits::VERTEXES.max_usize();
+pub const SOURCE2013_DISPLACEMENTS: usize = 32_768;
 pub const MAX_MAP_PRIMITIVES: usize = hp_bsp::limits::PRIMITIVES.max_usize();
 pub const MAX_MAP_PRIMINDICES: usize = hp_bsp::limits::PRIMINDICES.max_usize();
 
@@ -1257,7 +1258,10 @@ impl Lumps {
             (lim::TEXDATA, data_count as usize),
         ];
         for (limit, used) in limits {
-            let (name, max) = (limit.valve, limit.max_usize_in(self.format.limits));
+            let (name, mut max) = (limit.valve, limit.max_usize_in(self.format.limits));
+            if limit == lim::DISPINFO && self.format.branch == hp_bsp::Branch::Source2013 {
+                max = SOURCE2013_DISPLACEMENTS;
+            }
             if used > max {
                 self.errors.push(format!("Error! {name} exceeded: {used} of {max}"));
             }

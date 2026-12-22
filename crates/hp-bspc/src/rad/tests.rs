@@ -1096,11 +1096,13 @@ fn rgbeastyle3_writes_the_sun_visibility_after_the_colors_of_each_style() {
     for hdr in [false, true] {
         let (lit, lit_color) = sun_alpha_at(&alpha, DVec3::new(-80.0, 0.0, 0.0), hdr).expect("lit floor");
         let (shade, _) = sun_alpha_at(&alpha, DVec3::new(80.0, 0.0, 0.0), hdr).expect("shadow");
-        assert!(lit[3] > 240, "the sun reaches the open floor: {lit:?}");
-        assert!(shade[3] < 15, "the pillar shades the floor behind it: {shade:?}");
-        let toward = DVec3::new(-1.0, 0.0, 1.0).normalize();
-        let dir = DVec3::new(f64::from(lit[0]), f64::from(lit[1]), f64::from(lit[2])) / 127.5 - DVec3::ONE;
-        assert!(dir.normalize().dot(toward) > 0.98, "the first bytes point at the sun: {dir}");
+        assert!(lit[0] > 240, "the sun reaches the open floor: {lit:?}");
+        assert!(shade[0] < 15, "the pillar shades the floor behind it: {shade:?}");
+        assert_eq!(
+            (&lit[1..], &shade[1..]),
+            (&[0u8; 3][..], &[0u8; 3][..]),
+            "the bump bytes of a flat face stay empty"
+        );
         let reference = luxel_at(&plain, DVec3::new(-80.0, 0.0, 0.0), DVec3::Z, hdr).expect("plain");
         assert!((lit_color - reference).length() < reference.length() * 0.02 + 0.5, "the colours stay where they were");
     }

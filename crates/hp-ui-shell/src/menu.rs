@@ -158,7 +158,9 @@ fn hammer_order(group: MenuGroup) -> &'static [Action] {
         ],
         MenuGroup::ViewNav => &[A::Center2dOnSelection, A::Center3dOnSelection, A::MaximizeView, A::ToggleFullscreen],
         MenuGroup::ViewZoom => &[A::Zoom2dIn, A::Zoom2dOut, A::FarPlaneCloser, A::FarPlaneFarther, A::ResetViewSplits],
-        MenuGroup::MapGrid => &[A::ToggleSnap, A::ToggleGrid, A::ToggleGrid3d, A::ToggleOffGrid, A::GridSmaller, A::GridLarger],
+        MenuGroup::MapGrid => {
+            &[A::ToggleSnap, A::ToggleGrid, A::ToggleGrid3d, A::ToggleOffGrid, A::GridSmaller, A::GridLarger]
+        }
         MenuGroup::MapInfo => &[
             A::CheckProblems,
             A::ShowOptimize,
@@ -219,9 +221,11 @@ fn hammer_order(group: MenuGroup) -> &'static [Action] {
             &[A::GenerateTerrain, A::DispTileSelection, A::MeshToDisp, A::DispConformMesh, A::DispToMesh]
         }
         MenuGroup::ToolsRoads => &[A::RoadEdit, A::RoadsideEdit, A::RoadSidewalk, A::RoadCurb, A::RoadTerrain],
-        MenuGroup::ToolsTextures => &[A::ReplaceTextures, A::ToggleTextureLock, A::ToggleTextureScaleLock],
+        MenuGroup::ToolsTextures => {
+            &[A::BrowseTextures, A::ReplaceTextures, A::ToggleTextureLock, A::ToggleTextureScaleLock]
+        }
         MenuGroup::ToolsPlacement => &[A::CreatePrefab, A::InsertOriginalPrefab],
-        MenuGroup::ToolsScatter => &[A::PhysicsPlacement, A::ScatterByMaterial],
+        MenuGroup::ToolsScatter => &[A::PhysicsPlacement, A::SprinkleTypes, A::ScatterByMaterial],
         MenuGroup::ToolsProps => &[A::BrushesToProp, A::PropToBrushes, A::CombineProps, A::PropperOptions],
         MenuGroup::ToolsPaths => &[A::PathInsertPoint, A::PathRemovePoint, A::GenerateNavMesh],
         MenuGroup::ToolsContent => {

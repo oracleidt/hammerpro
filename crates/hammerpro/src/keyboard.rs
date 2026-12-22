@@ -355,9 +355,8 @@ impl KeyRouter {
                         Event::Paste(text) => Some(text.clone()),
                         _ => None,
                     });
-                    let (mut camera, mut rest): (Vec<Event>, Vec<Event>) = std::mem::take(&mut i.events)
-                        .into_iter()
-                        .partition(camera_key);
+                    let (mut camera, mut rest): (Vec<Event>, Vec<Event>) =
+                        std::mem::take(&mut i.events).into_iter().partition(camera_key);
                     let actions = state.keys.take_triggered_where(&mut rest, works_while_flying);
                     rest.append(&mut camera);
                     i.events = rest;

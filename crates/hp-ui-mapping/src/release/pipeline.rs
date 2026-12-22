@@ -559,6 +559,7 @@ fn compile(ctx: &Ctx<'_>, prep: &crate::compile::PrepInput, graph: &DependencyGr
         roots: Vec::new(),
         cache_dir: prep.cache_dir.clone(),
         content_dir: prep.content_dir.clone(),
+        unchecked: prep.unchecked.clone(),
     };
     for n in &graph.nodes {
         if n.kind == DepKind::Material

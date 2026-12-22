@@ -336,6 +336,7 @@ fn compile_one(
         roots: snapshot::pack_roots(&map),
         cache_dir: Settings::cache_dir().join("pack"),
         content_dir: Settings::cache_dir().join("compile_content"),
+        unchecked: crate::mapassets::unchecked_of_map(vmf),
     });
     let (mut plan, workdir) = match out.result {
         Ok(p) => p,

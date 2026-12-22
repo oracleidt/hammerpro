@@ -122,8 +122,8 @@ pub fn compute(job: PullJob) -> Result<Outcome, String> {
             let is_prop = |n: &str| n.starts_with(super::source::PROP_OBJECT);
             let disp_part = sub_model(&source, |n| is_disp(n));
             let brush_part = sub_model(&source, |n| !is_disp(n) && !is_prop(n));
-            let disp = (!faces.is_empty() || !disp_part.triangles.is_empty())
-                .then(|| Box::new(disp::plan(&disp_part, faces)));
+            let disp =
+                (!faces.is_empty() || !disp_part.triangles.is_empty()).then(|| Box::new(disp::plan(&disp_part, faces)));
             let brushes = if brush_part.triangles.is_empty() {
                 None
             } else {
@@ -476,7 +476,8 @@ mod tests {
         };
         let report = super::super::send(&mut state, &opts).expect("send");
         assert_eq!(report.kind, "mixed");
-        let Some(BlenderTarget::Mixed { solids, faces, .. }) = state.runtime.blender.link.as_ref().map(|l| l.target.clone())
+        let Some(BlenderTarget::Mixed { solids, faces, .. }) =
+            state.runtime.blender.link.as_ref().map(|l| l.target.clone())
         else {
             panic!("a mixed link")
         };
@@ -487,12 +488,12 @@ mod tests {
         let report = apply(&mut state, outcome).expect("apply");
         assert_eq!(report.kind, "mixed");
         let after = state.doc.scene().solid(boxes[0]).and_then(|n| n.disp_mesh(0)).map(|m| m.positions.clone());
-        assert!(before.is_some() && before.as_ref().map(Vec::len) == after.as_ref().map(Vec::len), "the displacement stays");
+        assert!(
+            before.is_some() && before.as_ref().map(Vec::len) == after.as_ref().map(Vec::len),
+            "the displacement stays"
+        );
         assert!(state.doc.scene().solid(boxes[1]).is_none(), "the brush comes back rebuilt from the file");
-        assert!(matches!(
-            state.runtime.blender.link.as_ref().map(|l| &l.target),
-            Some(BlenderTarget::Mixed { .. })
-        ));
+        assert!(matches!(state.runtime.blender.link.as_ref().map(|l| &l.target), Some(BlenderTarget::Mixed { .. })));
         let _ = std::fs::remove_dir_all(&work);
     }
 

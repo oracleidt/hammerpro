@@ -297,8 +297,14 @@ impl Package for Lab {
             Action::PhysicsPlacement => {
                 if app.require_selection() {
                     let objs = app.selected();
-                    let result =
-                        super::mcp::mesh_drop(&mut app.state, &objs, glam::DVec3::NEG_Z, true, "Physics placement", false);
+                    let result = super::mcp::mesh_drop(
+                        &mut app.state,
+                        &objs,
+                        glam::DVec3::NEG_Z,
+                        true,
+                        "Physics placement",
+                        false,
+                    );
                     if let Some(0) = app.report(Action::PhysicsPlacement, result) {
                         app.state.notify(Severity::Info, t!("lab.physplace.nothing"));
                     }

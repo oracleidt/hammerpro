@@ -2,6 +2,7 @@ mod alpha;
 #[cfg(test)]
 mod box_tests;
 mod model;
+pub(crate) mod walls;
 
 use ahash::AHashMap as HashMap;
 
@@ -90,6 +91,7 @@ pub struct PropOptions {
     pub sample_scale: f32,
     pub sky_sample_scale: f32,
     pub sun_alpha: bool,
+    pub ignore_walls: bool,
 }
 
 impl Default for PropOptions {
@@ -105,6 +107,7 @@ impl Default for PropOptions {
             sample_scale: 1.0,
             sky_sample_scale: 1.0,
             sun_alpha: false,
+            ignore_walls: false,
         }
     }
 }
@@ -339,6 +342,31 @@ impl Occluders {
             return 1.0;
         }
         1.0 - self.alpha_coverage(shadow, from, dir, sky, skip)
+    }
+
+    pub(crate) fn inside_other(&self, shadow: &Bvh, pos: Vec3A, own: u32) -> bool {
+        let mut common: Option<Vec<u32>> = None;
+        for dir in [Vec3A::new(0.02, 0.03, 1.0), Vec3A::new(1.0, 0.05, -0.04), Vec3A::new(-0.45, -0.9, 0.06)] {
+            let mut crossings: Vec<(u32, u32)> = Vec::new();
+            shadow.each_hit_in(CLASS_PROP | CLASS_ALPHA, pos, dir.normalize(), MAX_TRACE, |h| {
+                let p = self.prop_of(h.payload);
+                match crossings.iter_mut().find(|c| c.0 == p) {
+                    Some(c) => c.1 += 1,
+                    None => crossings.push((p, 1)),
+                }
+                true
+            });
+            let odd = |p: u32| crossings.iter().any(|c| c.0 == p && c.1 % 2 == 1);
+            let next: Vec<u32> = match &common {
+                Some(c) => c.iter().copied().filter(|p| odd(*p)).collect(),
+                None => crossings.iter().filter(|c| c.0 != own && c.1 % 2 == 1).map(|c| c.0).collect(),
+            };
+            if next.is_empty() {
+                return false;
+            }
+            common = Some(next);
+        }
+        true
     }
 
     pub(crate) fn inside_prop(&self, shadow: &Bvh, pos: Vec3A, normal: Vec3A) -> bool {
@@ -1054,11 +1082,17 @@ fn light_prop(
         let ignore = prop.flags & IGNORE_NORMALS != 0;
         let m = angle_matrix(prop.angles);
         let head = ctx.map.models.first().map_or(-1, |m| m.head);
-        let in_solid = |p: Vec3A| {
+        let in_leaf = |p: Vec3A| {
             ctx.map
                 .point_leaf(head, p.as_dvec3())
                 .and_then(|l| ctx.map.leafs.get(l))
                 .is_some_and(|l| l.contents as u32 & crate::materials::contents::SOLID != 0)
+        };
+        let in_solid = |p: Vec3A| {
+            in_leaf(p)
+                || opts.ignore_walls
+                    && (walls::in_brush(ctx.map, p.as_dvec3(), 0.0)
+                        || opts.shadows && ctx.props.inside_other(ctx.shadow, p, pi as u32))
         };
         let (mut lo, mut hi) = (Vec3A::splat(f32::INFINITY), Vec3A::splat(f32::NEG_INFINITY));
         for v in studio.models.iter().flat_map(|sub| &sub.meshes).flat_map(|mesh| &mesh.vertices) {
@@ -1226,6 +1260,18 @@ fn light_prop(
             let lit = colors.len() - bad.len();
             if !bad.is_empty() && (prop.flags & USE_LIGHTING_ORIGIN != 0 || lit > 0) {
                 for (k, bpos, bnormal) in &bad {
+                    if opts.ignore_walls {
+                        let near = verts
+                            .iter()
+                            .enumerate()
+                            .filter(|(i, _)| colors[*i].2)
+                            .map(|(i, (p, n))| (p.distance_squared(*bpos) * (1.0 + 8.0 * (1.0 - n.dot(*bnormal))), i))
+                            .min_by(|a, b| a.0.total_cmp(&b.0));
+                        if let Some((_, i)) = near {
+                            colors[*k].0 = colors[i].0.clone();
+                            continue;
+                        }
+                    }
                     let mut best = if prop.flags & USE_LIGHTING_ORIGIN != 0 {
                         prop.lighting_origin
                     } else {
