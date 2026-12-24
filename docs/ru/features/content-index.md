@@ -1,4 +1,4 @@
-[English](../../en/features/content-index.md) | [Français](../../fr/features/content-index.md)
+[English](../../en/features/content-index.md) | [Français](../../fr/features/content-index.md) | [简体中文](../../zh/features/content-index.md)
 
 [Документация](../README.md) > Возможности > Индексирование и сканирование контента | [Французский](../../fr/features/content-index.md) | [Русский](../../ru/features/content-index.md)
 

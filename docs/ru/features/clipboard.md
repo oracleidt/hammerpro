@@ -1,4 +1,4 @@
-[English](../../en/features/clipboard.md) | [Français](../../fr/features/clipboard.md)
+[English](../../en/features/clipboard.md) | [Français](../../fr/features/clipboard.md) | [简体中文](../../zh/features/clipboard.md)
 
 [Документация](../README.md) > Возможности > Буфер обмена | [Французский](../../fr/features/clipboard.md) | [Русский](../../ru/features/clipboard.md)
 

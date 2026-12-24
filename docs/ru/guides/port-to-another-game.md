@@ -1,4 +1,4 @@
-[English](../../en/guides/port-to-another-game.md) | [Français](../../fr/guides/port-to-another-game.md)
+[English](../../en/guides/port-to-another-game.md) | [Français](../../fr/guides/port-to-another-game.md) | [简体中文](../../zh/guides/port-to-another-game.md)
 
 [Документация](../README.md) > Руководства > Портировать карту в другую игру | [Французский](../../fr/guides/port-to-another-game.md) | [Русский](../../ru/guides/port-to-another-game.md)
 

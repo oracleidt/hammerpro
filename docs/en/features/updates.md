@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Features > Updates | [Français](../../fr/features/updates.md) | [Русский](../../ru/features/updates.md)
+[Documentation](../README.md) > Features > Updates | [Français](../../fr/features/updates.md) | [Русский](../../ru/features/updates.md) | [简体中文](../../zh/features/updates.md)
 
 # Updates
 

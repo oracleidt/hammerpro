@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Grilles | [English](../../en/features/grids.md) | [Русский](../../ru/features/grids.md)
+[Documentation](../README.md) > Fonctionnalités > Grilles | [English](../../en/features/grids.md) | [Русский](../../ru/features/grids.md) | [简体中文](../../zh/features/grids.md)
 
 # Grilles
 

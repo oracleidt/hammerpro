@@ -120,12 +120,28 @@ impl Tasks {
         if self.store.is_none() {
             return false;
         }
-        ui.collapsing(tr("Safety snapshots", "Snapshots de sécurité", "Резервные снимки"), |ui| {
-            ui.label(tr("Compressed local snapshots every 10 minutes. Only the latest 10 are kept. A safety snapshot is saved before restoring.", "Snapshots locaux compressés toutes les 10 minutes. Les 10 derniers sont conservés. Une copie de sécurité est créée avant restauration.", "Сжатые локальные снимки каждые 10 минут. Хранятся только последние 10. Перед восстановлением сохраняется резервная копия."));
+        ui.collapsing(tr("Safety snapshots", "Snapshots de sécurité", "Резервные снимки", "安全快照"), |ui| {
+            ui.label(tr(
+                "Compressed local snapshots every 10 minutes. Only the latest 10 are kept. A safety snapshot is saved before restoring.",
+                "Snapshots locaux compressés toutes les 10 minutes. Les 10 derniers sont conservés. Une copie de sécurité est créée avant restauration.",
+                "Сжатые локальные снимки каждые 10 минут. Хранятся только последние 10. Перед восстановлением сохраняется резервная копия.",
+                "每 10 分钟自动保存一份压缩的本地快照，最多保留最近 10 份。恢复前会自动创建安全备份。",
+            ));
             let bytes: u64 = self.rows.iter().map(|row| row.bytes).sum();
             ui.label(format!("{} / 10 | {:.1} KiB", self.rows.len(), bytes as f64 / 1024.0));
             if self.busy() { hp_app::widgets::spinner(ui); }
-            if ui.add_enabled(!self.busy() && ready, egui::Button::new(tr("Save snapshot now", "Créer un snapshot maintenant", "Создать снимок сейчас"))).clicked() {
+            if ui
+                .add_enabled(
+                    !self.busy() && ready,
+                    egui::Button::new(tr(
+                        "Save snapshot now",
+                        "Créer un snapshot maintenant",
+                        "Создать снимок сейчас",
+                        "立即保存快照",
+                    )),
+                )
+                .clicked()
+            {
                 save = true;
             }
             for row in self.rows.clone() {
@@ -133,19 +149,51 @@ impl Tasks {
                 ui.group(|ui| {
                     ui.label(format!("{} | {}", row.session, when));
                     ui.horizontal(|ui| {
-                        ui.label(format!("{} {} | {:.1} KiB", tr("Revision", "Révision", "Версия"), row.revision, row.bytes as f64 / 1024.0));
-                        if ui.add_enabled(!self.busy(), egui::Button::new(tr("Restore", "Restaurer", "Восстановить"))).clicked() { self.restore = Some(row.clone()); }
+                        ui.label(format!(
+                            "{} {} | {:.1} KiB",
+                            tr("Revision", "Révision", "Версия", "修订版本"),
+                            row.revision,
+                            row.bytes as f64 / 1024.0
+                        ));
+                        if ui
+                            .add_enabled(
+                                !self.busy(),
+                                egui::Button::new(tr("Restore", "Restaurer", "Восстановить", "恢复")),
+                            )
+                            .clicked()
+                        {
+                            self.restore = Some(row.clone());
+                        }
                     });
                 });
             }
             if let Some(row) = self.restore.clone() {
-                ui.colored_label(hp_app::theme::warning(), tr("Replace the shared map for every participant? Current state will be backed up first.", "Remplacer la map partagée pour tous les participants ? L'état courant sera sauvegardé avant.", "Заменить общую карту для всех участников? Сначала сохранится текущее состояние."));
+                ui.colored_label(
+                    hp_app::theme::warning(),
+                    tr(
+                        "Replace the shared map for every participant? Current state will be backed up first.",
+                        "Remplacer la map partagée pour tous les participants ? L'état courant sera sauvegardé avant.",
+                        "Заменить общую карту для всех участников? Сначала сохранится текущее состояние.",
+                        "要为所有参与者替换当前共享地图吗？恢复前会先备份当前状态。",
+                    ),
+                );
                 ui.horizontal(|ui| {
-                    if ui.add_enabled(!self.busy(), egui::Button::new(tr("Confirm restore", "Confirmer la restauration", "Подтвердить восстановление"))).clicked() {
+                    if ui
+                        .add_enabled(
+                            !self.busy(),
+                            egui::Button::new(tr(
+                                "Confirm restore",
+                                "Confirmer la restauration",
+                                "Подтвердить восстановление",
+                                "确认恢复",
+                            )),
+                        )
+                        .clicked()
+                    {
                         if let Some(store) = self.store.clone() { self.spawn(move || Ok(Finished::Loaded(store.load(&row.filename)?))); }
                         self.restore = None;
                     }
-                    if ui.button(tr("Cancel", "Annuler", "Отмена")).clicked() { self.restore = None; }
+                    if ui.button(tr("Cancel", "Annuler", "Отмена", "取消")).clicked() { self.restore = None; }
                 });
             }
             if let Some(error) = &self.error { ui.colored_label(hp_app::theme::error(), error); }

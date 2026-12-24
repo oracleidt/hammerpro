@@ -1,4 +1,4 @@
-[English](../../en/features/transform-align.md) | [Français](../../fr/features/transform-align.md)
+[English](../../en/features/transform-align.md) | [Français](../../fr/features/transform-align.md) | [简体中文](../../zh/features/transform-align.md)
 
 [Документация](../README.md) > Возможности > Преобразование и выравнивание | [Французский](../../fr/features/transform-align.md) | [Русский](../../ru/features/transform-align.md)
 

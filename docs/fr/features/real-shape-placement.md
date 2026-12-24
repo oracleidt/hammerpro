@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Placement sur les formes réelles | [English](../../en/features/real-shape-placement.md) | [Русский](../../ru/features/real-shape-placement.md)
+[Documentation](../README.md) > Fonctionnalités > Placement sur les formes réelles | [English](../../en/features/real-shape-placement.md) | [Русский](../../ru/features/real-shape-placement.md) | [简体中文](../../zh/features/real-shape-placement.md)
 
 # Placement sur les formes réelles
 

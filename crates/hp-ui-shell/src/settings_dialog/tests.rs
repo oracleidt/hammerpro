@@ -74,6 +74,11 @@ fn finding_a_setting_lists_its_pages() {
     assert!(found.iter().any(|(t, _)| *t == SettingsTab::Compile), "{found:?}");
     let found = d.search_pages("vertical sync");
     assert!(found.iter().any(|(t, _)| *t == SettingsTab::Package("render")), "English names work too: {found:?}");
+    hp_app::i18n::set_lang(hp_app::i18n::Lang::Zh);
+    let found = d.search_pages("线程");
+    assert!(found.iter().any(|(t, _)| *t == SettingsTab::Compile), "{found:?}");
+    let found = d.search_pages("vertical sync");
+    assert!(found.iter().any(|(t, _)| *t == SettingsTab::Package("render")), "English names work too: {found:?}");
     hp_app::i18n::set_lang(hp_app::i18n::Lang::En);
 }
 

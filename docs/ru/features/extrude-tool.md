@@ -1,4 +1,4 @@
-[English](../../en/features/extrude-tool.md) | [Français](../../fr/features/extrude-tool.md)
+[English](../../en/features/extrude-tool.md) | [Français](../../fr/features/extrude-tool.md) | [简体中文](../../zh/features/extrude-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент «Выдавливание/вырезание» | [Французский](../../fr/features/extrude-tool.md) | [Русский](../../ru/features/extrude-tool.md)
 

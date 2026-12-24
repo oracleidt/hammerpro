@@ -1,4 +1,4 @@
-[English](../../en/features/lighting-preview.md) | [Français](../../fr/features/lighting-preview.md)
+[English](../../en/features/lighting-preview.md) | [Français](../../fr/features/lighting-preview.md) | [简体中文](../../zh/features/lighting-preview.md)
 
 [Документация](../README.md) > Возможности > Предварительный просмотр освещения | [Французский](../../fr/features/lighting-preview.md) | [Русский](../../ru/features/lighting-preview.md)
 

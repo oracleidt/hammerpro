@@ -1,4 +1,4 @@
-[English](../../en/features/instances.md) | [Français](../../fr/features/instances.md)
+[English](../../en/features/instances.md) | [Français](../../fr/features/instances.md) | [简体中文](../../zh/features/instances.md)
 
 [Документация](../README.md) > Возможности > Экземпляры | [Французский](../../fr/features/instances.md) | [Русский](../../ru/features/instances.md)
 

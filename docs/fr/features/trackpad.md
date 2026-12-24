@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Pavé tactile | [English](../../en/features/trackpad.md) | [Русский](../../ru/features/trackpad.md)
+[Documentation](../README.md) > Fonctionnalités > Pavé tactile | [English](../../en/features/trackpad.md) | [Русский](../../ru/features/trackpad.md) | [简体中文](../../zh/features/trackpad.md)
 
 # Pavé tactile
 

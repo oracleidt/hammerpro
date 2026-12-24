@@ -1,4 +1,4 @@
-[English](../../en/features/path-tool.md) | [Français](../../fr/features/path-tool.md)
+[English](../../en/features/path-tool.md) | [Français](../../fr/features/path-tool.md) | [简体中文](../../zh/features/path-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент «Путь» | [Французский](../../fr/features/path-tool.md) | [Русский](../../ru/features/path-tool.md)
 

@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Dépannage > Lien direct | [English](../../en/troubleshooting/live-link.md) | [Русский](../../ru/troubleshooting/live-link.md)
+[Documentation](../README.md) > Dépannage > Lien direct | [English](../../en/troubleshooting/live-link.md) | [Русский](../../ru/troubleshooting/live-link.md) | [简体中文](../../zh/troubleshooting/live-link.md)
 
 # Dépannage du lien direct
 

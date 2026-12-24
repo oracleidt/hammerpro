@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Mises à jour | [English](../../en/features/updates.md) | [Русский](../../ru/features/updates.md)
+[Documentation](../README.md) > Fonctionnalités > Mises à jour | [English](../../en/features/updates.md) | [Русский](../../ru/features/updates.md) | [简体中文](../../zh/features/updates.md)
 
 # Mises à jour
 

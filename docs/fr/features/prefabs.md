@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Prefabs | [English](../../en/features/prefabs.md) | [Русский](../../ru/features/prefabs.md)
+[Documentation](../README.md) > Fonctionnalités > Prefabs | [English](../../en/features/prefabs.md) | [Русский](../../ru/features/prefabs.md) | [简体中文](../../zh/features/prefabs.md)
 
 # Prefabs
 

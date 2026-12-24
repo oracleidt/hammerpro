@@ -1,4 +1,4 @@
-[English](../../en/features/road-details.md) | [Français](../../fr/features/road-details.md)
+[English](../../en/features/road-details.md) | [Français](../../fr/features/road-details.md) | [简体中文](../../zh/features/road-details.md)
 
 [Документация](../README.md) > Возможности > Детали дороги | [Французский](../../fr/features/road-details.md) | [Русский](../../ru/features/road-details.md)
 

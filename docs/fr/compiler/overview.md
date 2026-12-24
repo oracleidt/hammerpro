@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Compilateur > Vue d'ensemble | [English](../../en/compiler/overview.md) | [Русский](../../ru/compiler/overview.md)
+[Documentation](../README.md) > Compilateur > Vue d'ensemble | [English](../../en/compiler/overview.md) | [Русский](../../ru/compiler/overview.md) | [简体中文](../../zh/compiler/overview.md)
 
 # Le compilateur intégré
 

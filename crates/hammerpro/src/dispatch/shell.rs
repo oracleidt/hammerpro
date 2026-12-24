@@ -400,6 +400,7 @@ pub fn docs_url(lang: hp_app::i18n::Lang) -> String {
         hp_app::i18n::Lang::Fr => "README.fr.md",
         hp_app::i18n::Lang::En => "README.md",
         hp_app::i18n::Lang::Ru => "README.ru.md",
+        hp_app::i18n::Lang::Zh => "README.zh.md",
     };
     format!("{}/blob/HEAD/{file}", hp_ui_shell::help::REPOSITORY_URL)
 }
@@ -447,12 +448,14 @@ mod tests {
         let fr = docs_url(Lang::Fr);
         let en = docs_url(Lang::En);
         let ru = docs_url(Lang::Ru);
+        let zh = docs_url(Lang::Zh);
         assert!(fr.starts_with(hp_ui_shell::help::REPOSITORY_URL), "{fr}");
         assert!(fr.ends_with("/blob/HEAD/README.fr.md"), "{fr}");
         assert!(en.ends_with("/blob/HEAD/README.md"), "{en}");
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(ru.ends_with("/blob/HEAD/README.ru.md"), "{ru}");
-        for url in [&fr, &en, &ru] {
+        assert!(zh.ends_with("/blob/HEAD/README.zh.md"), "{zh}");
+        for url in [&fr, &en, &ru, &zh] {
             let file = url.rsplit('/').next().expect("file name");
             assert!(root.join(file).is_file(), "{file} is missing");
         }

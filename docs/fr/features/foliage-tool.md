@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Fonctionnalités > Outil de végétation | [English](../../en/features/foliage-tool.md) | [Русский](../../ru/features/foliage-tool.md)
+[Documentation](../README.md) > Fonctionnalités > Outil de végétation | [English](../../en/features/foliage-tool.md) | [Русский](../../ru/features/foliage-tool.md) | [简体中文](../../zh/features/foliage-tool.md)
 
 # Outil de végétation
 

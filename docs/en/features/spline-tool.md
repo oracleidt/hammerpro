@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Features > Spline tool | [Français](../../fr/features/spline-tool.md) | [Русский](../../ru/features/spline-tool.md)
+[Documentation](../README.md) > Features > Spline tool | [Français](../../fr/features/spline-tool.md) | [Русский](../../ru/features/spline-tool.md) | [简体中文](../../zh/features/spline-tool.md)
 
 # Spline tool
 

@@ -1,4 +1,4 @@
-[English](../../en/guides/custom-grids-for-stairs.md) | [Français](../../fr/guides/custom-grids-for-stairs.md)
+[English](../../en/guides/custom-grids-for-stairs.md) | [Français](../../fr/guides/custom-grids-for-stairs.md) | [简体中文](../../zh/guides/custom-grids-for-stairs.md)
 
 [Документация](../README.md) > Направляющие > Пользовательские сетки для лестниц | [Французский](../../fr/guides/custom-grids-for-stairs.md) | [Русский](../../ru/guides/custom-grids-for-stairs.md)
 

@@ -167,7 +167,7 @@ fn language_step(ui: &mut Ui, state: &mut AppState) {
         for lang in Lang::ALL {
             let on = current == lang;
             let text = RichText::new(lang.native_name()).size(18.0);
-            let mut b = egui::Button::selectable(on, text).min_size(egui::vec2(170.0, 48.0));
+            let mut b = egui::Button::selectable(on, text).min_size(egui::vec2(150.0, 48.0));
             if on {
                 b = b.stroke(egui::Stroke::new(1.5, hp_app::theme::accent()));
             }

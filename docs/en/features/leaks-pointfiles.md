@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Features > Leaks and pointfiles | [Français](../../fr/features/leaks-pointfiles.md) | [Русский](../../ru/features/leaks-pointfiles.md)
+[Documentation](../README.md) > Features > Leaks and pointfiles | [Français](../../fr/features/leaks-pointfiles.md) | [Русский](../../ru/features/leaks-pointfiles.md) | [简体中文](../../zh/features/leaks-pointfiles.md)
 
 # Leaks and pointfiles
 

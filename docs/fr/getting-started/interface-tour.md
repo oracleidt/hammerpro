@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Prise en main > Tour de l'interface | [English](../../en/getting-started/interface-tour.md) | [Русский](../../ru/getting-started/interface-tour.md)
+[Documentation](../README.md) > Prise en main > Tour de l'interface | [English](../../en/getting-started/interface-tour.md) | [Русский](../../ru/getting-started/interface-tour.md) | [简体中文](../../zh/getting-started/interface-tour.md)
 
 # Tour de l'interface
 

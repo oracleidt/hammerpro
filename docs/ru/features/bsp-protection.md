@@ -1,4 +1,4 @@
-[English](../../en/features/bsp-protection.md) | [Français](../../fr/features/bsp-protection.md)
+[English](../../en/features/bsp-protection.md) | [Français](../../fr/features/bsp-protection.md) | [简体中文](../../zh/features/bsp-protection.md)
 
 [Документация](../README.md) > Возможности > Защитите свой BSP | [Французский](../../fr/features/bsp-protection.md) | [Русский](../../ru/features/bsp-protection.md)
 

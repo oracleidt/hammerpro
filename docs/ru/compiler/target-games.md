@@ -1,4 +1,4 @@
-[English](../../en/compiler/target-games.md) | [Français](../../fr/compiler/target-games.md)
+[English](../../en/compiler/target-games.md) | [Français](../../fr/compiler/target-games.md) | [简体中文](../../zh/compiler/target-games.md)
 
 [Документация](../README.md) > Компилятор > Целевые игры | [Французский](../../fr/compiler/target-games.md) | [Русский](../../ru/compiler/target-games.md)
 

@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Reference > Settings | [Français](../../fr/reference/settings.md) | [Русский](../../ru/reference/settings.md)
+[Documentation](../README.md) > Reference > Settings | [Français](../../fr/reference/settings.md) | [Русский](../../ru/reference/settings.md) | [简体中文](../../zh/reference/settings.md)
 
 # Settings reference
 
@@ -18,7 +18,7 @@ Values in the tables use TOML syntax: `true`, `16.0`, `"Dark"`. Enumerations are
 
 | Key | Default | What it does |
 | --- | --- | --- |
-| `language` | system language | `"En"`, `"Fr"` or `"Ru"`. Interface language. On the first run it comes from the system language. **Settings > General**, or the `--lang` argument for one run. |
+| `language` | system language | `"En"`, `"Fr"`, `"Ru"` or `"Zh"`. Interface language. On the first run it comes from the system language. **Settings > General**, or the `--lang` argument for one run. |
 | `language_chosen` | `false` | Set once the first language choice was made. |
 | `recent_files` | `[]` | The maps of **File > Recent maps**, newest first, 12 at most. **Settings > General > Recent maps** clears it. |
 | `keybindings` | `{}` | Your shortcut changes: action id = shortcut text (`undo = "Ctrl+Alt+Z"`, `""` for no shortcut). Only changed actions are written. Ids are listed in [Actions and keyboard shortcuts](actions-shortcuts.md). **Settings > Keyboard**. |

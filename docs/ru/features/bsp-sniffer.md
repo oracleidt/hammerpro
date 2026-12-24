@@ -1,4 +1,4 @@
-[English](../../en/features/bsp-sniffer.md) | [Français](../../fr/features/bsp-sniffer.md)
+[English](../../en/features/bsp-sniffer.md) | [Français](../../fr/features/bsp-sniffer.md) | [简体中文](../../zh/features/bsp-sniffer.md)
 
 [Документация](../README.md) > Возможности > BSP Sniffer | [Французский](../../fr/features/bsp-sniffer.md) | [Русский](../../ru/features/bsp-sniffer.md)
 

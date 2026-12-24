@@ -51,6 +51,7 @@ impl Controller {
                     "Only the map is shared. Compilers, outputs and game launch stay on each PC.",
                     "Seule la map est partagée. Compilation, fichiers produits et jeu restent sur chaque PC.",
                     "Общая только карта. Компиляция, результаты и запуск игры остаются на каждом ПК.",
+                    "仅共享地图数据。编译器、输出文件与游戏启动均保留在各自电脑本地。",
                 ));
                 ui.separator();
                 if !self.active() {
@@ -68,6 +69,7 @@ impl Controller {
                 let language = match hp_app::i18n::lang() {
                     hp_app::i18n::Lang::Fr => "fr",
                     hp_app::i18n::Lang::Ru => "ru",
+                    hp_app::i18n::Lang::Zh => "zh",
                     _ => "en",
                 };
                 ui.hyperlink_to(
@@ -75,6 +77,7 @@ impl Controller {
                         "Team Mapping documentation and limitations",
                         "Documentation et limites de Team Mapping",
                         "Документация и ограничения Team Mapping",
+                        "Team Mapping 文档与限制说明",
                     ),
                     format!(
                         "https://github.com/oracleidt/hammerpro/blob/master/docs/{language}/features/team-mapping.md"
@@ -87,43 +90,62 @@ impl Controller {
 
     fn setup_ui(&mut self, ui: &mut egui::Ui, state: &mut AppState, tab: u64, persistent: bool, join: &mut bool) {
         ui.horizontal(|ui| {
-            ui.selectable_value(&mut self.joining, false, tr("Host", "Héberger", "Создать"));
-            ui.selectable_value(&mut self.joining, true, tr("Join", "Rejoindre", "Подключиться"));
+            ui.selectable_value(&mut self.joining, false, tr("Host", "Héberger", "Создать", "主持"));
+            ui.selectable_value(&mut self.joining, true, tr("Join", "Rejoindre", "Подключиться", "加入"));
         });
         ui.separator();
         ui.horizontal(|ui| {
             ui.selectable_value(
                 &mut self.connection_mode,
                 hp_collab::ConnectionMode::Relay,
-                tr("Relay (recommended)", "Relais (recommandé)", "Ретрансляция (рекомендуется)"),
+                tr("Relay (recommended)", "Relais (recommandé)", "Ретрансляция (рекомендуется)", "中继连接（推荐）"),
             );
             ui.selectable_value(
                 &mut self.connection_mode,
                 hp_collab::ConnectionMode::Direct,
-                tr("Direct connection", "Connexion directe", "Прямое соединение"),
+                tr("Direct connection", "Connexion directe", "Прямое соединение", "直连"),
             );
         });
         if self.connection_mode == hp_collab::ConnectionMode::Relay {
-            ui.label(tr("No network setup. Participant IPs stay private. A relay may add latency.", "Aucune configuration réseau. Les IP restent privées entre participants. Le relais peut ajouter de la latence.", "Без настройки сети. IP скрыты от участников. Ретранслятор может увеличить задержку."));
+            ui.label(tr(
+                "No network setup. Participant IPs stay private. A relay may add latency.",
+                "Aucune configuration réseau. Les IP restent privées entre participants. Le relais peut ajouter de la latence.",
+                "Без настройки сети. IP скрыты от участников. Ретранслятор может увеличить задержку.",
+                "无需配置网络，参与者 IP 保持私密。中继可能会略微增加延迟。",
+            ));
         } else {
-            ui.colored_label(hp_app::theme::warning(), tr("May reduce latency. Host IP is required and visible to guests. UDP port forwarding may be needed.", "Peut réduire la latence. IP de l'hôte requise et visible aux invités. Une ouverture de port UDP peut être nécessaire.", "Может уменьшить задержку. Нужен IP хоста, видимый гостям. Может потребоваться открытие UDP-порта."));
+            ui.colored_label(
+                hp_app::theme::warning(),
+                tr(
+                    "May reduce latency. Host IP is required and visible to guests. UDP port forwarding may be needed.",
+                    "Peut réduire la latence. IP de l'hôte requise et visible aux invités. Une ouverture de port UDP peut être nécessaire.",
+                    "Может уменьшить задержку. Нужен IP хоста, видимый гостям. Может потребоваться открытие UDP-порта.",
+                    "可降低延迟。需要房主 IP 且访客可见，可能需要配置 UDP 端口转发。",
+                ),
+            );
             if self.joining {
-                ui.label(tr("Host IP:port", "IP:port de l'hôte", "IP:порт хоста"));
+                ui.label(tr("Host IP:port", "IP:port de l'hôte", "IP:порт хоста", "房主 IP:端口"));
                 ui.text_edit_singleline(&mut self.direct_address);
             } else {
-                ui.label(tr("UDP listen port", "Port UDP d'écoute", "Порт UDP"));
+                ui.label(tr("UDP listen port", "Port UDP d'écoute", "Порт UDP", "UDP 监听端口"));
                 if self.port == 0 {
                     self.port = 41840;
                 }
                 ui.add(egui::DragValue::new(&mut self.port).range(1024..=65535));
             }
         }
-        ui.label(tr("Session name (required)", "Nom de session (obligatoire)", "Название сеанса (обязательно)"));
+        ui.label(tr(
+            "Session name (required)",
+            "Nom de session (obligatoire)",
+            "Название сеанса (обязательно)",
+            "会话名称（必填）",
+        ));
         ui.add(egui::TextEdit::singleline(&mut self.session_name).char_limit(48));
         ui.label(tr(
             "Nickname: 1 to 12 ASCII letters, digits, _ or -",
             "Pseudo : 1 à 12 lettres ASCII, chiffres, _ ou -",
             "Имя: от 1 до 12 латинских букв, цифр, _ или -",
+            "昵称：1 到 12 位 ASCII 字母、数字、_ 或 -",
         ));
         ui.add(egui::TextEdit::singleline(&mut self.name).char_limit(12));
         self.name.retain(|character| character.is_ascii_alphanumeric() || matches!(character, '_' | '-'));
@@ -131,9 +153,13 @@ impl Controller {
             "Password (required, 8 characters minimum)",
             "Mot de passe (obligatoire, 8 caractères minimum)",
             "Пароль (обязательно, минимум 8 символов)",
+            "密码（必填，至少 8 个字符）",
         ));
         ui.add(egui::TextEdit::singleline(&mut *self.password).password(!self.show_password).char_limit(256));
-        ui.checkbox(&mut self.show_password, tr("Show password", "Afficher le mot de passe", "Показать пароль"));
+        ui.checkbox(
+            &mut self.show_password,
+            tr("Show password", "Afficher le mot de passe", "Показать пароль", "显示密码"),
+        );
         let valid = hp_collab::protocol::valid_name(&self.name)
             && self.password.len() >= 8
             && !self.session_name.trim().is_empty();
@@ -142,7 +168,7 @@ impl Controller {
             if !maps.iter().any(|map| map.id == self.selected_tab) {
                 self.selected_tab = tab;
             }
-            ui.label(tr("Map to share", "Map à partager", "Карта для совместной работы"));
+            ui.label(tr("Map to share", "Map à partager", "Карта для совместной работы", "要共享的地图"));
             let title = maps.iter().find(|map| map.id == self.selected_tab).map_or("Map", |map| map.title.as_str());
             egui::ComboBox::from_id_salt("shared-map").selected_text(title).show_ui(ui, |ui| {
                 for map in maps {
@@ -153,6 +179,7 @@ impl Controller {
                 "Other open maps stay local. You can switch tabs without leaving the session.",
                 "Les autres maps restent locales. Tu peux changer d'onglet sans quitter la session.",
                 "Другие карты остаются локальными. Переключение вкладок не отключает сеанс.",
+                "其他已打开的地图仍保留在本地，切换标签页不会退出当前会话。",
             ));
             self.policy_ui(ui, state);
             if ui
@@ -162,6 +189,7 @@ impl Controller {
                         "Host selected map",
                         "Héberger la map sélectionnée",
                         "Создать сеанс с выбранной картой",
+                        "主持所选地图",
                     )),
                 )
                 .clicked()
@@ -170,7 +198,7 @@ impl Controller {
             }
         } else {
             ui.separator();
-            ui.label(tr("Invitation code", "Code d'invitation", "Код приглашения"));
+            ui.label(tr("Invitation code", "Code d'invitation", "Код приглашения", "邀请码"));
             ui.add(egui::TextEdit::singleline(&mut *self.invitation_input).password(true).char_limit(2048));
             if ui
                 .add_enabled(
@@ -179,6 +207,7 @@ impl Controller {
                         "Join in a new local tab",
                         "Rejoindre dans un nouvel onglet local",
                         "Присоединиться в новой локальной вкладке",
+                        "在新的本地标签页中加入",
                     )),
                 )
                 .clicked()
@@ -189,13 +218,20 @@ impl Controller {
                 }
             }
         }
-        ui.small(tr("Hammer Pro is free and open source. Public third-party relays avoid recurring hosting costs for the project. Service availability depends on their operator.", "Hammer Pro est gratuit et open source. Les relais publics tiers évitent des frais d'hébergement récurrents pour le projet. Leur disponibilité dépend de leur opérateur.", "Hammer Pro бесплатен и открыт. Публичные сторонние ретрансляторы позволяют избежать регулярных расходов проекта на серверы. Их доступность зависит от оператора."));
+        ui.small(tr(
+            "Hammer Pro is free and open source. Public third-party relays avoid recurring hosting costs for the project. Service availability depends on their operator.",
+            "Hammer Pro est gratuit et open source. Les relais publics tiers évitent des frais d'hébergement récurrents pour le projet. Leur disponibilité dépend de leur opérateur.",
+            "Hammer Pro бесплатен и открыт. Публичные сторонние ретрансляторы позволяют избежать регулярных расходов проекта на серверы. Их доступность зависит от оператора.",
+            "Hammer Pro 免费且开源。使用第三方公共中继可避免项目承担持续服务器费用，其可用性取决于中继运营方。",
+        ));
     }
 
     fn reconnect_ui(&mut self, ui: &mut egui::Ui, state: &mut AppState, tab: u64) {
         ui.heading(&self.session_name);
         if tab != self.bound_tab
-            && ui.button(tr("Return to shared map", "Revenir à la map partagée", "Открыть общую карту")).clicked()
+            && ui
+                .button(tr("Return to shared map", "Revenir à la map partagée", "Открыть общую карту", "返回共享地图"))
+                .clicked()
         {
             self.pending_switch = Some(self.bound_tab);
         }
@@ -253,13 +289,20 @@ impl Controller {
         ui.horizontal(|ui| {
             ui.heading(&self.session_name);
             ui.label(if self.connection_mode == hp_collab::ConnectionMode::Relay {
-                tr("Encrypted relay", "Relais chiffré", "Зашифрованная ретрансляция")
+                tr("Encrypted relay", "Relais chiffré", "Зашифрованная ретрансляция", "加密中继")
             } else {
-                tr("Direct encrypted connection", "Connexion directe chiffrée", "Прямое зашифрованное соединение")
+                tr(
+                    "Direct encrypted connection",
+                    "Connexion directe chiffrée",
+                    "Прямое зашифрованное соединение",
+                    "加密直连",
+                )
             });
         });
         if tab != self.bound_tab
-            && ui.button(tr("Return to shared map", "Revenir à la map partagée", "Открыть общую карту")).clicked()
+            && ui
+                .button(tr("Return to shared map", "Revenir à la map partagée", "Открыть общую карту", "返回共享地图"))
+                .clicked()
         {
             self.pending_switch = Some(self.bound_tab);
         }
@@ -268,7 +311,12 @@ impl Controller {
             && ui
                 .add_enabled(
                     !self.invitation.is_empty(),
-                    egui::Button::new(tr("Copy invitation", "Copier l'invitation", "Копировать приглашение")),
+                    egui::Button::new(tr(
+                        "Copy invitation",
+                        "Copier l'invitation",
+                        "Копировать приглашение",
+                        "复制邀请码",
+                    )),
                 )
                 .clicked()
         {
@@ -288,13 +336,14 @@ impl Controller {
                 .id_salt("team-host-tools")
                 .show(ui, |ui| self.host_ui(ui, state));
         }
-        if ui.button(tr("Leave session", "Quitter la session", "Покинуть сеанс")).clicked() {
+        if ui.button(tr("Leave session", "Quitter la session", "Покинуть сеанс", "离开会话")).clicked()
+        {
             self.stop(state);
         }
     }
 
     fn participants_ui(&mut self, ui: &mut egui::Ui, state: &mut AppState) {
-        ui.heading(tr("Participants", "Participants", "Участники"));
+        ui.heading(tr("Participants", "Participants", "Участники", "参与者"));
         let rows: Vec<Collaborator> = state.runtime.collaboration.participants.clone();
         let following = state.runtime.collaboration.following;
         let mut request = None;
@@ -332,7 +381,7 @@ impl Controller {
                         if own {
                             return;
                         }
-                        if ui.small_button(tr("Teleport", "Téléporter", "Перейти")).clicked() {
+                        if ui.small_button(tr("Teleport", "Téléporter", "Перейти", "传送")).clicked() {
                             request = Some((row.id, CameraMode::Teleport));
                         }
                         let active = following == Some(row.id);
@@ -341,7 +390,7 @@ impl Controller {
                             request = Some((row.id, if active { CameraMode::Stop } else { CameraMode::Follow }));
                         }
                         ui.menu_button(t!("team.more"), |ui| {
-                            if ui.button(tr("Locate", "Repérer", "Найти")).clicked() {
+                            if ui.button(tr("Locate", "Repérer", "Найти", "定位")).clicked() {
                                 request = Some((row.id, CameraMode::Look));
                                 ui.close();
                             }
@@ -354,13 +403,13 @@ impl Controller {
                             }
                             if self.host && row.id != 1 {
                                 ui.separator();
-                                if ui.button(tr("Remove", "Exclure", "Исключить")).clicked() {
+                                if ui.button(tr("Remove", "Exclure", "Исключить", "移出")).clicked() {
                                     if let Some(session) = &self.session {
                                         let _ = session.send(Command::Kick(row.id));
                                     }
                                     ui.close();
                                 }
-                                if ui.button(tr("Ban", "Bannir", "Заблокировать")).clicked() {
+                                if ui.button(tr("Ban", "Bannir", "Заблокировать", "封禁")).clicked() {
                                     self.ban_target = Some(row.id);
                                     ui.close();
                                 }
@@ -387,12 +436,15 @@ impl Controller {
                 "Ban duration in minutes (0 = until session ends)",
                 "Durée en minutes (0 = jusqu'à la fin de session)",
                 "Срок в минутах (0 = до конца сеанса)",
+                "封禁时长（分钟，0 = 直至会话结束）",
             ));
             ui.add(egui::DragValue::new(&mut self.ban_minutes).range(0..=10080));
-            ui.label(tr("Reason", "Motif", "Причина"));
+            ui.label(tr("Reason", "Motif", "Причина", "原因"));
             ui.add(egui::TextEdit::singleline(&mut self.ban_reason).char_limit(256));
             ui.horizontal(|ui| {
-                if ui.button(tr("Confirm ban", "Confirmer le bannissement", "Подтвердить блокировку")).clicked()
+                if ui
+                    .button(tr("Confirm ban", "Confirmer le bannissement", "Подтвердить блокировку", "确认封禁"))
+                    .clicked()
                 {
                     let seconds = (self.ban_minutes > 0).then_some(self.ban_minutes * 60);
                     if let Some(session) = &self.session
@@ -403,7 +455,7 @@ impl Controller {
                     }
                     self.ban_target = None;
                 }
-                if ui.button(tr("Cancel", "Annuler", "Отмена")).clicked() {
+                if ui.button(tr("Cancel", "Annuler", "Отмена", "取消")).clicked() {
                     self.ban_target = None;
                 }
             });
@@ -495,7 +547,12 @@ impl Controller {
     fn sync_ui(&mut self, ui: &mut egui::Ui, state: &mut AppState) {
         if self.host && self.connection_mode == hp_collab::ConnectionMode::Direct {
             ui.collapsing(
-                tr("Local connection addresses", "Adresses locales de connexion", "Локальные адреса подключения"),
+                tr(
+                    "Local connection addresses",
+                    "Adresses locales de connexion",
+                    "Локальные адреса подключения",
+                    "本地连接地址",
+                ),
                 |ui| {
                     for address in &self.host_addresses {
                         ui.label(address.to_string());
@@ -505,16 +562,16 @@ impl Controller {
         }
         ui.label(format!(
             "{} {} | {} {}",
-            tr("Revision", "Révision", "Версия"),
+            tr("Revision", "Révision", "Версия", "修订版本"),
             self.revision,
-            tr("Pending", "En attente", "Ожидает"),
+            tr("Pending", "En attente", "Ожидает", "待确认"),
             usize::from(self.has_submitted())
         ));
         ui.label(format!(
             "{} {} | {} {}",
-            tr("Sent", "Envoyé", "Отправлено"),
+            tr("Sent", "Envoyé", "Отправлено", "已发送"),
             size_text(self.sent),
-            tr("Received", "Reçu", "Получено"),
+            tr("Received", "Reçu", "Получено", "已接收"),
             size_text(self.received)
         ));
         let stats = &self.stats;
@@ -548,7 +605,7 @@ impl Controller {
     }
 
     fn host_ui(&mut self, ui: &mut egui::Ui, state: &mut AppState) {
-        ui.label(tr("New password", "Nouveau mot de passe", "Новый пароль"));
+        ui.label(tr("New password", "Nouveau mot de passe", "Новый пароль", "新密码"));
         ui.add(egui::TextEdit::singleline(&mut *self.password).password(true).char_limit(256));
         if ui
             .add_enabled(
@@ -557,6 +614,7 @@ impl Controller {
                     "Rotate access and disconnect guests",
                     "Renouveler les accès et déconnecter les invités",
                     "Обновить доступ и отключить гостей",
+                    "轮换访问凭据并断开所有访客",
                 )),
             )
             .clicked()
@@ -566,16 +624,16 @@ impl Controller {
             self.message(state, error);
         }
         ui.collapsing(
-            tr("Session ban list", "Bannissements de la session", "Блокировки сеанса"),
+            tr("Session ban list", "Bannissements de la session", "Блокировки сеанса", "会话封禁列表"),
             |ui| {
                 for row in self.bans.clone() {
                     ui.horizontal(|ui| {
                         let remaining = row.remaining_seconds.map_or_else(
-                            || tr("Until session ends", "Fin de session", "До конца сеанса").into(),
+                            || tr("Until session ends", "Fin de session", "До конца сеанса", "直至会话结束").into(),
                             |seconds| format!("{seconds} s"),
                         );
                         ui.label(format!("{} | {} | {}", row.nickname, remaining, row.reason));
-                        if ui.small_button(tr("Unban", "Débannir", "Разблокировать")).clicked()
+                        if ui.small_button(tr("Unban", "Débannir", "Разблокировать", "解封")).clicked()
                             && let Some(session) = &self.session
                         {
                             let _ = session.send(Command::Unban(row.id));
@@ -607,6 +665,7 @@ impl Controller {
                         "Recover local copy (Save As)",
                         "Récupérer la copie locale (Enregistrer sous)",
                         "Восстановить локальную копию (Сохранить как)",
+                        "恢复本地副本（另存为）",
                     )),
                 )
                 .clicked()

@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Development > Architecture | [Français](../../fr/development/architecture.md) | [Русский](../../ru/development/architecture.md)
+[Documentation](../README.md) > Development > Architecture | [Français](../../fr/development/architecture.md) | [Русский](../../ru/development/architecture.md) | [简体中文](../../zh/development/architecture.md)
 
 # Architecture
 

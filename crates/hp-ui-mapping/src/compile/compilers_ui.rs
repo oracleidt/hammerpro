@@ -1238,57 +1238,89 @@ mod tests {
     const DOCS_END: &str = "<!-- valve flags end -->";
 
     fn takes(f: &ValveFlag, lang: hp_app::i18n::Lang) -> String {
-        let fr = lang == hp_app::i18n::Lang::Fr;
+        use hp_app::i18n::Lang;
         match f.value {
-            ValveValue::Switch => if fr { "case à cocher" } else { "switch" }.to_owned(),
-            ValveValue::Int { min, max } => {
-                if fr {
-                    format!("entier de {min} à {max}")
-                } else {
-                    format!("integer {min} to {max}")
-                }
+            ValveValue::Switch => match lang {
+                Lang::Fr => "case à cocher",
+                Lang::Zh => "开关",
+                _ => "switch",
             }
-            ValveValue::Float { min, max } => {
-                if fr {
-                    format!("nombre de {min} à {max}")
-                } else {
-                    format!("number {min} to {max}")
-                }
+            .to_owned(),
+            ValveValue::Int { min, max } => match lang {
+                Lang::Fr => format!("entier de {min} à {max}"),
+                Lang::Zh => format!("整数 {min} 到 {max}"),
+                _ => format!("integer {min} to {max}"),
+            },
+            ValveValue::Float { min, max } => match lang {
+                Lang::Fr => format!("nombre de {min} à {max}"),
+                Lang::Zh => format!("数值 {min} 到 {max}"),
+                _ => format!("number {min} to {max}"),
+            },
+            ValveValue::Text => match lang {
+                Lang::Fr => "texte",
+                Lang::Zh => "文本",
+                _ => "text",
             }
-            ValveValue::Text => if fr { "texte" } else { "text" }.to_owned(),
-            ValveValue::File => if fr { "fichier" } else { "file" }.to_owned(),
-            ValveValue::Folder => if fr { "dossier" } else { "folder" }.to_owned(),
-            ValveValue::Numbers(n) => {
-                if fr {
-                    format!("{n} nombres")
-                } else {
-                    format!("{n} numbers")
-                }
+            .to_owned(),
+            ValveValue::File => match lang {
+                Lang::Fr => "fichier",
+                Lang::Zh => "文件",
+                _ => "file",
             }
+            .to_owned(),
+            ValveValue::Folder => match lang {
+                Lang::Fr => "dossier",
+                Lang::Zh => "文件夹",
+                _ => "folder",
+            }
+            .to_owned(),
+            ValveValue::Numbers(n) => match lang {
+                Lang::Fr => format!("{n} nombres"),
+                Lang::Zh => format!("{n} 个数值"),
+                _ => format!("{n} numbers"),
+            },
         }
     }
 
     fn flag_tables(lang: hp_app::i18n::Lang) -> String {
-        let fr = lang == hp_app::i18n::Lang::Fr;
+        use hp_app::i18n::Lang;
         let mut out = String::new();
         out.push_str(DOCS_BEGIN);
         out.push('\n');
-        for (tool, step) in [
-            (ValveTool::Vbsp, if fr { "Géométrie (BSP)" } else { "Geometry (BSP)" }),
-            (ValveTool::Vvis, if fr { "Visibilité (VIS)" } else { "Visibility (VIS)" }),
-            (ValveTool::Vrad, if fr { "Éclairage (RAD)" } else { "Lighting (RAD)" }),
-        ] {
-            let colon = if fr { " :" } else { ":" };
+        let steps = match lang {
+            Lang::Fr => [
+                (ValveTool::Vbsp, "Géométrie (BSP)"),
+                (ValveTool::Vvis, "Visibilité (VIS)"),
+                (ValveTool::Vrad, "Éclairage (RAD)"),
+            ],
+            Lang::Zh => {
+                [(ValveTool::Vbsp, "几何（BSP）"), (ValveTool::Vvis, "可见性（VIS）"), (ValveTool::Vrad, "光照（RAD）")]
+            }
+            _ => [
+                (ValveTool::Vbsp, "Geometry (BSP)"),
+                (ValveTool::Vvis, "Visibility (VIS)"),
+                (ValveTool::Vrad, "Lighting (RAD)"),
+            ],
+        };
+        for (tool, step) in steps {
+            let colon = match lang {
+                Lang::Fr => " :",
+                Lang::Zh => "：",
+                _ => ":",
+            };
             out.push_str(&format!("\n### {}{colon} {step}\n\n", tool.key()));
-            if fr {
-                out.push_str("| Option | Groupe | Valeur | Défaut | Ce qu'elle fait |\n|---|---|---|---|---|\n");
-            } else {
-                out.push_str("| Option | Group | Value | Default | What it does |\n|---|---|---|---|---|\n");
+            match lang {
+                Lang::Fr => {
+                    out.push_str("| Option | Groupe | Valeur | Défaut | Ce qu'elle fait |\n|---|---|---|---|---|\n")
+                }
+                Lang::Zh => out.push_str("| 选项 | 分组 | 参数值 | 默认值 | 说明 |\n|---|---|---|---|---|\n"),
+                _ => out.push_str("| Option | Group | Value | Default | What it does |\n|---|---|---|---|---|\n"),
             }
             for f in hp_compile::valve::valve_flags(tool) {
                 let mut what = valve_flag_text(f, lang).replace('|', "\\|").replace('<', "&lt;").replace('>', "&gt;");
                 if let Some(m) = f.managed {
-                    what.push_str(&format!(" *{}.*", valve_managed_text(m, lang)));
+                    let sep = if lang == Lang::Zh { "。" } else { "." };
+                    what.push_str(&format!(" *{}{sep}*", valve_managed_text(m, lang)));
                 }
                 out.push_str(&format!(
                     "| `{}` | {} | {} | {} | {} |\n",
@@ -1310,7 +1342,9 @@ mod tests {
         let _lang = crate::lang_lock();
         crate::register_translations();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs");
-        for (lang, file) in [(hp_app::i18n::Lang::En, "en"), (hp_app::i18n::Lang::Fr, "fr")] {
+        for (lang, file) in
+            [(hp_app::i18n::Lang::En, "en"), (hp_app::i18n::Lang::Fr, "fr"), (hp_app::i18n::Lang::Zh, "zh")]
+        {
             let generated = flag_tables(lang);
             for f in VALVE_FLAGS {
                 assert!(generated.contains(&format!("| `{}` |", f.flag)), "{}", f.flag);

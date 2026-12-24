@@ -1,4 +1,4 @@
-[English](../../en/compiler/overview.md) | [Français](../../fr/compiler/overview.md)
+[English](../../en/compiler/overview.md) | [Français](../../fr/compiler/overview.md) | [简体中文](../../zh/compiler/overview.md)
 
 [Документация](../README.md) > Компилятор > Обзор | [Французский](../../fr/compiler/overview.md) | [Русский](../../ru/compiler/overview.md)
 

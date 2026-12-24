@@ -1,4 +1,4 @@
-[English](../../en/features/polygon-tool.md) | [Français](../../fr/features/polygon-tool.md)
+[English](../../en/features/polygon-tool.md) | [Français](../../fr/features/polygon-tool.md) | [简体中文](../../zh/features/polygon-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент «Многоугольник» | [Французский](../../fr/features/polygon-tool.md) | [Русский](../../ru/features/polygon-tool.md)
 

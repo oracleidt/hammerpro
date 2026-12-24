@@ -1,4 +1,4 @@
-[English](../../en/development/contributing.md) | [Français](../../fr/development/contributing.md)
+[English](../../en/development/contributing.md) | [Français](../../fr/development/contributing.md) | [简体中文](../../zh/development/contributing.md)
 
 [Документация](../README.md) > Разработка > Внесение вклада | [Французский](../../fr/development/contributing.md) | [Русский](../../ru/development/contributing.md)
 

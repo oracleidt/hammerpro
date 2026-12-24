@@ -1,4 +1,4 @@
-[English](../../en/features/find-replace-textures.md) | [Français](../../fr/features/find-replace-textures.md)
+[English](../../en/features/find-replace-textures.md) | [Français](../../fr/features/find-replace-textures.md) | [简体中文](../../zh/features/find-replace-textures.md)
 
 [Документация](../README.md) > Возможности > Найти и заменить текстуры | [Французский](../../fr/features/find-replace-textures.md) | [Русский](../../ru/features/find-replace-textures.md)
 

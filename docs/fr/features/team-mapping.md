@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Team Mapping | [English](../../en/features/team-mapping.md) | [Русский](../../ru/features/team-mapping.md)
+[Documentation](../README.md) > Team Mapping | [English](../../en/features/team-mapping.md) | [Русский](../../ru/features/team-mapping.md) | [简体中文](../../zh/features/team-mapping.md)
 
 # Team Mapping
 

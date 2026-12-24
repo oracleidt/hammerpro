@@ -1,4 +1,4 @@
-[English](../../en/troubleshooting/faq.md) | [Français](../../fr/troubleshooting/faq.md)
+[English](../../en/troubleshooting/faq.md) | [Français](../../fr/troubleshooting/faq.md) | [简体中文](../../zh/troubleshooting/faq.md)
 
 [Документация](../README.md) > Устранение неполадок > FAQ | [Французский](../../fr/troubleshooting/faq.md) | [Русский](../../ru/troubleshooting/faq.md)
 

@@ -1,4 +1,4 @@
-[English](../../en/features/settings-dialog.md) | [Français](../../fr/features/settings-dialog.md)
+[English](../../en/features/settings-dialog.md) | [Français](../../fr/features/settings-dialog.md) | [简体中文](../../zh/features/settings-dialog.md)
 
 [Документация](../README.md) > Возможности > Окно настроек | [Французский](../../fr/features/settings-dialog.md) | [Русский](../../ru/features/settings-dialog.md)
 

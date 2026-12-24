@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Features > Propper | [Français](../../fr/features/propper.md) | [Русский](../../ru/features/propper.md)
+[Documentation](../README.md) > Features > Propper | [Français](../../fr/features/propper.md) | [Русский](../../ru/features/propper.md) | [简体中文](../../zh/features/propper.md)
 
 # Propper
 

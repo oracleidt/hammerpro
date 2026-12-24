@@ -1,4 +1,4 @@
-[English](../../en/features/map-assets.md) | [Français](../../fr/features/map-assets.md)
+[English](../../en/features/map-assets.md) | [Français](../../fr/features/map-assets.md) | [简体中文](../../zh/features/map-assets.md)
 
 [Документация](../README.md) > Возможности > Ресурсы карты | [Французский](../../fr/features/map-assets.md) | [Русский](../../ru/features/map-assets.md)
 

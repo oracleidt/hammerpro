@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Référence > Ligne de commande | [English](../../en/reference/command-line.md) | [Русский](../../ru/reference/command-line.md)
+[Documentation](../README.md) > Référence > Ligne de commande | [English](../../en/reference/command-line.md) | [Русский](../../ru/reference/command-line.md) | [简体中文](../../zh/reference/command-line.md)
 
 # Ligne de commande
 

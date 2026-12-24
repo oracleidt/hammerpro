@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Features > Pipe tool | [Français](../../fr/features/pipe-tool.md) | [Русский](../../ru/features/pipe-tool.md)
+[Documentation](../README.md) > Features > Pipe tool | [Français](../../fr/features/pipe-tool.md) | [Русский](../../ru/features/pipe-tool.md) | [简体中文](../../zh/features/pipe-tool.md)
 
 # Pipe tool
 

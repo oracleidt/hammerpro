@@ -1,4 +1,4 @@
-[English](../../en/features/detail-props-preview.md) | [Français](../../fr/features/detail-props-preview.md)
+[English](../../en/features/detail-props-preview.md) | [Français](../../fr/features/detail-props-preview.md) | [简体中文](../../zh/features/detail-props-preview.md)
 
 [Документация](../README.md) > Возможности > Предварительный просмотр подробного пропа | [Французский](../../fr/features/detail-props-preview.md) | [Русский](../../ru/features/detail-props-preview.md)
 

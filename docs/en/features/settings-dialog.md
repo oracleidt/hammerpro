@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Features > Settings window | [Français](../../fr/features/settings-dialog.md) | [Русский](../../ru/features/settings-dialog.md)
+[Documentation](../README.md) > Features > Settings window | [Français](../../fr/features/settings-dialog.md) | [Русский](../../ru/features/settings-dialog.md) | [简体中文](../../zh/features/settings-dialog.md)
 
 # Settings window
 
@@ -14,7 +14,7 @@ The **Settings** window holds every option of Hammer Pro, sorted in pages. Chang
 
 The list of pages is on the left, grouped in sections: **Application** (General, Updates, Storage, Keyboard, Input), **Game and content** (Game, Entities and browsers), **Views and rendering** (Viewports, Helpers, Rendering, Lighting, Nav mesh and particles), **Editing** (Editing, Selection, Brushes, Vertices and displacements, Instances, Cordons and visgroups, Prefabs), **Compile and check** (Compile, Map health) and **Integrations** (Discord, Blender, VTF editor, MCP). The selected page is on the right.
 
-**Find a setting**, the field above the list, finds an option by its name: type a few letters and the list shows only the pages that contain a matching option, each with the matching text under its name (hover it to read it whole). Case and accents are ignored; the search uses the language of the interface and, in French or Russian, the English names too. The text shown under a page prefers an option name that starts with what you typed. Clear the field to see every page again. The footer holds:
+**Find a setting**, the field above the list, finds an option by its name: type a few letters and the list shows only the pages that contain a matching option, each with the matching text under its name (hover it to read it whole). Case and accents are ignored; the search uses the language of the interface and, in French, Russian or Simplified Chinese, the English names too. The text shown under a page prefers an option name that starts with what you typed. Clear the field to see every page again. The footer holds:
 
 | Control | What it does |
 | --- | --- |

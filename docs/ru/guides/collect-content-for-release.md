@@ -1,4 +1,4 @@
-[English](../../en/guides/collect-content-for-release.md) | [Français](../../fr/guides/collect-content-for-release.md)
+[English](../../en/guides/collect-content-for-release.md) | [Français](../../fr/guides/collect-content-for-release.md) | [简体中文](../../zh/guides/collect-content-for-release.md)
 
 [Документация](../README.md) > Руководства > Сбор контента для выпуска | [Французский](../../fr/guides/collect-content-for-release.md) | [Русский](../../ru/guides/collect-content-for-release.md)
 

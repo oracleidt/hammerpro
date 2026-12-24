@@ -1,4 +1,4 @@
-[English](../../en/reference/actions-shortcuts.md) | [Français](../../fr/reference/actions-shortcuts.md)
+[English](../../en/reference/actions-shortcuts.md) | [Français](../../fr/reference/actions-shortcuts.md) | [简体中文](../../zh/reference/actions-shortcuts.md)
 
 [Документация](../README.md) > Справочник > Действия и сочетания клавиш | [Французский](../../fr/reference/actions-shortcuts.md) | [Русский](../../ru/reference/actions-shortcuts.md)
 

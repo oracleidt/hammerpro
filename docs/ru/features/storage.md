@@ -1,4 +1,4 @@
-[English](../../en/features/storage.md) | [Français](../../fr/features/storage.md)
+[English](../../en/features/storage.md) | [Français](../../fr/features/storage.md) | [简体中文](../../zh/features/storage.md)
 
 [Документация](../README.md) > Возможности > Хранение | [Французский](../../fr/features/storage.md) | [Русский](../../ru/features/storage.md)
 

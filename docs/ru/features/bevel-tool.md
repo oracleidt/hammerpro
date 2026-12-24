@@ -1,4 +1,4 @@
-[English](../../en/features/bevel-tool.md) | [Français](../../fr/features/bevel-tool.md)
+[English](../../en/features/bevel-tool.md) | [Français](../../fr/features/bevel-tool.md) | [简体中文](../../zh/features/bevel-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент «Скос» | [Французский](../../fr/features/bevel-tool.md) | [Русский](../../ru/features/bevel-tool.md)
 

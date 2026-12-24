@@ -1,4 +1,4 @@
-[English](../../en/features/selection-tool.md) | [Français](../../fr/features/selection-tool.md)
+[English](../../en/features/selection-tool.md) | [Français](../../fr/features/selection-tool.md) | [简体中文](../../zh/features/selection-tool.md)
 
 [Документация](../README.md) > Возможности > Инструмент выбора | [Французский](../../fr/features/selection-tool.md) | [Русский](../../ru/features/selection-tool.md)
 

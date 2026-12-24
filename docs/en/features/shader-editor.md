@@ -1,4 +1,4 @@
-[Documentation](../README.md) > Features > Shader editor | [Français](../../fr/features/shader-editor.md) | [Русский](../../ru/features/shader-editor.md)
+[Documentation](../README.md) > Features > Shader editor | [Français](../../fr/features/shader-editor.md) | [Русский](../../ru/features/shader-editor.md) | [简体中文](../../zh/features/shader-editor.md)
 
 # Shader editor
 

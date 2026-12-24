@@ -1,4 +1,4 @@
-[English](../../en/guides/make-a-prop-with-propper.md) | [Français](../../fr/guides/make-a-prop-with-propper.md)
+[English](../../en/guides/make-a-prop-with-propper.md) | [Français](../../fr/guides/make-a-prop-with-propper.md) | [简体中文](../../zh/guides/make-a-prop-with-propper.md)
 
 [Документация](../README.md) > Руководства > Создание пропа с помощью Propper | [Французский](../../fr/guides/make-a-prop-with-propper.md) | [Русский](../../ru/guides/make-a-prop-with-propper.md)
 

@@ -1,4 +1,4 @@
-[English](../../en/reference/command-line.md) | [Français](../../fr/reference/command-line.md)
+[English](../../en/reference/command-line.md) | [Français](../../fr/reference/command-line.md) | [简体中文](../../zh/reference/command-line.md)
 
 [Документация](../README.md) > Справочник > Командная строка | [Французский](../../fr/reference/command-line.md) | [Русский](../../ru/reference/command-line.md)
 
